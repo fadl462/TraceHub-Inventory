@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 export function Button({ children, variant = 'primary', className = '', ...props }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-ring disabled:opacity-50 disabled:cursor-not-allowed';
   const variants = {
@@ -75,13 +75,21 @@ export function Select({ label, className = '', children, ...props }) {
   return (
     <label className="block">
       {label && <span className="mb-1.5 block text-sm font-medium" style={{ color: 'rgb(var(--th-text-muted))' }}>{label}</span>}
-      <select
-        className={`w-full rounded-lg border px-3.5 py-2.5 text-sm focus-ring focus:border-secondary ${className}`}
-        style={{ background: 'rgb(var(--th-surface))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}
-        {...props}
-      >
-        {children}
-      </select>
+      <span className="relative block">
+        <select
+          className={`w-full appearance-none rounded-lg border pl-3.5 pr-11 py-2.5 text-sm focus-ring focus:border-secondary ${className}`}
+          style={{ background: 'rgb(var(--th-surface))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronDown
+          size={17}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"
+          style={{ color: 'rgb(var(--th-text-muted))' }}
+        />
+      </span>
     </label>
   );
 }
