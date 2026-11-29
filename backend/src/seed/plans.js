@@ -26,7 +26,7 @@
 module.exports = [
   {
     name: 'Free', code: 'trial', description: '10 assets free for 30 days, evaluate before you commit',
-    assetLimit: 10, userLimit: 3, priceMonthly: 0, priceAnnual: 0, currency: 'USD',
+    assetLimit: 10, userLimit: 2, priceMonthly: 0, priceAnnual: 0, currency: 'USD',
     regionalPricing: {}, // free is free everywhere
     features: ['reporting', 'qr_scanning'], sortOrder: 0,
   },

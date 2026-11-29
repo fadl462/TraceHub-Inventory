@@ -75,7 +75,8 @@ export async function handleAuth(request, env) {
       ...(!existingTrial ? [{sql:`INSERT INTO subscription_plans
         (id,name,code,description,assetLimit,userLimit,priceMonthly,priceAnnual,currency,regionalPricing,features,isActive,sortOrder,createdAt,updatedAt)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-       values:[planId,"Trial","trial","Free trial plan",assetLimit,3,0,0,"USD","{}",'["reporting"]',1,0,now.toISOString(),now.toISOString()]}] : []),
+       values:[planId,"Trial","trial","Free trial plan",assetLimit,2,0,0,"USD","{}",'["reporting"]',1,0,now.toISOString(),now.toISOString()]}] : []),
+      {sql:"UPDATE subscription_plans SET userLimit = ?, currency = ?, updatedAt = ? WHERE code = 'trial'", values:[2,"USD",now.toISOString()]},
       {sql:`INSERT INTO subscriptions
         (id,companyId,planId,billingCycle,status,startDate,currentPeriodEnd,cancelAtPeriodEnd,paymentFailureCount,createdAt,updatedAt)
         VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
