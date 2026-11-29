@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import AuthLayout from '../../layouts/AuthLayout';
-import { Button, Input } from '../../components/ui';
+import { Button, Input, PasswordInput } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Login() {
@@ -40,8 +40,8 @@ export default function Login() {
           label={t('auth.emailLabel')} type="email" required autoFocus
           value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
         />
-        <Input
-          label={t('auth.passwordLabel')} type="password" required
+        <PasswordInput
+          label={t('auth.passwordLabel')} required
           value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
         />
         <div className="flex justify-end">

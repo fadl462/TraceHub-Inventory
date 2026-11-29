@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import AuthLayout from '../../layouts/AuthLayout';
-import { Button, Input, Select } from '../../components/ui';
+import { Button, Input, PasswordInput, Select } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Register() {
@@ -49,8 +49,8 @@ export default function Register() {
         </div>
         <Input label={t('auth.emailLabel')} type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <Input label={t('auth.phoneLabel')} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-        <Input
-          label={t('auth.passwordLabel')} type="password" required minLength={8}
+        <PasswordInput
+          label={t('auth.passwordLabel')} required minLength={8}
           value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
         />
         <Button type="submit" className="w-full" disabled={loading}>{loading ? t('auth.creatingWorkspace') : t('auth.startFreeTrial')}</Button>

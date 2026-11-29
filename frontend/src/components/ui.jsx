@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 export function Button({ children, variant = 'primary', className = '', ...props }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-ring disabled:opacity-50 disabled:cursor-not-allowed';
   const variants = {
@@ -35,6 +37,35 @@ export function Input({ label, error, className = '', ...props }) {
         style={{ background: 'rgb(var(--th-surface))', color: 'rgb(var(--th-text))', borderColor: error ? undefined : 'rgb(var(--th-border))' }}
         {...props}
       />
+      {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+    </label>
+  );
+}
+
+
+export function PasswordInput({ label, error, className = '', ...props }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <label className="block">
+      {label && <span className="mb-1.5 block text-sm font-medium" style={{ color: 'rgb(var(--th-text-muted))' }}>{label}</span>}
+      <span className="relative block">
+        <input
+          type={visible ? 'text' : 'password'}
+          className={`w-full rounded-lg border px-3.5 py-2.5 pr-11 text-sm focus-ring focus:border-secondary ${error ? 'border-red-400' : ''} ${className}`}
+          style={{ background: 'rgb(var(--th-surface))', color: 'rgb(var(--th-text))', borderColor: error ? undefined : 'rgb(var(--th-border))' }}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((current) => !current)}
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-pressed={visible}
+          title={visible ? 'Hide password' : 'Show password'}
+          className="absolute inset-y-0 right-0 flex items-center justify-center px-3 text-ink/50 hover:text-ink focus-ring rounded-r-lg"
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </span>
       {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
     </label>
   );

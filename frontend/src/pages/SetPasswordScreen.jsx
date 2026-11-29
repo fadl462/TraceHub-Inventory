@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { KeyRound, ShieldCheck, Check } from 'lucide-react';
 import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card } from '../components/ui';
+import { Button, Card, PasswordInput } from '../components/ui';
 import TraceHubMark from '../components/TraceHubMark';
 
 export default function SetPasswordScreen() {
@@ -75,27 +75,9 @@ export default function SetPasswordScreen() {
               replace the temporary password you were given before you can use the system.
             </p>
             <form onSubmit={submitPassword} className="space-y-4">
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink/80">Temporary password (from your invite email)</span>
-                <input
-                  type="password" required value={tempPassword} onChange={(e) => setTempPassword(e.target.value)}
-                  className="w-full rounded-lg border border-primary-100 px-3.5 py-2.5 text-sm focus-ring focus:border-secondary"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink/80">New password</span>
-                <input
-                  type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-lg border border-primary-100 px-3.5 py-2.5 text-sm focus-ring focus:border-secondary"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink/80">Confirm new password</span>
-                <input
-                  type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-lg border border-primary-100 px-3.5 py-2.5 text-sm focus-ring focus:border-secondary"
-                />
-              </label>
+              <PasswordInput label="Temporary password (from your invite email)" required value={tempPassword} onChange={(e) => setTempPassword(e.target.value)} />
+              <PasswordInput label="New password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              <PasswordInput label="Confirm new password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
               <Button type="submit" disabled={submitting} className="w-full justify-center">{submitting ? 'Saving...' : 'Set password & continue'}</Button>
             </form>
             <button onClick={logout} className="w-full text-center text-xs text-ink/40 hover:text-ink/60 mt-4">Not you? Log out</button>

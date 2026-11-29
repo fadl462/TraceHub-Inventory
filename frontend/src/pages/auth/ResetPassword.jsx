@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import AuthLayout from '../../layouts/AuthLayout';
-import { Button, Input } from '../../components/ui';
+import { Button, PasswordInput } from '../../components/ui';
 import client from '../../api/client';
 
 export default function ResetPassword() {
@@ -30,8 +30,8 @@ export default function ResetPassword() {
   return (
     <AuthLayout title="Set a new password" subtitle="Choose a strong password for your account">
       <form onSubmit={onSubmit} className="space-y-4">
-        <Input
-          label="New password" type="password" required minLength={8} autoFocus
+        <PasswordInput
+          label="New password" required minLength={8} autoFocus
           value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
         />
         <Button type="submit" className="w-full" disabled={loading}>{loading ? 'Resetting...' : 'Reset password'}</Button>
