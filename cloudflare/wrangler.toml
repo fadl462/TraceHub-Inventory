@@ -1,0 +1,19 @@
+name = "tracehub-inventory-api-staging"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+TRIAL_DURATION_DAYS = "30"
+TRIAL_ASSET_LIMIT = "10"
+PASSWORD_RESET_EXPIRES_MIN = "60"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tracehub-inventory-staging"
+database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Configure JWT_SECRET, RESEND_API_KEY, EMAIL_FROM, CLIENT_URL and
+# ALLOWED_ORIGINS as Worker secrets/vars after confirming the real frontend URL.
+# Never commit secret values to this file.

@@ -1,0 +1,17 @@
+{
+  "name": "tracehub-inventory-cloudflare-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.toml",
+    "deploy:staging": "wrangler deploy --config wrangler.toml",
+    "typecheck": "node --check src/index.js && node --check src/routes/auth.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "otplib": "^12.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
