@@ -173,7 +173,7 @@ export async function handleAuth(request, env) {
   if (request.method==="POST" && path==="login/verify-2fa") {
     const body=await readBody(request);
     if (!body) return json({error:"Invalid JSON body"},400);
-    const limited = await checkRate(request, env, "2fa", body.userId || "");
+    const limited = await checkRate(request, env, "2fa", "login-challenge");
     if (limited) return limited;
     const result=await auth.verifyTwoFactor(body);
     return json(result.body,result.status);
