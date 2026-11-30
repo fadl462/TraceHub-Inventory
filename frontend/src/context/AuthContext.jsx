@@ -16,7 +16,10 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       setCompany(data.company);
     } catch {
-      localStorage.clear();
+      localStorage.removeItem('th_access_token');
+      localStorage.removeItem('th_refresh_token');
+      setUser(null);
+      setCompany(null);
     } finally {
       setLoading(false);
     }
@@ -24,13 +27,25 @@ export function AuthProvider({ children }) {
 
   useEffect(() => { loadMe(); }, [loadMe]);
 
-  const login = async (email, password) => {
-    const { data } = await client.post('/auth/login', { email, password });
+  const storeSession = async (data) => {
     localStorage.setItem('th_access_token', data.accessToken);
     localStorage.setItem('th_refresh_token', data.refreshToken);
     setUser(data.user);
     await loadMe();
     return data.user;
+  };
+
+  const login = async (email, password) => {
+    const { data } = await client.post('/auth/login', { email, password });
+    if (data.requiresTwoFactor) {
+      return { requiresTwoFactor: true, twoFactorToken: data.twoFactorToken };
+    }
+    return storeSession(data);
+  };
+
+  const verifyTwoFactor = async (twoFactorToken, token) => {
+    const { data } = await client.post('/auth/login/verify-2fa', { twoFactorToken, token });
+    return storeSession(data);
   };
 
   const register = async (payload) => {
@@ -43,14 +58,15 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.clear();
+    localStorage.removeItem('th_access_token');
+    localStorage.removeItem('th_refresh_token');
     setUser(null);
     setCompany(null);
     window.location.href = '/login';
   };
 
   return (
-    <AuthContext.Provider value={{ user, company, loading, login, register, logout, refresh: loadMe }}>
+    <AuthContext.Provider value={{ user, company, loading, login, verifyTwoFactor, register, logout, refresh: loadMe }}>
       {children}
     </AuthContext.Provider>
   );

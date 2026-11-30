@@ -1,6 +1,6 @@
 # TraceHub Stage 2 — corrected for existing staging schema
 
-Replace the existing `cloudflare/migrations/0003_seed_subscription_plans.sql` with the file in this package.
+The active migration is `cloudflare/migrations/0012_seed_subscription_plans.sql`. Apply it after `0001_initial_schema.sql` and `0002_auth_support.sql`.
 
 The staging `subscription_plans` table has no UNIQUE index on `code` (the only unique index observed is the primary key on `id`). This migration therefore deliberately does not use `ON CONFLICT(code)`.
 
