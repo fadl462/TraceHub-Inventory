@@ -10,10 +10,6 @@ PASSWORD_RESET_EXPIRES_MIN = "60"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "tracehub-inventory-staging"
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_name = "tracehub-staging-db"
+database_id = "b8801a06-5414-4cee-97fe-4f9248c1f680"
 migrations_dir = "migrations"
-
-# Configure JWT_SECRET, RESEND_API_KEY, EMAIL_FROM, CLIENT_URL and
-# ALLOWED_ORIGINS as Worker secrets/vars after confirming the real frontend URL.
-# Never commit secret values to this file.
