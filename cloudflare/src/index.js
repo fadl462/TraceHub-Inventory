@@ -1,4 +1,6 @@
 import { handleAuth } from "./routes/auth.js";
+import { verifyJwt } from "./auth/jwt.js";
+import { accessSessionIsActive } from "./auth/session-tokens.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -76,7 +78,7 @@ async function handlePublicBlog(request, env, url) {
       const ids = posts.map((post) => post.id);
       const placeholders = ids.map(() => "?").join(",");
       const { results: comments } = await env.DB.prepare(
-        `SELECT id, authorName, body, createdAt FROM blog_comments WHERE blogPostId IN (${placeholders}) AND isApproved = 1 ORDER BY createdAt ASC`
+        `SELECT id, authorName, body, locale, createdAt FROM blog_comments WHERE blogPostId IN (${placeholders}) AND isApproved = 1 AND COALESCE(moderationStatus, 'approved') = 'approved' ORDER BY createdAt ASC`
       ).bind(...ids).all();
       return json({ comments: comments || [] });
     }
@@ -86,6 +88,11 @@ async function handlePublicBlog(request, env, url) {
       const authorName = String(payload.authorName || "").trim().slice(0, 120);
       const authorEmail = String(payload.authorEmail || "").trim().slice(0, 200);
       const body = String(payload.body || "").trim();
+      if (String(payload.website || "").trim()) return json({ message: "Your comment has been received for review." }, 201);
+      const formStartedAt = Number(payload.formStartedAt || 0);
+      if (!formStartedAt || Date.now() - formStartedAt < 2500) {
+        return json({ error: "Please take a moment before submitting your comment." }, 400);
+      }
       if (!authorName || !body) return json({ error: "Name and comment are required" }, 400);
       if (body.length > 3000) return json({ error: "Comment is too long (3000 character max)" }, 400);
       const post = await findPublishedPost(env.DB, slug, normalizeLocale(payload.locale || locale));
@@ -111,13 +118,23 @@ async function handlePublicBlog(request, env, url) {
         return json({ error: "Too many comments submitted - please try again later." }, 429);
       }
 
+      const duplicate = await env.DB.prepare(
+        `SELECT id FROM blog_comments
+         WHERE blogPostId = ? AND lower(trim(authorName)) = lower(trim(?))
+           AND lower(trim(body)) = lower(trim(?))
+           AND createdAt >= ? LIMIT 1`
+      ).bind(post.id, authorName, body, new Date(Date.now() - 10 * 60 * 1000).toISOString()).first();
+      if (duplicate) return json({ error: "A similar comment was already submitted recently." }, 409);
+
       const id = crypto.randomUUID();
       const createdAt = new Date().toISOString();
+      const commentLocale = normalizeLocale(payload.locale || locale);
       await env.DB.prepare(
-        `INSERT INTO blog_comments (id, blogPostId, authorName, authorEmail, body, isApproved, createdAt, updatedAt)
-         VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
-      ).bind(id, post.id, authorName, authorEmail || null, body, createdAt, createdAt).run();
-      return json({ comment: { id, authorName, body, createdAt } }, 201);
+        `INSERT INTO blog_comments
+          (id, blogPostId, authorName, authorEmail, body, isApproved, moderationStatus, locale, createdAt, updatedAt)
+         VALUES (?, ?, ?, ?, ?, 0, 'pending', ?, ?, ?)`
+      ).bind(id, post.id, authorName, authorEmail || null, body, commentLocale, createdAt, createdAt).run();
+      return json({ message: "Comment submitted for moderation.", comment: { id, authorName, body, createdAt, locale: commentLocale, moderationStatus: "pending" } }, 201);
     }
     return json({ error: "Method not allowed" }, 405);
   }
@@ -140,6 +157,56 @@ async function handlePublicBlog(request, env, url) {
   return json({ error: "Not found" }, 404);
 }
 
+async function handleAdminBlogComments(request, env, url) {
+  if (!env.DB || !env.JWT_SECRET) return json({ error: "Service authentication is not configured" }, 503);
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  let claims;
+  try {
+    claims = await verifyJwt(token, env.JWT_SECRET);
+    if (claims.typ !== "access" || claims.role !== "super_admin" || !claims.sub || !claims.sid) throw new Error("Forbidden");
+    if (!await accessSessionIsActive(env.DB, claims.sid, claims.sub)) throw new Error("Inactive session");
+  } catch {
+    return json({ error: "Super Admin authentication required" }, 401);
+  }
+
+  if (request.method === "GET") {
+    const status = url.searchParams.get("status") || "pending";
+    if (!["pending", "approved", "rejected", "all"].includes(status)) return json({ error: "Invalid status" }, 400);
+    const where = status === "all" ? "" : "WHERE COALESCE(c.moderationStatus, CASE WHEN c.isApproved = 1 THEN 'approved' ELSE 'pending' END) = ?";
+    const query = `SELECT c.id, c.blogPostId, c.authorName, c.authorEmail, c.body, c.locale,
+      c.isApproved, COALESCE(c.moderationStatus, CASE WHEN c.isApproved = 1 THEN 'approved' ELSE 'pending' END) AS moderationStatus,
+      c.createdAt, p.title AS postTitle, p.slug AS postSlug
+      FROM blog_comments c JOIN blog_posts p ON p.id = c.blogPostId
+      ${where} ORDER BY c.createdAt DESC LIMIT 300`;
+    const result = status === "all" ? await env.DB.prepare(query).all() : await env.DB.prepare(query).bind(status).all();
+    return json({ comments: result.results || [] });
+  }
+
+  const match = url.pathname.match(/^\/api\/admin\/blog-comments\/([^/]+)$/);
+  if (!match) return json({ error: "Not found" }, 404);
+  const id = decodeURIComponent(match[1]);
+  if (request.method === "PATCH") {
+    let payload;
+    try { payload = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+    const action = payload.action;
+    if (!["approve", "reject"].includes(action)) return json({ error: "Invalid moderation action" }, 400);
+    const status = action === "approve" ? "approved" : "rejected";
+    const isApproved = action === "approve" ? 1 : 0;
+    const result = await env.DB.prepare(
+      "UPDATE blog_comments SET moderationStatus = ?, isApproved = ?, updatedAt = ? WHERE id = ?"
+    ).bind(status, isApproved, new Date().toISOString(), id).run();
+    if (!result.meta?.changes) return json({ error: "Comment not found" }, 404);
+    return json({ success: true, moderationStatus: status });
+  }
+  if (request.method === "DELETE") {
+    const result = await env.DB.prepare("DELETE FROM blog_comments WHERE id = ?").bind(id).run();
+    if (!result.meta?.changes) return json({ error: "Comment not found" }, 404);
+    return json({ success: true });
+  }
+  return json({ error: "Method not allowed" }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -148,6 +215,9 @@ export default {
     let response;
     if (url.pathname === "/health" || url.pathname === "/api/health") {
       response = json({ status: "ok", service: "tracehub-inventory-api-staging" });
+    } else if (url.pathname === "/api/admin/blog-comments" || url.pathname.startsWith("/api/admin/blog-comments/")) {
+      try { response = await handleAdminBlogComments(request, env, url); }
+      catch { response = json({ error: "Unable to process moderation request" }, 500); }
     } else if (url.pathname === "/api/blog-posts" || url.pathname.startsWith("/api/blog-posts/")) {
       try {
         response = await handlePublicBlog(request, env, url);

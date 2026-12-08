@@ -54,6 +54,7 @@ const Faqs = lazy(() => import('./pages/superadmin/Faqs'));
 const FooterLinks = lazy(() => import('./pages/superadmin/FooterLinks'));
 const CmsPages = lazy(() => import('./pages/superadmin/CmsPages'));
 const BlogPosts = lazy(() => import('./pages/superadmin/BlogPosts'));
+const BlogComments = lazy(() => import('./pages/superadmin/BlogComments'));
 const Plans = lazy(() => import('./pages/superadmin/Plans'));
 const Coupons = lazy(() => import('./pages/superadmin/Coupons'));
 const Branding = lazy(() => import('./pages/superadmin/Branding'));
@@ -132,6 +133,7 @@ export default function App() {
             <Route path="footer-links" element={<FooterLinks />} />
             <Route path="pages" element={<CmsPages />} />
             <Route path="blog" element={<BlogPosts />} />
+            <Route path="blog-comments" element={<BlogComments />} />
             <Route path="plans" element={<Plans />} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="branding" element={<Branding />} />

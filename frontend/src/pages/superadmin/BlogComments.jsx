@@ -1,0 +1,111 @@
+import { useCallback, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Check, X, Trash2, RefreshCw, MessageSquare } from 'lucide-react';
+import client from '../../api/client';
+import { Button, Spinner } from '../../components/ui';
+
+const TABS = ['pending', 'approved', 'rejected', 'all'];
+
+export default function BlogComments() {
+  const [status, setStatus] = useState('pending');
+  const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await client.get('/admin/blog-comments', { params: { status } });
+      setComments(data.comments || []);
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Could not load comments.');
+    } finally {
+      setLoading(false);
+    }
+  }, [status]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const moderate = async (comment, action) => {
+    setBusyId(comment.id);
+    try {
+      await client.patch(`/admin/blog-comments/${encodeURIComponent(comment.id)}`, { action });
+      toast.success(action === 'approve' ? 'Comment approved.' : 'Comment rejected.');
+      await load();
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Moderation action failed.');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const remove = async (comment) => {
+    if (!window.confirm('Permanently delete this comment? This cannot be undone.')) return;
+    setBusyId(comment.id);
+    try {
+      await client.delete(`/admin/blog-comments/${encodeURIComponent(comment.id)}`);
+      toast.success('Comment deleted.');
+      await load();
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Could not delete comment.');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-ink">Comment moderation</h1>
+          <p className="text-sm text-ink/55 mt-1">Review reader comments before they appear publicly.</p>
+        </div>
+        <Button onClick={load} disabled={loading}><RefreshCw size={15} className="mr-2" />Refresh</Button>
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-b border-ink/10 pb-3">
+        {TABS.map((tab) => (
+          <button key={tab} type="button" onClick={() => setStatus(tab)}
+            className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition-colors ${status === tab ? 'bg-primary text-white' : 'bg-ink/5 text-ink/65 hover:bg-ink/10'}`}>
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {loading ? <div className="flex justify-center py-16"><Spinner size={28} /></div> :
+        comments.length === 0 ? (
+          <div className="rounded-2xl border border-ink/10 bg-surface p-10 text-center">
+            <MessageSquare className="mx-auto mb-3 text-ink/30" size={28} />
+            <p className="font-medium text-ink">No comments in this view.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {comments.map((comment) => (
+              <article key={comment.id} className="rounded-2xl border border-ink/10 bg-surface p-5 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-ink">{comment.authorName}</p>
+                    <p className="text-xs text-ink/45 mt-1">
+                      {comment.postTitle} · {new Date(comment.createdAt).toLocaleString()} · {(comment.locale || 'en').toUpperCase()}
+                    </p>
+                    {comment.authorEmail && <p className="text-xs text-ink/45 mt-1">{comment.authorEmail}</p>}
+                  </div>
+                  <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold capitalize text-ink/60">{comment.moderationStatus}</span>
+                </div>
+                <p className="text-sm text-ink/75 whitespace-pre-wrap leading-relaxed">{comment.body}</p>
+                <div className="flex flex-wrap justify-end gap-2">
+                  {comment.moderationStatus !== 'approved' && (
+                    <Button disabled={!!busyId} onClick={() => moderate(comment, 'approve')}><Check size={14} className="mr-1" />Approve</Button>
+                  )}
+                  {comment.moderationStatus !== 'rejected' && (
+                    <Button disabled={!!busyId} onClick={() => moderate(comment, 'reject')}><X size={14} className="mr-1" />Reject</Button>
+                  )}
+                  <Button disabled={!!busyId} onClick={() => remove(comment)}><Trash2 size={14} className="mr-1" />Delete</Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+    </div>
+  );
+}

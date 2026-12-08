@@ -31,6 +31,8 @@ export default function BlogPostView() {
   const [submittingComment, setSubmittingComment] = useState(false);
   const [readProgress, setReadProgress] = useState(0);
   const articleRef = useRef(null);
+  const formStartedAt = useRef(Date.now());
+  const [honeypot, setHoneypot] = useState('');
 
   // A real reading-progress bar, computed from actual scroll position
   // against the article's own height (not a canned animation) - a small,
@@ -153,6 +155,17 @@ export default function BlogPostView() {
 
               <form onSubmit={submitComment} className="rounded-2xl border border-ink/10 bg-white p-6 mb-8 space-y-3">
                 <p className="text-sm font-medium text-ink">{t('blogPage.addThoughts')}</p>
+                <p className="text-xs text-ink/50">
+                  {(i18n.language || 'en').startsWith('fr')
+                    ? 'Les commentaires sont publiés après vérification. Votre commentaire restera dans la langue utilisée.'
+                    : (i18n.language || 'en').startsWith('es')
+                      ? 'Los comentarios se publican después de revisarlos. Tu comentario permanecerá en el idioma utilizado.'
+                      : 'Comments are published after review. Your comment will remain in the language you use.'}
+                </p>
+                <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                  <label htmlFor="blog-comment-website">Website</label>
+                  <input id="blog-comment-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+                </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <input
                     className="rounded-lg border border-ink/10 px-3.5 py-2.5 text-sm focus-ring focus:border-secondary"
@@ -188,6 +201,7 @@ export default function BlogPostView() {
                         <div className="flex items-baseline gap-2">
                           <p className="font-semibold text-sm text-ink">{c.authorName}</p>
                           <p className="text-xs text-ink/40">{timeAgo(c.createdAt, t, i18n.language)}</p>
+                          {c.locale && c.locale !== 'und' && <span className="text-[10px] uppercase tracking-wide text-ink/35">{c.locale}</span>}
                         </div>
                         <p className="text-sm text-ink/70 leading-relaxed mt-0.5 whitespace-pre-wrap">{c.body}</p>
                       </div>
