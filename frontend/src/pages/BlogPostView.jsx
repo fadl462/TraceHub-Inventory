@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,7 @@ export default function BlogPostView() {
   });
 
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [commentNotice, setCommentNotice] = useState('');
   const [readProgress, setReadProgress] = useState(0);
 
   const articleRef = useRef(null);
@@ -110,6 +112,7 @@ export default function BlogPostView() {
       return;
     }
 
+    setCommentNotice('');
     setSubmittingComment(true);
 
     try {
@@ -131,7 +134,8 @@ export default function BlogPostView() {
           ? 'Gracias. Tu comentario se ha enviado para revisión antes de publicarse.'
           : 'Thank you. Your comment has been submitted for review before publication.';
 
-      toast.success(pendingMessage);
+      // Keep the confirmation visible until the user submits another comment.
+      setCommentNotice(pendingMessage);
 
       setCommentForm({
         authorName: '',
@@ -315,6 +319,24 @@ export default function BlogPostView() {
                   </span>
                 )}
               </h2>
+
+              {/* Persistent comment submission confirmation */}
+              {commentNotice && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+                >
+                  <p className="font-semibold mb-1">
+                    {(i18n.language || 'en').startsWith('fr')
+                      ? 'Commentaire envoyé'
+                      : (i18n.language || 'en').startsWith('es')
+                        ? 'Comentario enviado'
+                        : 'Comment submitted successfully'}
+                  </p>
+                  <p>{commentNotice}</p>
+                </div>
+              )}
 
               <form
                 onSubmit={submitComment}
