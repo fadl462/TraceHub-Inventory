@@ -10,7 +10,7 @@ PASSWORD_RESET_EXPIRES_MIN = "60"
 CLIENT_URL = "https://tracehub-inventory.pages.dev"
 APP_URL = "https://tracehub-inventory.pages.dev"
 ALLOWED_ORIGIN = "https://tracehub-inventory.pages.dev"
-ALLOWED_ORIGINS = "https://tracehub-inventory.pages.dev"
+ALLOWED_ORIGINS = "https://tracehub-inventory.pages.dev,https://cloudflare-deployment.tracehub-inventory.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
