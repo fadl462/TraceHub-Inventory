@@ -1,24 +1,10 @@
-TRACEHUB BLOG CONTENT UPGRADE — BATCH 02
+TraceHub Batch 02 migration correction
 
-Articles expanded in this batch:
-1. How to Run Your First Physical Asset Audit Without Losing a Week
-   slug: running-a-physical-asset-audit
-2. Multi-Location Operations: What Changes When Your Equipment Lives in Five Different Places
-   slug: multi-location-operations
+Replace the existing file at:
+cloudflare/migrations/0020_refresh_blog_cover_images_batch_02.sql
 
-Scope:
-- Updated the English, French and Spanish seed files.
-- Added substantial, article-specific sections in each language.
-- Added one new professional image per article, shared across all language versions.
-- Preserved existing titles, slugs, excerpts, publication dates and publication statuses.
-- Did not modify database migrations, Worker code, routes or frontend components.
+with the corrected file in this ZIP. The original migration contained literal \\n characters between UPDATE statements. They have been replaced with real line breaks.
 
-Install:
-- Apply the three seed-file replacements and add both image files to the matching paths
-  on the cloudflare-deployment branch.
-- Review the existing blog seeding/update mechanism before expecting changed seed content
-  to overwrite already-existing D1 article bodies. Do not assume a frontend deployment
-  alone updates rows already stored in D1.
-- Do not apply to production without separate approval.
+Commit the replacement to cloudflare-deployment. The existing Cloudflare Workers Build workflow should then retry the pending migration and deploy the Worker if the migration succeeds.
 
-This is a content/source patch only. It has not been committed, deployed, or applied to D1.
+Do not create a new migration number for this correction: migration 0020 failed before it was recorded as applied.
