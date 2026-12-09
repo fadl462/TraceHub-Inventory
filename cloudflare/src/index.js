@@ -207,7 +207,25 @@ async function handleAdminBlogComments(request, env, url) {
   return json({ error: "Method not allowed" }, 405);
 }
 
+
+
+async function publishDueBlogPosts(env, scheduledTime) {
+  if (!env.DB) throw new Error("D1 database binding is not configured");
+  const now = new Date(scheduledTime).toISOString();
+  const result = await env.DB.prepare(
+    `UPDATE blog_posts SET isPublished = 1, updatedAt = ?
+     WHERE isPublished = 0 AND datetime(publishedAt) <= datetime(?)`
+  ).bind(now, now).run();
+  return result.meta?.changes || 0;
+}
+
 export default {
+  async scheduled(controller, env, ctx) {
+    // Only the 06:00 UTC trigger publishes; the existing 02:00 UTC trigger remains a no-op.
+    const scheduledDate = new Date(controller.scheduledTime);
+    if (scheduledDate.getUTCHours() !== 6) return;
+    ctx.waitUntil(publishDueBlogPosts(env, controller.scheduledTime));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const headers = corsHeaders(request, env);

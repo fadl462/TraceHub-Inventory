@@ -19,7 +19,7 @@ database_id = "b8801a06-5414-4cee-97fe-4f9248c1f680"
 migrations_dir = "migrations"
 
 [triggers]
-crons = ["0 2 * * *"]
+crons = ["0 2 * * *", "0 6 * * *"]
 
 [observability]
 enabled = true
