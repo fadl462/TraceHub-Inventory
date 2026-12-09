@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui
@@ -560,7 +560,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-qr-warehouse.png',
+    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
     bodyHtml: `
       <p>Chaque responsable des opérations finit par recevoir la même demande de la part de
       quelqu'un au-dessus de lui : « quand avons-nous réellement vérifié pour la dernière fois que
@@ -671,7 +671,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-site-asset-operations.png',
+    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
     bodyHtml: `
       <p>Quelque chose se casse la première fois qu'une entreprise ouvre un second emplacement : pas
       l'équipement lui-même, mais la compréhension partagée de l'endroit où se trouve chaque chose.
@@ -780,7 +780,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tariffs-cover.svg',
+    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
     bodyHtml: `
       <p>Quelque part dans les registres d'actifs de nombreuses entreprises se trouve en ce moment
       un champ « coût de remplacement » qui était exact il y a un an et qui, discrètement, ne l'est
@@ -852,7 +852,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
+    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
     bodyHtml: `
       <p>Chaque conversation sur le suivi d'équipement physique finit par tomber sur la même
       question : codes QR, codes-barres, ou RFID ? Les fournisseurs de matériel ont une réponse
@@ -923,7 +923,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fleet-grade-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
     bodyHtml: `
       <p>Si vous avez jeté un œil à votre tableau de bord et vu une note de flotte à C, ou pire,
       l'instinct est généralement de la traiter comme une réprimande vague et de passer à autre
@@ -988,7 +988,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/onboarding-cover.svg',
+    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
     bodyHtml: `
       <p>La première semaine d'un nouvel employé avec n'importe quel système a tendance à se
       dérouler de l'une de deux façons : soit il reçoit une véritable présentation de cinq minutes et
@@ -1050,7 +1050,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/esg-cover.svg',
+    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
     bodyHtml: `
       <p>Une statistique qui mérite qu'on s'y attarde : des enquêtes sectorielles récentes auprès des
       exploitants de flottes ont révélé que 68 % ne peuvent pas suivre avec précision leurs propres
@@ -1121,7 +1121,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/walked-off-cover.svg',
+    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
     bodyHtml: `
       <p>Demandez à la plupart des responsables des opérations quelle est leur plus grande source de
       perte d'équipement non planifiée, et vous entendrez rarement parler d'un vol spectaculaire.
@@ -1194,7 +1194,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/warranty-cover.svg',
+    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
     bodyHtml: `
       <p>Le suivi de garantie a une réputation particulière : c'est la fonctionnalité à laquelle
       personne ne pense, jusqu'au moment exact où on en a désespérément besoin \u2014 debout à un
@@ -1256,7 +1256,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/weekly-habit-cover.svg',
+    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
     bodyHtml: `
       <p>Tout ensemble de registres d'actifs commence précis et devient moins précis avec le
       temps \u2014 ce n'est pas une critique d'une entreprise en particulier, c'est simplement ce qui
@@ -1318,7 +1318,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/generator-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
     bodyHtml: `
       <p>Si vous possédez un générateur et qu'il fonctionne bien depuis des années, il y a de
       réelles chances que vous n'ayez pas récemment estimé le prix d'un remplacement \u2014 et si vous
@@ -1382,7 +1382,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/it-still-runs-cover.svg',
+    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
     bodyHtml: `
       <p>« Ça fonctionne encore » est la phrase la plus coûteuse de toute la gestion des actifs, et
       elle ne semble pas coûteuse quand quelqu'un la prononce \u2014 elle semble être du bon sens.
@@ -1440,7 +1440,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/location-setup-cover.svg',
+    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
     bodyHtml: `
       <p>Configurer les emplacements est l'une de ces tâches qui prend quinze minutes bien faite et
       cause des mois de confusion discrète faite négligemment \u2014 et parce que c'est généralement
@@ -1503,7 +1503,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/insurance-cover.svg',
+    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
     bodyHtml: `
       <p>Personne ne veut déposer une réclamation d'assurance pour un équipement endommagé ou perdu,
       et au moment où vous le faites, la dernière chose que vous voulez est aussi de reconstruire des
@@ -1565,7 +1565,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/used-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
     bodyHtml: `
       <p>Le marché de l'équipement d'occasion était autrefois l'endroit où l'on faisait ses achats
       quand on ne pouvait pas se permettre du neuf. Ce cadrage est véritablement dépassé. Le marché
@@ -1627,7 +1627,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/custom-fields-cover.svg',
+    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
     bodyHtml: `
       <p>Les champs personnalisés sont l'une de ces fonctionnalités qui semblent mineures dans une
       visite du produit et qui s'avèrent discrètement déterminer si un système est réellement adopté
@@ -1690,7 +1690,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/reserved-available-cover.svg',
+    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
     bodyHtml: `
       <p>Parmi les six statuts d'actifs, Réservé et Disponible causent le plus de confusion, et la
       confusion est compréhensible \u2014 ils sont véritablement similaires d'une manière importante
@@ -2277,7 +2277,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fix-later-cover.svg',
+    coverImageUrl: '/blog/tracehub-hidden-cost-of-fix-later.webp',
     bodyHtml: `
       <p>« On corrigera les données plus tard » est l'une de ces phrases qui semble un compromis
       temporaire raisonnable et qui devient discrètement permanente \u2014 pas parce que quelqu'un
@@ -2337,7 +2337,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/two-factor-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-two-factor-authentication-worth-it.webp',
     bodyHtml: `
       <p>L'authentification à deux facteurs a un problème d'image : elle semble être un inconvénient
       que vous choisissez d'accepter pour la sécurité, dix secondes de friction ajoutées à chaque
@@ -2390,7 +2390,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/naming-convention-cover.svg',
+    coverImageUrl: '/blog/tracehub-naming-convention-case.webp',
     bodyHtml: `
       <p>Une convention de nommage est le genre de décision qui semble trop petite pour mériter une
       conversation délibérée, jusqu'au moment où son absence a discrètement créé un désordre couvrant
@@ -2443,7 +2443,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/rejected-disposal-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-a-rejected-disposal-case-teaches-you.webp',
     bodyHtml: `
       <p>Un dossier de mise au rebut rejeté a tendance à être traité comme une affaire close \u2014
       quelqu'un a décidé de garder l'actif au lieu de suivre la recommandation, le dossier est marqué
@@ -2501,7 +2501,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/available-idle-cover.svg',
+    coverImageUrl: '/blog/tracehub-available-vs-idle-status.webp',
     bodyHtml: `
       <p>« Disponible » et « inactif » semblent devoir signifier à peu près la même chose \u2014 un
       équipement qui n'est pas actuellement utilisé. Ce n'est pas du tout la même chose, et les
@@ -2563,7 +2563,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/first-month-cover.svg',
+    coverImageUrl: '/blog/tracehub-first-month-imperfect-data.webp',
     bodyHtml: `
       <p>Quelque part vers la troisième semaine d'utilisation d'un nouveau système d'actifs, un
       moment de doute familier apparaît : les données ne semblent pas aussi propres que prévu.
@@ -2627,7 +2627,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/seasonal-cover.svg',
+    coverImageUrl: '/blog/tracehub-seasonal-equipment-tracking.webp',
     bodyHtml: `
       <p>L'équipement qui ne fonctionne qu'une partie de l'année a un problème de rapport
       discret que l'équipement fonctionnant constamment n'a jamais : chaque chiffre qui suppose un
@@ -2690,7 +2690,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/data-ownership-cover.svg',
+    coverImageUrl: '/blog/tracehub-case-for-data-ownership.webp',
     bodyHtml: `
       <p>Demandez à la plupart des entreprises qui est responsable de l'exactitude de leurs données
       d'actifs, et la réponse honnête est généralement « tout le monde », ce qui en pratique signifie
@@ -2754,7 +2754,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/epr-cover.svg',
+    coverImageUrl: '/blog/tracehub-e-waste-epr-disposal-rules-2026.webp',
     bodyHtml: `
       <p>Vingt-cinq États américains ont maintenant des lois sur la responsabilité élargie des
       producteurs couvrant l'électronique, et le fardeau pratique de conformité s'est déplacé vers
@@ -2816,7 +2816,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-04T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/confidence-score-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-confidence-score-protects-against.webp',
     bodyHtml: `
       <p>Un score de confiance est le chiffre le moins glamour sur la page d'un actif, et il fait
       sans doute le travail le plus important de tous : vous dire, honnêtement, à quel point faire
@@ -2879,7 +2879,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/executive-reporting-cover.svg',
+    coverImageUrl: '/blog/tracehub-presenting-fleet-data-to-executives.webp',
     bodyHtml: `
       <p>Un dirigeant jetant un œil à un rapport de flotte pendant trente secondes et quelqu'un qui
       vit dans le système d'actifs chaque jour veulent des choses fondamentalement différentes des
@@ -2937,7 +2937,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/downtime-cost-cover.svg',
+    coverImageUrl: '/blog/tracehub-real-cost-of-downtime.webp',
     bodyHtml: `
       <p>Demandez ce qu'une panne d'équipement a coûté, et la plupart des entreprises peuvent
       répondre la facture de réparation sans hésitation et peinent sérieusement avec tout le
@@ -3000,7 +3000,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-11T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/currency-devaluation-cover.svg',
+    coverImageUrl: '/blog/tracehub-currency-devaluation-equipment-records.webp',
     bodyHtml: `
       <p>Quand l'Égypte a laissé flotter sa monnaie en mars 2024, la livre est passée d'environ 31
       à plus de 50 pour un dollar en l'espace de quelques semaines. Quiconque détenait des registres
@@ -3064,7 +3064,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/identical-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-identical-equipment-different-grades.webp',
     bodyHtml: `
       <p>Deux entreprises achètent exactement le même modèle de chariot élévateur, même année, même
       prix. Dix-huit mois plus tard, l'un apparaît sain sur son tableau de bord et l'autre apparaît
@@ -3123,7 +3123,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/category-profile-change-cover.svg',
+    coverImageUrl: '/blog/tracehub-changing-category-depreciation-profile.webp',
     bodyHtml: `
       <p>Changer le profil de dépréciation d'une catégorie \u2014 ajuster l'hypothèse de durée de vie
       utile ou de valeur résiduelle que chaque actif de cette catégorie hérite par défaut \u2014
@@ -3187,7 +3187,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-18T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/criticality-cover.svg',
+    coverImageUrl: '/blog/tracehub-criticality-factor-disposal-scoring.webp',
     bodyHtml: `
       <p>Enfouie parmi les sept entrées derrière une recommandation de mise au rebut se trouve
       une qui ne mesure rien sur l'actif lui-même : la criticité. Chaque autre facteur \u2014 âge,
@@ -3252,7 +3252,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/sensor-costs-cover.svg',
+    coverImageUrl: '/blog/tracehub-sensor-costs-predictive-maintenance-2026.webp',
     bodyHtml: `
       <p>Un capteur de vibration qui coûtait environ 600 $ par point de surveillance en 2019 coûte
       moins de 50 $ en 2026 \u2014 un effondrement de prix de 85 % qui a franchi un véritable seuil :
@@ -3318,7 +3318,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/old-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-ai-limits-old-equipment.webp',
     bodyHtml: `
       <p>Quelque part dans la plupart des flottes se trouve un équipement plus vieux que certaines
       des personnes qui l'entretiennent \u2014 entièrement déprécié depuis des décennies, fonctionnant
@@ -3378,7 +3378,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-25T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/everything-fine-cover.svg',
+    coverImageUrl: '/blog/tracehub-everything-looks-fine-danger.webp',
     bodyHtml: `
       <p>Un tableau de bord montrant chaque métrique en vert est soit véritablement rassurant, soit
       discrètement dangereux, et la différence entre les deux n'a rien à voir avec le tableau de
@@ -3439,7 +3439,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/boring-reports-cover.svg',
+    coverImageUrl: '/blog/tracehub-value-of-boring-reports.webp',
     bodyHtml: `
       <p>Personne ne lit le rapport d'activité de localisation du mois dernier pour le plaisir, et
       la plupart des entreprises cessent discrètement de générer des rapports de routine que
@@ -3498,7 +3498,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/eaas-cover.svg',
+    coverImageUrl: '/blog/tracehub-equipment-as-a-service-2026.webp',
     bodyHtml: `
       <p>Le marché de l'équipement en tant que service devrait passer d'environ 5,6 milliards de
       dollars en 2026 à près de 55 milliards de dollars d'ici 2033 \u2014 un changement véritablement
@@ -3546,7 +3546,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/report-decision-cover.svg',
+    coverImageUrl: '/blog/tracehub-report-vs-decision.webp',
     bodyHtml: `
       <p>Un rapport et une décision se ressemblent \u2014 tous deux impliquent des chiffres, tous
       deux sont examinés, tous deux donnent l'impression d'un progrès \u2014 et les traiter comme la
@@ -3589,7 +3589,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/grade-before-budget-cover.svg',
+    coverImageUrl: '/blog/tracehub-fleet-grade-before-budget-season.webp',
     bodyHtml: `
       <p>La saison budgétaire a un rythme prévisible : quelqu'un demande des données sur l'état de
       la flotte juste au moment où les chiffres sont dus, et ce que la
@@ -3629,7 +3629,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/photos-age-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-asset-photos-age-poorly.webp',
     bodyHtml: `
       <p>Une photo prise le jour où un actif a été enregistré est véritablement utile \u2014
       pendant environ un an. Après cela, elle devient discrètement une image de ce à quoi
@@ -3670,7 +3670,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/permissions-review-cover.svg',
+    coverImageUrl: '/blog/tracehub-quarterly-permissions-review.webp',
     bodyHtml: `
       <p>La plupart des entreprises définissent soigneusement les permissions d'accès une fois \u2014
       à l'embauche, peut-être à nouveau lors d'une promotion ou d'un départ \u2014 et ne les
@@ -3712,7 +3712,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/data-portability-cover.svg',
+    coverImageUrl: '/blog/tracehub-data-portability-and-ownership.webp',
     bodyHtml: `
       <p>C'est une question légitime à poser à toute plateforme détenant vos données
       opérationnelles, et une question honnête qui vaut la peine d'être répondue directement plutôt
@@ -3752,7 +3752,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/review-approve-cover.svg',
+    coverImageUrl: '/blog/tracehub-reviewing-vs-approving.webp',
     bodyHtml: `
       <p>« Je l'ai examiné » et « je l'ai approuvé » sont utilisés presque de manière
       interchangeable dans la conversation courante, et l'écart entre les deux est exactement là où
@@ -3791,7 +3791,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/timestamps-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-timestamps-matter.webp',
     bodyHtml: `
       <p>Un horodatage semble être la donnée la plus ennuyeuse possible \u2014 juste une date et une
       heure, générée automatiquement, personne n'y pense. C'est aussi l'une des rares choses dans un
@@ -3834,7 +3834,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/new-location-checklist-cover.svg',
+    coverImageUrl: '/blog/tracehub-new-location-checklist.webp',
     bodyHtml: `
       <p>Les entreprises construisent systématiquement une véritable liste de contrôle d'intégration
       pour les nouveaux employés et en construisent rarement une équivalente pour un nouvel
@@ -3875,7 +3875,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/unlimited-users-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-unlimited-users-changes.webp',
     bodyHtml: `
       <p>« Utilisateurs illimités » se lit comme une spécification technique sur une page de
       tarification, et il est facile de survoler sans enregistrer ce que cela change réellement
@@ -3919,7 +3919,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/backup-approver-cover.svg',
+    coverImageUrl: '/blog/tracehub-case-for-backup-approver.webp',
     bodyHtml: `
       <p>Un seul approbateur pour les décisions de mise au rebut fonctionne parfaitement jusqu'au
       moment où cette personne est en congé, injoignable, ou simplement occupée exactement la
@@ -3961,7 +3961,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/always-done-it-cover.svg',
+    coverImageUrl: '/blog/tracehub-always-done-it-this-way.webp',
     bodyHtml: `
       <p>« Nous avons toujours fait comme ça » a rarement tort sur le passé \u2014 c'est
       généralement une description précise de la façon dont les choses ont véritablement été gérées
@@ -4003,7 +4003,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/first-week-cover.svg',
+    coverImageUrl: '/blog/tracehub-first-week-on-a-real-system.webp',
     bodyHtml: `
       <p>La première semaine réelle d'une entreprise sur un véritable système de suivi d'actifs ne
       ressemble en rien au tableau de bord soigné d'une démonstration de produit, et cela vaut la
@@ -4045,7 +4045,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/year-end-review-cover.svg',
+    coverImageUrl: '/blog/tracehub-year-end-asset-review-checklist.webp',
     bodyHtml: `
       <p>Clôturer une année est un moment véritablement utile et sous-utilisé pour la gestion des
       actifs \u2014 un point de contrôle naturel qui existe au calendrier que vous l'utilisiez

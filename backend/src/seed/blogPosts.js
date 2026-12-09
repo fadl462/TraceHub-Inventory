@@ -417,7 +417,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
     bodyHtml: `
       <p>For most of the history of asset management software, a "system of record" is exactly what
       it sounds like: something that records what happened. An asset broke, someone logged it. A
@@ -493,7 +493,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-qr-warehouse.png',
+    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
     bodyHtml: `
       <p>Every operations manager eventually gets the same request from someone above them: "when
       did we last actually verify that everything on our asset list still exists, is where we think
@@ -596,7 +596,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-site-asset-operations.png',
+    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
     bodyHtml: `
       <p>Something breaks the first time a company opens a second location: not the equipment
       itself, but the shared understanding of where everything is. When there was one building,
@@ -697,7 +697,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tariffs-cover.svg',
+    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
     bodyHtml: `
       <p>Somewhere in a lot of companies' asset records right now sits a "replacement cost" field
       that was accurate a year ago and quietly isn't anymore. Steel tariffs doubled to 50% in mid
@@ -762,7 +762,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
+    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
     bodyHtml: `
       <p>Every conversation about tracking physical equipment eventually runs into the same
       question: QR codes, barcodes, or RFID? Vendors selling hardware have an obvious answer.
@@ -826,7 +826,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fleet-grade-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
     bodyHtml: `
       <p>If you've glanced at your dashboard and seen a fleet grade sitting at a C, or worse, the
       instinct is usually to treat it as a vague scolding and move on. That's a mistake \u2014 the
@@ -887,7 +887,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/onboarding-cover.svg',
+    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
     bodyHtml: `
       <p>A new hire's first week with any system tends to go one of two ways: they either get a
       real five-minute walkthrough and are genuinely productive by lunch, or they get "you'll pick
@@ -942,7 +942,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/esg-cover.svg',
+    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
     bodyHtml: `
       <p>A statistic worth sitting with: recent industry surveys of fleet operators found that 68
       percent cannot accurately track their own emissions at the individual vehicle level \u2014 let
@@ -1005,7 +1005,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/walked-off-cover.svg',
+    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
     bodyHtml: `
       <p>Ask most operations managers about their biggest source of unplanned equipment loss and
       you'll rarely hear about a dramatic theft. You'll hear about a drill that went home in
@@ -1069,7 +1069,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/warranty-cover.svg',
+    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
     bodyHtml: `
       <p>Warranty tracking has a peculiar reputation: it's the feature nobody thinks about, right
       up until the exact moment they desperately need it \u2014 standing at a repair counter, being
@@ -1125,7 +1125,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/weekly-habit-cover.svg',
+    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
     bodyHtml: `
       <p>Every set of asset records starts accurate and gets less accurate over time \u2014 that's
       not a criticism of any particular company, it's just what happens to any record of a
@@ -1181,7 +1181,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/generator-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
     bodyHtml: `
       <p>If you own a generator and it's been running fine for years, there's a real chance you
       haven't priced out a replacement recently \u2014 and if you had to order one today, you'd find
@@ -1238,7 +1238,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/it-still-runs-cover.svg',
+    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
     bodyHtml: `
       <p>"It still runs" is the single most expensive sentence in asset management, and it doesn't
       feel expensive when someone says it \u2014 it feels like common sense. That's exactly why it's
@@ -1291,7 +1291,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/location-setup-cover.svg',
+    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
     bodyHtml: `
       <p>Setting up locations is one of those tasks that takes fifteen minutes done well and causes
       months of quiet confusion done carelessly \u2014 and because it's usually the very first thing
@@ -1348,7 +1348,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/insurance-cover.svg',
+    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
     bodyHtml: `
       <p>Nobody wants to be filing an insurance claim on damaged or lost equipment, and by the time
       you're doing it, the last thing you want is to also be reconstructing basic facts about the
@@ -1405,7 +1405,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/used-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
     bodyHtml: `
       <p>The used equipment market used to be where you shopped when you couldn't afford new. That
       framing is genuinely out of date. The global used construction equipment market alone is
@@ -1460,7 +1460,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/custom-fields-cover.svg',
+    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
     bodyHtml: `
       <p>Custom fields are one of those features that sound minor in a product tour and turn out to
       quietly determine whether a system actually gets adopted at scale. The pattern is
@@ -1517,7 +1517,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/reserved-available-cover.svg',
+    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
     bodyHtml: `
       <p>Of the six asset statuses, Reserved and Available cause the most confusion, and the
       confusion is understandable \u2014 they're genuinely similar in one important way and genuinely
@@ -2050,7 +2050,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fix-later-cover.svg',
+    coverImageUrl: '/blog/tracehub-hidden-cost-of-fix-later.webp',
     bodyHtml: `
       <p>"We'll fix the data later" is one of those sentences that sounds like a reasonable
       temporary compromise and quietly becomes permanent \u2014 not through anyone deciding to leave
@@ -2104,7 +2104,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/two-factor-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-two-factor-authentication-worth-it.webp',
     bodyHtml: `
       <p>Two-factor authentication has an image problem: it feels like an inconvenience you're
       choosing to accept for security's sake, ten seconds of friction added to every login in
@@ -2155,7 +2155,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/naming-convention-cover.svg',
+    coverImageUrl: '/blog/tracehub-naming-convention-case.webp',
     bodyHtml: `
       <p>A naming convention is the kind of decision that feels too small to deserve a deliberate
       conversation, right up until its absence has quietly created a mess spanning hundreds of
@@ -2205,7 +2205,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/rejected-disposal-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-a-rejected-disposal-case-teaches-you.webp',
     bodyHtml: `
       <p>A rejected disposal case tends to get treated as a closed matter \u2014 someone decided to
       keep the asset instead of following the recommendation, the case gets marked rejected, and
@@ -2259,7 +2259,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/available-idle-cover.svg',
+    coverImageUrl: '/blog/tracehub-available-vs-idle-status.webp',
     bodyHtml: `
       <p>"Available" and "idle" sound like they should mean roughly the same thing \u2014 equipment
       that's not currently being used. They're not the same thing at all, and confusing them is a
@@ -2316,7 +2316,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/first-month-cover.svg',
+    coverImageUrl: '/blog/tracehub-first-month-imperfect-data.webp',
     bodyHtml: `
       <p>Somewhere around week three of using a new asset system, a familiar moment of doubt shows
       up: the data doesn't look as clean as expected. Some assets are missing details. A few health
@@ -2373,7 +2373,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/seasonal-cover.svg',
+    coverImageUrl: '/blog/tracehub-seasonal-equipment-tracking.webp',
     bodyHtml: `
       <p>Equipment that only runs part of the year has a quiet reporting problem that equipment
       running constantly never has: every number that assumes steady use \u2014 depreciation pace,
@@ -2431,7 +2431,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/data-ownership-cover.svg',
+    coverImageUrl: '/blog/tracehub-case-for-data-ownership.webp',
     bodyHtml: `
       <p>Ask most companies who's responsible for their asset data being accurate, and the honest
       answer is usually "everyone," which in practice means no one. Data with a diffuse, unnamed
@@ -2487,7 +2487,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/epr-cover.svg',
+    coverImageUrl: '/blog/tracehub-e-waste-epr-disposal-rules-2026.webp',
     bodyHtml: `
       <p>Twenty-five US states now have extended producer responsibility laws covering electronics,
       and the practical compliance burden has shifted onto the organizations actually retiring the
@@ -2541,7 +2541,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-04T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/confidence-score-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-confidence-score-protects-against.webp',
     bodyHtml: `
       <p>A confidence score is the least glamorous number on an asset's page, and it's arguably
       doing the most important job of any of them: telling you, honestly, how much to actually trust
@@ -2598,7 +2598,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/executive-reporting-cover.svg',
+    coverImageUrl: '/blog/tracehub-presenting-fleet-data-to-executives.webp',
     bodyHtml: `
       <p>An executive glancing at a fleet report for thirty seconds and someone who lives in the
       asset system every day want fundamentally different things from the same data, and presenting
@@ -2651,7 +2651,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/downtime-cost-cover.svg',
+    coverImageUrl: '/blog/tracehub-real-cost-of-downtime.webp',
     bodyHtml: `
       <p>Ask what an equipment failure cost, and most companies can answer the repair bill without
       hesitation and struggle badly with everything else \u2014 not because the rest doesn't matter,
@@ -2707,7 +2707,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-11T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/currency-devaluation-cover.svg',
+    coverImageUrl: '/blog/tracehub-currency-devaluation-equipment-records.webp',
     bodyHtml: `
       <p>When Egypt allowed its currency to float in March 2024, the pound moved from roughly 31 to
       over 50 to the dollar in a matter of weeks. Anyone holding equipment records priced in local
@@ -2765,7 +2765,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/identical-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-identical-equipment-different-grades.webp',
     bodyHtml: `
       <p>Two companies buy the exact same model of forklift, same year, same price. Eighteen months
       later, one shows up healthy on its dashboard and the other shows up flagged for attention.
@@ -2818,7 +2818,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/category-profile-change-cover.svg',
+    coverImageUrl: '/blog/tracehub-changing-category-depreciation-profile.webp',
     bodyHtml: `
       <p>Changing a category's depreciation profile \u2014 adjusting the useful life or residual value
       assumption that every asset in that category inherits by default \u2014 sounds like it should be
@@ -2874,7 +2874,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-18T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/criticality-cover.svg',
+    coverImageUrl: '/blog/tracehub-criticality-factor-disposal-scoring.webp',
     bodyHtml: `
       <p>Buried among the seven inputs behind a disposal recommendation is one that doesn't measure
       anything about the asset itself: criticality. Every other factor \u2014 age, maintenance cost,
@@ -2931,7 +2931,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/sensor-costs-cover.svg',
+    coverImageUrl: '/blog/tracehub-sensor-costs-predictive-maintenance-2026.webp',
     bodyHtml: `
       <p>A vibration sensor that cost around $600 per monitoring point in 2019 costs under $50 in
       2026 \u2014 an 85 percent price collapse that's crossed a real threshold: sensor-based condition
@@ -2987,7 +2987,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/old-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-ai-limits-old-equipment.webp',
     bodyHtml: `
       <p>Somewhere in most fleets sits a piece of equipment older than some of the people
       maintaining it \u2014 fully depreciated decades ago, still running, still doing real work. It's
@@ -3042,7 +3042,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-25T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/everything-fine-cover.svg',
+    coverImageUrl: '/blog/tracehub-everything-looks-fine-danger.webp',
     bodyHtml: `
       <p>A dashboard showing every metric green is either genuinely reassuring or quietly dangerous,
       and the difference between the two has nothing to do with the dashboard itself \u2014 it's
@@ -3095,7 +3095,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/boring-reports-cover.svg',
+    coverImageUrl: '/blog/tracehub-value-of-boring-reports.webp',
     bodyHtml: `
       <p>Nobody reads last month's location activity report for fun, and most companies quietly
       stop generating routine reports nobody's actively reading, which feels like a reasonable
@@ -3147,7 +3147,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-11-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/eaas-cover.svg',
+    coverImageUrl: '/blog/tracehub-equipment-as-a-service-2026.webp',
     bodyHtml: `
       <p>The equipment-as-a-service market is projected to grow from roughly $5.6 billion in 2026
       to nearly $55 billion by 2033 \u2014 a genuinely fast shift away from businesses buying
@@ -3190,7 +3190,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/report-decision-cover.svg',
+    coverImageUrl: '/blog/tracehub-report-vs-decision.webp',
     bodyHtml: `
       <p>A report and a decision look similar \u2014 both involve numbers, both get reviewed, both
       feel like progress \u2014 and treating them as the same thing is a quiet way a lot of good data
@@ -3228,7 +3228,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/grade-before-budget-cover.svg',
+    coverImageUrl: '/blog/tracehub-fleet-grade-before-budget-season.webp',
     bodyHtml: `
       <p>Budget season has a predictable rhythm: someone asks for fleet condition data right as
       numbers are due, and whatever the <a href="/docs/fleet-intelligence-formulas-explained">fleet
@@ -3264,7 +3264,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/photos-age-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-asset-photos-age-poorly.webp',
     bodyHtml: `
       <p>A photo taken the day an asset was registered is genuinely useful \u2014 for about a year.
       After that, it quietly becomes a picture of what the equipment used to look like, which is a
@@ -3303,7 +3303,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/permissions-review-cover.svg',
+    coverImageUrl: '/blog/tracehub-quarterly-permissions-review.webp',
     bodyHtml: `
       <p>Most companies set access permissions carefully once \u2014 at hiring, maybe again at a
       promotion or a departure \u2014 and never revisit them again in between. That leaves a real,
@@ -3340,7 +3340,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/data-portability-cover.svg',
+    coverImageUrl: '/blog/tracehub-data-portability-and-ownership.webp',
     bodyHtml: `
       <p>It's a fair question to ask of any platform holding your operational data, and an honest
       one worth answering directly rather than dodging: what actually happens to your records if you
@@ -3375,7 +3375,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/review-approve-cover.svg',
+    coverImageUrl: '/blog/tracehub-reviewing-vs-approving.webp',
     bodyHtml: `
       <p>"I reviewed it" and "I approved it" get used almost interchangeably in casual conversation,
       and the gap between them is exactly where accountability quietly goes missing in a lot of
@@ -3412,7 +3412,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/timestamps-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-timestamps-matter.webp',
     bodyHtml: `
       <p>A timestamp feels like the most boring possible piece of data \u2014 just a date and time,
       automatically generated, nobody thinks about it. It's also one of the few things in an asset
@@ -3451,7 +3451,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/new-location-checklist-cover.svg',
+    coverImageUrl: '/blog/tracehub-new-location-checklist.webp',
     bodyHtml: `
       <p>Companies routinely build a real onboarding checklist for new hires and rarely build an
       equivalent one for a new location \u2014 despite opening a new site introducing its own
@@ -3489,7 +3489,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/unlimited-users-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-unlimited-users-changes.webp',
     bodyHtml: `
       <p>"Unlimited users" reads like a technical spec on a pricing page, and it's easy to skim past
       without registering what it actually changes about how a company operates day to day \u2014
@@ -3527,7 +3527,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/backup-approver-cover.svg',
+    coverImageUrl: '/blog/tracehub-case-for-backup-approver.webp',
     bodyHtml: `
       <p>A single approver for disposal decisions works perfectly right up until that person is on
       leave, unreachable, or simply busy the exact week a genuinely time-sensitive case comes up \u2014
@@ -3566,7 +3566,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/always-done-it-cover.svg',
+    coverImageUrl: '/blog/tracehub-always-done-it-this-way.webp',
     bodyHtml: `
       <p>"We've always done it this way" is rarely wrong about the past \u2014 it's usually an
       accurate description of how things have genuinely been handled for years. The trouble is what
@@ -3603,7 +3603,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/first-week-cover.svg',
+    coverImageUrl: '/blog/tracehub-first-week-on-a-real-system.webp',
     bodyHtml: `
       <p>A company's first real week on an actual asset-tracking system looks nothing like the
       polished dashboard in a product demo, and it's worth describing honestly, because the gap
@@ -3641,7 +3641,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-12-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/year-end-review-cover.svg',
+    coverImageUrl: '/blog/tracehub-year-end-asset-review-checklist.webp',
     bodyHtml: `
       <p>Closing out a year is a genuinely useful, underused moment for asset management \u2014 a
       natural checkpoint that exists on the calendar whether you use it deliberately or not, and one
