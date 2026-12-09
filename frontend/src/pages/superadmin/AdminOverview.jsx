@@ -15,7 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
 
-const PLAN_COLORS = ['#1A4D8F', '#4DA3FF', '#7ED957', '#8CC2FF', '#5CB93A'];
+const PLAN_COLORS = ['#3865B0', '#4792CF', '#6DC283', '#8CC2FF', '#4DAA70'];
 
 function TrendBadge({ value }) {
   if (value === null || value === undefined) {
@@ -40,12 +40,7 @@ function WelcomeInsightBanner() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let active = true;
-    client.get('/super-admin/ai-insights')
-      .then(({ data }) => { if (active) setInsight(data); })
-      .catch(() => { if (active) setInsight(null); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    client.get('/super-admin/ai-insights').then(({ data }) => setInsight(data)).finally(() => setLoading(false));
   }, []);
 
   const hour = new Date().getHours();
@@ -102,27 +97,17 @@ export default function AdminOverview() {
   const [stats, setStats] = useState(null);
   const [granularity, setGranularity] = useState('monthly');
   const [chartLoading, setChartLoading] = useState(false);
-  const [loadError, setLoadError] = useState('');
 
   const loadStats = (g) => {
     setChartLoading(true);
-    setLoadError('');
     client.get('/super-admin/dashboard', { params: { granularity: g } })
       .then(({ data }) => setStats(data))
-      .catch((err) => setLoadError(err.response?.data?.error || err.message || 'Unable to load platform overview.'))
       .finally(() => setChartLoading(false));
   };
 
   useEffect(() => { loadStats(granularity); }, [granularity]);
 
-  if (!stats && chartLoading) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
-  if (!stats) return (
-    <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-8 text-center">
-      <h1 className="text-lg font-bold text-ink">Platform overview unavailable</h1>
-      <p className="mt-2 text-sm text-red-700">{loadError || 'The platform data could not be loaded.'}</p>
-      <button type="button" onClick={() => loadStats(granularity)} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Try again</button>
-    </div>
-  );
+  if (!stats) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
 
   const cards = [
     { icon: Building2, label: 'Total companies', value: stats.totalCompanies, sub: `${stats.activeCompanies} active · ${stats.trialCompanies} trialing`, to: '/admin/companies', trend: stats.trends.companies },
@@ -219,8 +204,8 @@ export default function AdminOverview() {
             <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#2C2C2C99' }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 12, fill: '#2C2C2C99' }} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #EAF1FA', fontSize: 13 }} />
-            <Line type="monotone" dataKey="registered" name="Registered" stroke="#1A4D8F" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={!chartLoading} />
-            <Line type="monotone" dataKey="disposed" name="Disposed" stroke="#7ED957" strokeWidth={2.5} dot={{ r: 3 }} strokeDasharray="4 3" isAnimationActive={!chartLoading} />
+            <Line type="monotone" dataKey="registered" name="Registered" stroke="#3865B0" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={!chartLoading} />
+            <Line type="monotone" dataKey="disposed" name="Disposed" stroke="#6DC283" strokeWidth={2.5} dot={{ r: 3 }} strokeDasharray="4 3" isAnimationActive={!chartLoading} />
           </LineChart>
         </ResponsiveContainer>
         <p className="sr-only">

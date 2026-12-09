@@ -101,11 +101,13 @@
     "planEssential": "Essentiel",
     "planProfessional": "Professionnel",
     "planBusiness": "Business",
-    "pricingForRegion": "Tarifs pour :",
-    "regionGhana": "Ghana",
-    "regionAfrica": "Reste de l'Afrique",
-    "regionGlobal": "International (É.-U./Europe)",
-    "startingAt": "À partir de"
+    "startingAt": "À partir de",
+    "perYear": "/ an",
+    "monthlyBilling": "Mensuel",
+    "annualBilling": "Annuel",
+    "saveTwoMonths": "2 mois offerts",
+    "annualBillingNote": "Tous les prix sont en USD. Les forfaits annuels sont facturés une fois par an.",
+    "billingPeriod": "Période de facturation"
   },
   "auth": {
     "loginTitle": "Bon retour",

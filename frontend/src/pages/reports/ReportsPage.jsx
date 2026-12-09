@@ -9,7 +9,7 @@ import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
 import { exportToPptx } from '../../utils/exportPptx';
 
-const COLORS = ['#1A4D8F', '#4DA3FF', '#7ED957', '#F4A261', '#94A3B8'];
+const COLORS = ['#3865B0', '#4792CF', '#6DC283', '#F4A261', '#94A3B8'];
 
 export default function ReportsPage() {
   const { company } = useAuth();

@@ -101,11 +101,13 @@
     "planEssential": "Essential",
     "planProfessional": "Professional",
     "planBusiness": "Business",
-    "pricingForRegion": "Pricing for:",
-    "regionGhana": "Ghana",
-    "regionAfrica": "Rest of Africa",
-    "regionGlobal": "Global (US/Europe)",
-    "startingAt": "Starting at"
+    "startingAt": "Starting at",
+    "perYear": "/ year",
+    "monthlyBilling": "Monthly",
+    "annualBilling": "Annual",
+    "saveTwoMonths": "Save 2 months",
+    "annualBillingNote": "All prices in USD. Annual plans are billed once per year.",
+    "billingPeriod": "Billing period"
   },
   "auth": {
     "loginTitle": "Welcome back",

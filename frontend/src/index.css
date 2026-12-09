@@ -28,7 +28,7 @@ html, body, #root { height: 100%; }
      backgrounds (bg-primary), which stay a fixed navy regardless of theme
      since white text on navy has good contrast in every theme already.
      Unchanged from the original fixed brand navy in light mode. */
-  --th-link: 26 77 143;
+  --th-link: 56 101 176;
 }
 
 [data-theme="dark"] {
@@ -40,10 +40,10 @@ html, body, #root { height: 100%; }
   --th-text-muted: 156 166 179;
   --th-sidebar-bg: 11 14 19;
   --th-sidebar-text: 220 226 234;
-  --th-link: 92 170 255;
+  --th-link: 71 146 207;
 }
 
-/* Built around TraceHub's own accent green (#7ED957 - the "located/found"
+/* Built around TraceHub's own accent green (#6DC283 - the "located/found"
    color used throughout the radar mark and status indicators), giving a
    genuinely distinct hue from the neutral "Dark" theme rather than a
    near-identical near-black variant. */
@@ -56,7 +56,7 @@ html, body, #root { height: 100%; }
   --th-text-muted: 150 182 160;
   --th-sidebar-bg: 10 22 16;
   --th-sidebar-text: 230 242 232;
-  --th-link: 92 170 255;
+  --th-link: 71 146 207;
 }
 
 body {
@@ -92,7 +92,7 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #4DA3FF;
+  outline: 2px solid #4792CF;
   outline-offset: 2px;
 }
 
@@ -118,13 +118,13 @@ body {
    default, since a real goal here is inviting readers onward to other
    parts of the platform, not just citing a source. */
 .prose a {
-  color: #1A4D8F;
+  color: #3865B0;
   font-weight: 600;
   text-decoration-color: rgba(26, 77, 143, 0.35);
   text-underline-offset: 2px;
   transition: text-decoration-color 0.15s ease;
 }
-.prose a:hover { text-decoration-color: #1A4D8F; }
+.prose a:hover { text-decoration-color: #3865B0; }
 
 /* Legal pages (Privacy/Terms/Cookie Policy): each numbered section renders
    as its own tinted card with a numbered badge, alternating two background
@@ -138,7 +138,7 @@ body {
   display: inline-block;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #1A4D8F;
+  color: #3865B0;
   background: #EAF1FA;
   padding: 0.3rem 0.85rem;
   border-radius: 999px;
@@ -168,7 +168,7 @@ body {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 999px;
-  background: #1A4D8F;
+  background: #3865B0;
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;

@@ -45,13 +45,15 @@ const PLAN_NAME_KEYS = {
   business: 'planBusiness', enterprise: 'planEnterprise',
 };
 
-function formatPlan(p, t) {
-  const priceNum = Number(p.priceMonthly);
+function formatPlan(p, t, billingCycle = 'monthly') {
+  const monthlyPrice = Number(p.priceMonthly);
+  const annualPrice = Number(p.priceAnnual);
+  const priceNum = billingCycle === 'annual' && monthlyPrice > 0 ? (annualPrice > 0 ? annualPrice : monthlyPrice * 10) : monthlyPrice;
   return {
     name: PLAN_NAME_KEYS[p.code] ? t(`landing.${PLAN_NAME_KEYS[p.code]}`) : p.name,
     price: priceNum === 0 ? '$0' : `$${priceNum}`,
     pricePrefix: p.code === 'enterprise' ? t('landing.startingAt') : null,
-    period: p.code === 'trial' ? t('landing.for30Days') : t('landing.perMonth'),
+    period: p.code === 'trial' ? t('landing.for30Days') : (billingCycle === 'annual' ? t('landing.perYear') : t('landing.perMonth')),
     assets: p.assetLimit === -1 ? t('landing.unlimitedAssets') : t('landing.assetsCount', { count: p.assetLimit }),
     users: p.userLimit === -1 ? t('landing.unlimitedUsers') : t('landing.usersCount', { count: p.userLimit }),
     features: (p.features || []).map((f) => (FEATURE_KEYS[f] ? t(`landing.${FEATURE_KEYS[f]}`) : f)),
@@ -264,7 +266,7 @@ function TrackedOperations() {
   );
 }
 
-function Pricing({ plans, region, onRegionChange }) {
+function Pricing({ plans, billingCycle, onBillingCycleChange }) {
   const { t } = useTranslation();
   return (
     <section id="pricing" className="relative bg-primary-800 py-24 overflow-hidden">
@@ -280,17 +282,12 @@ function Pricing({ plans, region, onRegionChange }) {
             {t('landing.pricingSubtitle')}
           </p>
         </div>
-        <div className="mt-6 flex items-center justify-center gap-2 text-sm">
-          <span className="text-primary-100/60">{t('landing.pricingForRegion')}</span>
-          <select
-            value={region}
-            onChange={(e) => onRegionChange(e.target.value)}
-            className="bg-white/10 text-white border border-white/20 rounded-lg px-2.5 py-1 text-sm focus-ring"
-          >
-            <option value="ghana" className="text-ink">{t('landing.regionGhana')}</option>
-            <option value="africa" className="text-ink">{t('landing.regionAfrica')}</option>
-            <option value="global" className="text-ink">{t('landing.regionGlobal')}</option>
-          </select>
+        <div className="mt-7 flex flex-col items-center gap-2">
+          <div className="inline-flex rounded-xl bg-white/10 border border-white/15 p-1" role="group" aria-label={t('landing.billingPeriod') || 'Billing period'}>
+            <button type="button" onClick={() => onBillingCycleChange('monthly')} aria-pressed={billingCycle === 'monthly'} className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${billingCycle === 'monthly' ? 'bg-white text-primary-800 shadow' : 'text-white/75 hover:text-white'}`}>{t('landing.monthlyBilling')}</button>
+            <button type="button" onClick={() => onBillingCycleChange('annual')} aria-pressed={billingCycle === 'annual'} className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${billingCycle === 'annual' ? 'bg-white text-primary-800 shadow' : 'text-white/75 hover:text-white'}`}>{t('landing.annualBilling')} <span className="ml-1 text-xs text-accent-dark">{t('landing.saveTwoMonths')}</span></button>
+          </div>
+          <p className="text-xs text-primary-100/60">{t('landing.annualBillingNote')}</p>
         </div>
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-5 items-stretch">
           {plans.map((p) => (
@@ -441,7 +438,7 @@ export default function Landing() {
   const [testimonials, setTestimonials] = useState([]);
   const [faqs, setFaqs] = useState([]);
   const [chatOpen, setChatOpen] = useState(false);
-  const [region, setRegion] = useState('ghana');
+  const [billingCycle, setBillingCycle] = useState('monthly');
 
   useEffect(() => {
     client.get('/site-content', { params: { locale: i18n.language } }).then(({ data }) => setContent(data.content)).catch(() => {});
@@ -450,16 +447,16 @@ export default function Landing() {
   }, [i18n.language]);
 
   useEffect(() => {
-    client.get('/plans', { params: { region } }).then(({ data }) => {
+    client.get('/plans').then(({ data }) => {
       if (data.plans?.length) setRawPlans(data.plans);
     }).catch(() => {});
-  }, [region]);
+  }, []);
 
   // Computed at render time (not stored pre-formatted) so plan names/labels
   // stay correctly translated if the language changes after the initial
   // fetch, rather than being frozen in whatever language was active when
   // the API call first resolved.
-  const displayPlans = rawPlans ? rawPlans.map((p) => formatPlan(p, t)) : defaultPlans(t);
+  const displayPlans = rawPlans ? rawPlans.map((p) => formatPlan(p, t, billingCycle)) : defaultPlans(t).map((p) => { const n = Number(String(p.price).replace(/[^0-9.]/g, '')); return { ...p, price: billingCycle === 'annual' && n > 0 ? `$${n * 10}` : p.price, period: p.period === t('landing.for30Days') ? p.period : (billingCycle === 'annual' ? t('landing.perYear') : t('landing.perMonth')) }; });
 
   return (
     <div className="bg-surface">
@@ -469,7 +466,7 @@ export default function Landing() {
       <DepreciationProof />
       <Features />
       <TrackedOperations />
-      <Pricing plans={displayPlans} region={region} onRegionChange={setRegion} />
+      <Pricing plans={displayPlans} billingCycle={billingCycle} onBillingCycleChange={setBillingCycle} />
       <Testimonials items={testimonials} />
       <AiAssistantSection faqs={faqs} onOpenChat={() => setChatOpen(true)} />
       <FinalCTA content={content} />

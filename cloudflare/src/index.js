@@ -1,8 +1,7 @@
 import { handleAuth } from "./routes/auth.js";
 import { verifyJwt } from "./auth/jwt.js";
 import { accessSessionIsActive } from "./auth/session-tokens.js";
-import { handleSuperAdminDashboard, handleSuperAdminAiInsights } from "./superadmin-dashboard.js";
-import { handleSuperAdminCompanies } from "./superadmin-companies.js";
+import { handleSiteContent, handlePlatformSettings, handlePublicPlans } from "./platform-settings.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -235,12 +234,6 @@ export default {
     let response;
     if (url.pathname === "/health" || url.pathname === "/api/health") {
       response = json({ status: "ok", service: "tracehub-inventory-api-staging" });
-    } else if (url.pathname === "/api/super-admin/dashboard" && request.method === "GET") {
-      response = await handleSuperAdminDashboard(request, env, url);
-    } else if (url.pathname === "/api/super-admin/ai-insights" && request.method === "GET") {
-      response = await handleSuperAdminAiInsights(request, env);
-    } else if (url.pathname === "/api/super-admin/companies" || url.pathname.startsWith("/api/super-admin/companies/")) {
-      response = await handleSuperAdminCompanies(request, env, url);
     } else if (url.pathname === "/api/admin/blog-comments" || url.pathname.startsWith("/api/admin/blog-comments/")) {
       try { response = await handleAdminBlogComments(request, env, url); }
       catch { response = json({ error: "Unable to process moderation request" }, 500); }
@@ -250,6 +243,15 @@ export default {
       } catch (error) {
         response = json({ error: "Unable to process blog request" }, 500);
       }
+    } else if (url.pathname === "/api/plans" && request.method === "GET") {
+      try { response = await handlePublicPlans(env); }
+      catch (error) { console.error("Public plans request failed", error); response = json({ error: "Unable to load plans" }, 500); }
+    } else if (url.pathname === "/api/site-content" || url.pathname === "/api/site-content/") {
+      try { response = await handleSiteContent(request, env, url); }
+      catch (error) { console.error("Site content request failed", error); response = json({ error: "Unable to process site content request" }, 500); }
+    } else if (url.pathname.startsWith("/api/platform-settings/")) {
+      try { response = await handlePlatformSettings(request, env, url); }
+      catch (error) { console.error("Platform settings request failed", error); response = json({ error: "Unable to process platform settings request" }, 500); }
     } else if (url.pathname.startsWith("/api/auth/")) {
       if (!env.DB) response = json({ error: "D1 database binding is not configured" }, 503);
       else if (!env.JWT_SECRET) response = json({ error: "Authentication secrets are not configured" }, 503);
