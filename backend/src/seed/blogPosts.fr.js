@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
+    coverImageUrl: '/blog/ai-shift-cover.svg',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui
@@ -560,7 +560,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
+    coverImageUrl: '/blog/audit-qr-warehouse.png',
     bodyHtml: `
       <p>Chaque responsable des opérations finit par recevoir la même demande de la part de
       quelqu'un au-dessus de lui : « quand avons-nous réellement vérifié pour la dernière fois que
@@ -671,7 +671,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
+    coverImageUrl: '/blog/multi-site-asset-operations.png',
     bodyHtml: `
       <p>Quelque chose se casse la première fois qu'une entreprise ouvre un second emplacement : pas
       l'équipement lui-même, mais la compréhension partagée de l'endroit où se trouve chaque chose.
@@ -780,7 +780,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
+    coverImageUrl: '/blog/tariffs-cover.svg',
     bodyHtml: `
       <p>Quelque part dans les registres d'actifs de nombreuses entreprises se trouve en ce moment
       un champ « coût de remplacement » qui était exact il y a un an et qui, discrètement, ne l'est
@@ -852,7 +852,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
+    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
     bodyHtml: `
       <p>Chaque conversation sur le suivi d'équipement physique finit par tomber sur la même
       question : codes QR, codes-barres, ou RFID ? Les fournisseurs de matériel ont une réponse
@@ -923,7 +923,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
+    coverImageUrl: '/blog/fleet-grade-cover.svg',
     bodyHtml: `
       <p>Si vous avez jeté un œil à votre tableau de bord et vu une note de flotte à C, ou pire,
       l'instinct est généralement de la traiter comme une réprimande vague et de passer à autre
@@ -988,7 +988,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
+    coverImageUrl: '/blog/onboarding-cover.svg',
     bodyHtml: `
       <p>La première semaine d'un nouvel employé avec n'importe quel système a tendance à se
       dérouler de l'une de deux façons : soit il reçoit une véritable présentation de cinq minutes et
@@ -1050,7 +1050,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
+    coverImageUrl: '/blog/esg-cover.svg',
     bodyHtml: `
       <p>Une statistique qui mérite qu'on s'y attarde : des enquêtes sectorielles récentes auprès des
       exploitants de flottes ont révélé que 68 % ne peuvent pas suivre avec précision leurs propres
@@ -1121,7 +1121,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
+    coverImageUrl: '/blog/walked-off-cover.svg',
     bodyHtml: `
       <p>Demandez à la plupart des responsables des opérations quelle est leur plus grande source de
       perte d'équipement non planifiée, et vous entendrez rarement parler d'un vol spectaculaire.
@@ -1194,7 +1194,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/warranty-cover.svg',
+    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
     bodyHtml: `
       <p>Le suivi de garantie a une réputation particulière : c'est la fonctionnalité à laquelle
       personne ne pense, jusqu'au moment exact où on en a désespérément besoin \u2014 debout à un
@@ -1256,7 +1256,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/weekly-habit-cover.svg',
+    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
     bodyHtml: `
       <p>Tout ensemble de registres d'actifs commence précis et devient moins précis avec le
       temps \u2014 ce n'est pas une critique d'une entreprise en particulier, c'est simplement ce qui
@@ -1318,7 +1318,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/generator-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
     bodyHtml: `
       <p>Si vous possédez un générateur et qu'il fonctionne bien depuis des années, il y a de
       réelles chances que vous n'ayez pas récemment estimé le prix d'un remplacement \u2014 et si vous
@@ -1382,7 +1382,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/it-still-runs-cover.svg',
+    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
     bodyHtml: `
       <p>« Ça fonctionne encore » est la phrase la plus coûteuse de toute la gestion des actifs, et
       elle ne semble pas coûteuse quand quelqu'un la prononce \u2014 elle semble être du bon sens.
@@ -1440,7 +1440,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/location-setup-cover.svg',
+    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
     bodyHtml: `
       <p>Configurer les emplacements est l'une de ces tâches qui prend quinze minutes bien faite et
       cause des mois de confusion discrète faite négligemment \u2014 et parce que c'est généralement
@@ -1503,7 +1503,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/insurance-cover.svg',
+    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
     bodyHtml: `
       <p>Personne ne veut déposer une réclamation d'assurance pour un équipement endommagé ou perdu,
       et au moment où vous le faites, la dernière chose que vous voulez est aussi de reconstruire des
@@ -1565,7 +1565,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/used-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
     bodyHtml: `
       <p>Le marché de l'équipement d'occasion était autrefois l'endroit où l'on faisait ses achats
       quand on ne pouvait pas se permettre du neuf. Ce cadrage est véritablement dépassé. Le marché
@@ -1627,7 +1627,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/custom-fields-cover.svg',
+    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
     bodyHtml: `
       <p>Les champs personnalisés sont l'une de ces fonctionnalités qui semblent mineures dans une
       visite du produit et qui s'avèrent discrètement déterminer si un système est réellement adopté
@@ -1690,7 +1690,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/reserved-available-cover.svg',
+    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
     bodyHtml: `
       <p>Parmi les six statuts d'actifs, Réservé et Disponible causent le plus de confusion, et la
       confusion est compréhensible \u2014 ils sont véritablement similaires d'une manière importante

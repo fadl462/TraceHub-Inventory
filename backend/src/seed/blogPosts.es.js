@@ -456,7 +456,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
+    coverImageUrl: '/blog/ai-shift-cover.svg',
     bodyHtml: `
       <p>Durante la mayor parte de la historia del software de gestión de activos, un "sistema de
       registro" es exactamente lo que suena: algo que registra lo que sucedió. Un activo se rompió,
@@ -537,7 +537,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
+    coverImageUrl: '/blog/audit-qr-warehouse.png',
     bodyHtml: `
       <p>Todo gerente de operaciones eventualmente recibe la misma solicitud de alguien por encima
       de él: "¿cuándo verificamos realmente por última vez que todo en nuestra lista de activos
@@ -647,7 +647,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
+    coverImageUrl: '/blog/multi-site-asset-operations.png',
     bodyHtml: `
       <p>Algo se rompe la primera vez que una empresa abre una segunda ubicación: no el equipo en
       sí, sino el entendimiento compartido de dónde está todo. Cuando había un solo edificio, "la
@@ -752,7 +752,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
+    coverImageUrl: '/blog/tariffs-cover.svg',
     bodyHtml: `
       <p>En algún lugar de los registros de activos de muchas empresas ahora mismo hay un campo de
       "costo de reemplazo" que era preciso hace un año y silenciosamente ya no lo es. Los aranceles al
@@ -824,7 +824,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
+    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
     bodyHtml: `
       <p>Cada conversación sobre el seguimiento de equipo físico eventualmente llega a la misma
       pregunta: ¿código QR, código de barras, o RFID? Los proveedores que venden hardware tienen una
@@ -893,7 +893,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
+    coverImageUrl: '/blog/fleet-grade-cover.svg',
     bodyHtml: `
       <p>Si ha echado un vistazo a su tablero y ha visto una calificación de flota en C, o peor, el
       instinto generalmente es tratarla como un regaño vago y seguir adelante. Eso es un error \u2014
@@ -958,7 +958,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
+    coverImageUrl: '/blog/onboarding-cover.svg',
     bodyHtml: `
       <p>La primera semana de un nuevo empleado con cualquier sistema tiende a ir de una de dos
       maneras: o recibe un recorrido real de cinco minutos y es genuinamente productivo para la hora
@@ -1019,7 +1019,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
+    coverImageUrl: '/blog/esg-cover.svg',
     bodyHtml: `
       <p>Una estadística que vale la pena considerar: encuestas recientes de la industria a
       operadores de flotas encontraron que el 68 por ciento no puede rastrear con precisión sus
@@ -1088,7 +1088,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
+    coverImageUrl: '/blog/walked-off-cover.svg',
     bodyHtml: `
       <p>Pregúntele a la mayoría de los gerentes de operaciones sobre su mayor fuente de pérdida de
       equipo no planificada y rara vez escuchará sobre un robo dramático. Escuchará sobre un taladro
@@ -1156,7 +1156,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/warranty-cover.svg',
+    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
     bodyHtml: `
       <p>El seguimiento de garantía tiene una reputación peculiar: es la función en la que nadie
       piensa, hasta el momento exacto en que la necesita desesperadamente \u2014 de pie en un
@@ -1217,7 +1217,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/weekly-habit-cover.svg',
+    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
     bodyHtml: `
       <p>Todo conjunto de registros de activos comienza preciso y se vuelve menos preciso con el
       tiempo \u2014 eso no es una crítica a ninguna empresa en particular, es simplemente lo que le
@@ -1277,7 +1277,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/generator-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
     bodyHtml: `
       <p>Si es dueño de un generador y ha estado funcionando bien durante años, hay una posibilidad
       real de que no haya cotizado un reemplazo recientemente \u2014 y si tuviera que pedir uno hoy,
@@ -1339,7 +1339,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/it-still-runs-cover.svg',
+    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
     bodyHtml: `
       <p>"Todavía funciona" es la frase más costosa en la gestión de activos, y no se siente costosa
       cuando alguien la dice \u2014 se siente como sentido común. Esa es exactamente la razón por la
@@ -1393,7 +1393,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/location-setup-cover.svg',
+    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
     bodyHtml: `
       <p>Configurar ubicaciones es una de esas tareas que toma quince minutos hecha bien y causa
       meses de confusión silenciosa hecha descuidadamente \u2014 y debido a que generalmente es lo
@@ -1453,7 +1453,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/insurance-cover.svg',
+    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
     bodyHtml: `
       <p>Nadie quiere estar presentando un reclamo de seguro por equipo dañado o perdido, y para
       cuando lo está haciendo, lo último que quiere es también estar reconstruyendo hechos básicos
@@ -1514,7 +1514,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/used-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
     bodyHtml: `
       <p>El mercado de equipo usado solía ser donde compraba cuando no podía pagar equipo nuevo.
       Ese encuadre está genuinamente desactualizado. Solo el mercado global de equipo de
@@ -1573,7 +1573,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/custom-fields-cover.svg',
+    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
     bodyHtml: `
       <p>Los campos personalizados son una de esas funciones que suenan menores en un recorrido del
       producto y resultan determinar silenciosamente si un sistema realmente se adopta a escala. El
@@ -1635,7 +1635,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/reserved-available-cover.svg',
+    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
     bodyHtml: `
       <p>De los seis estados de activos, Reservado y Disponible causan la mayor confusión, y la
       confusión es comprensible \u2014 son genuinamente similares en una forma importante y

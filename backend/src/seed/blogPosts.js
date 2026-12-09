@@ -417,7 +417,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
+    coverImageUrl: '/blog/ai-shift-cover.svg',
     bodyHtml: `
       <p>For most of the history of asset management software, a "system of record" is exactly what
       it sounds like: something that records what happened. An asset broke, someone logged it. A
@@ -493,7 +493,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
+    coverImageUrl: '/blog/audit-qr-warehouse.png',
     bodyHtml: `
       <p>Every operations manager eventually gets the same request from someone above them: "when
       did we last actually verify that everything on our asset list still exists, is where we think
@@ -596,7 +596,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
+    coverImageUrl: '/blog/multi-site-asset-operations.png',
     bodyHtml: `
       <p>Something breaks the first time a company opens a second location: not the equipment
       itself, but the shared understanding of where everything is. When there was one building,
@@ -697,7 +697,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
+    coverImageUrl: '/blog/tariffs-cover.svg',
     bodyHtml: `
       <p>Somewhere in a lot of companies' asset records right now sits a "replacement cost" field
       that was accurate a year ago and quietly isn't anymore. Steel tariffs doubled to 50% in mid
@@ -762,7 +762,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
+    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
     bodyHtml: `
       <p>Every conversation about tracking physical equipment eventually runs into the same
       question: QR codes, barcodes, or RFID? Vendors selling hardware have an obvious answer.
@@ -826,7 +826,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
+    coverImageUrl: '/blog/fleet-grade-cover.svg',
     bodyHtml: `
       <p>If you've glanced at your dashboard and seen a fleet grade sitting at a C, or worse, the
       instinct is usually to treat it as a vague scolding and move on. That's a mistake \u2014 the
@@ -887,7 +887,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
+    coverImageUrl: '/blog/onboarding-cover.svg',
     bodyHtml: `
       <p>A new hire's first week with any system tends to go one of two ways: they either get a
       real five-minute walkthrough and are genuinely productive by lunch, or they get "you'll pick
@@ -942,7 +942,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
+    coverImageUrl: '/blog/esg-cover.svg',
     bodyHtml: `
       <p>A statistic worth sitting with: recent industry surveys of fleet operators found that 68
       percent cannot accurately track their own emissions at the individual vehicle level \u2014 let
@@ -1005,7 +1005,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
+    coverImageUrl: '/blog/walked-off-cover.svg',
     bodyHtml: `
       <p>Ask most operations managers about their biggest source of unplanned equipment loss and
       you'll rarely hear about a dramatic theft. You'll hear about a drill that went home in
@@ -1069,7 +1069,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/warranty-cover.svg',
+    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
     bodyHtml: `
       <p>Warranty tracking has a peculiar reputation: it's the feature nobody thinks about, right
       up until the exact moment they desperately need it \u2014 standing at a repair counter, being
@@ -1125,7 +1125,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/weekly-habit-cover.svg',
+    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
     bodyHtml: `
       <p>Every set of asset records starts accurate and gets less accurate over time \u2014 that's
       not a criticism of any particular company, it's just what happens to any record of a
@@ -1181,7 +1181,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/generator-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
     bodyHtml: `
       <p>If you own a generator and it's been running fine for years, there's a real chance you
       haven't priced out a replacement recently \u2014 and if you had to order one today, you'd find
@@ -1238,7 +1238,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/it-still-runs-cover.svg',
+    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
     bodyHtml: `
       <p>"It still runs" is the single most expensive sentence in asset management, and it doesn't
       feel expensive when someone says it \u2014 it feels like common sense. That's exactly why it's
@@ -1291,7 +1291,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/location-setup-cover.svg',
+    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
     bodyHtml: `
       <p>Setting up locations is one of those tasks that takes fifteen minutes done well and causes
       months of quiet confusion done carelessly \u2014 and because it's usually the very first thing
@@ -1348,7 +1348,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/insurance-cover.svg',
+    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
     bodyHtml: `
       <p>Nobody wants to be filing an insurance claim on damaged or lost equipment, and by the time
       you're doing it, the last thing you want is to also be reconstructing basic facts about the
@@ -1405,7 +1405,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/used-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
     bodyHtml: `
       <p>The used equipment market used to be where you shopped when you couldn't afford new. That
       framing is genuinely out of date. The global used construction equipment market alone is
@@ -1460,7 +1460,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/custom-fields-cover.svg',
+    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
     bodyHtml: `
       <p>Custom fields are one of those features that sound minor in a product tour and turn out to
       quietly determine whether a system actually gets adopted at scale. The pattern is
@@ -1517,7 +1517,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/reserved-available-cover.svg',
+    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
     bodyHtml: `
       <p>Of the six asset statuses, Reserved and Available cause the most confusion, and the
       confusion is understandable \u2014 they're genuinely similar in one important way and genuinely
