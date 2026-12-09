@@ -1194,7 +1194,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
+    coverImageUrl: '/blog/warranty-cover.svg',
     bodyHtml: `
       <p>Le suivi de garantie a une réputation particulière : c'est la fonctionnalité à laquelle
       personne ne pense, jusqu'au moment exact où on en a désespérément besoin \u2014 debout à un
@@ -1256,7 +1256,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
+    coverImageUrl: '/blog/weekly-habit-cover.svg',
     bodyHtml: `
       <p>Tout ensemble de registres d'actifs commence précis et devient moins précis avec le
       temps \u2014 ce n'est pas une critique d'une entreprise en particulier, c'est simplement ce qui
@@ -1318,7 +1318,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
+    coverImageUrl: '/blog/generator-shortage-cover.svg',
     bodyHtml: `
       <p>Si vous possédez un générateur et qu'il fonctionne bien depuis des années, il y a de
       réelles chances que vous n'ayez pas récemment estimé le prix d'un remplacement \u2014 et si vous
@@ -1382,7 +1382,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
+    coverImageUrl: '/blog/it-still-runs-cover.svg',
     bodyHtml: `
       <p>« Ça fonctionne encore » est la phrase la plus coûteuse de toute la gestion des actifs, et
       elle ne semble pas coûteuse quand quelqu'un la prononce \u2014 elle semble être du bon sens.
@@ -1440,7 +1440,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
+    coverImageUrl: '/blog/location-setup-cover.svg',
     bodyHtml: `
       <p>Configurer les emplacements est l'une de ces tâches qui prend quinze minutes bien faite et
       cause des mois de confusion discrète faite négligemment \u2014 et parce que c'est généralement
@@ -1503,7 +1503,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
+    coverImageUrl: '/blog/insurance-cover.svg',
     bodyHtml: `
       <p>Personne ne veut déposer une réclamation d'assurance pour un équipement endommagé ou perdu,
       et au moment où vous le faites, la dernière chose que vous voulez est aussi de reconstruire des
@@ -1565,7 +1565,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
+    coverImageUrl: '/blog/used-equipment-cover.svg',
     bodyHtml: `
       <p>Le marché de l'équipement d'occasion était autrefois l'endroit où l'on faisait ses achats
       quand on ne pouvait pas se permettre du neuf. Ce cadrage est véritablement dépassé. Le marché
@@ -1627,7 +1627,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
+    coverImageUrl: '/blog/custom-fields-cover.svg',
     bodyHtml: `
       <p>Les champs personnalisés sont l'une de ces fonctionnalités qui semblent mineures dans une
       visite du produit et qui s'avèrent discrètement déterminer si un système est réellement adopté
@@ -1690,7 +1690,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
+    coverImageUrl: '/blog/reserved-available-cover.svg',
     bodyHtml: `
       <p>Parmi les six statuts d'actifs, Réservé et Disponible causent le plus de confusion, et la
       confusion est compréhensible \u2014 ils sont véritablement similaires d'une manière importante
@@ -1749,7 +1749,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/recalibrate-cover.svg',
+    coverImageUrl: '/blog/tracehub-recalibrate-depreciation-assumptions.webp',
     bodyHtml: `
       <p>Chaque catégorie d'actifs porte une hypothèse par défaut de durée de vie utile et de valeur
       résiduelle, définie une fois et, pour la plupart des entreprises, jamais révisée à nouveau. Ce
@@ -1811,7 +1811,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tech-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-technician-shortage-institutional-knowledge.webp',
     bodyHtml: `
       <p>Un chiffre qui mérite qu'on s'y attarde : les données du Bureau of Labor Statistics
       américain indiquent un déficit projeté de 2,6 millions de travailleurs dans les métiers
@@ -1874,7 +1874,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/admin-vs-manager-cover.svg',
+    coverImageUrl: '/blog/tracehub-company-admin-vs-manager.webp',
     bodyHtml: `
       <p>L'écart entre ce qu'un Responsable peut faire et ce qu'un Administrateur d'entreprise peut
       faire est fixé une fois, généralement la première semaine, et rarement révisé \u2014 c'est
@@ -1936,7 +1936,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/photos-cover.svg',
+    coverImageUrl: '/blog/tracehub-photos-cheapest-insurance-policy.webp',
     bodyHtml: `
       <p>Une photo attachée à un registre d'actif coûte environ dix secondes à prendre et est
       systématiquement la pièce de preuve la plus utile exactement dans les moments qui comptent le
@@ -1990,7 +1990,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-03T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/archiving-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-happens-when-you-archive-an-asset.webp',
     bodyHtml: `
       <p>Une question raisonnable qui se pose la première fois que quelqu'un clique réellement sur
       « archiver » sur un actif : l'historique disparaît-il avec lui ? La réponse honnête et utile
@@ -2047,7 +2047,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/excel-roi-cover.svg',
+    coverImageUrl: '/blog/tracehub-roi-of-switching-from-excel.webp',
     bodyHtml: `
       <p>« On va gagner du temps » est la raison la plus vague possible pour abandonner un tableur,
       et c'est généralement la seule raison que quiconque donne avant de réellement faire le
@@ -2106,7 +2106,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/bulk-filtering-cover.svg',
+    coverImageUrl: '/blog/tracehub-bulk-filtering-manageable-fleet.webp',
     bodyHtml: `
       <p>Quelque part entre dix actifs et quelques centaines, un véritable changement se produit
       dans la façon dont il est ressenti de gérer une flotte \u2014 faire défiler une liste complète
@@ -2160,7 +2160,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-10T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/failure-probability-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-failure-probability.webp',
     bodyHtml: `
       <p>Une « probabilité de panne de 35 % dans les 90 jours » est l'un de ces chiffres qui semble
       précis et qui est constamment mal lu \u2014 comme un compte à rebours, comme une quasi-certitude,
@@ -2219,7 +2219,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/small-tools-cover.svg',
+    coverImageUrl: '/blog/tracehub-tracking-small-tools.webp',
     bodyHtml: `
       <p>Les véhicules et les générateurs sont suivis presque universellement \u2014 ils sont assez
       coûteux pour que personne ne remette en question si cela vaut l'effort. Les outils à main, les

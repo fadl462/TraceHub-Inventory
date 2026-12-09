@@ -1069,7 +1069,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
+    coverImageUrl: '/blog/warranty-cover.svg',
     bodyHtml: `
       <p>Warranty tracking has a peculiar reputation: it's the feature nobody thinks about, right
       up until the exact moment they desperately need it \u2014 standing at a repair counter, being
@@ -1125,7 +1125,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
+    coverImageUrl: '/blog/weekly-habit-cover.svg',
     bodyHtml: `
       <p>Every set of asset records starts accurate and gets less accurate over time \u2014 that's
       not a criticism of any particular company, it's just what happens to any record of a
@@ -1181,7 +1181,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
+    coverImageUrl: '/blog/generator-shortage-cover.svg',
     bodyHtml: `
       <p>If you own a generator and it's been running fine for years, there's a real chance you
       haven't priced out a replacement recently \u2014 and if you had to order one today, you'd find
@@ -1238,7 +1238,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
+    coverImageUrl: '/blog/it-still-runs-cover.svg',
     bodyHtml: `
       <p>"It still runs" is the single most expensive sentence in asset management, and it doesn't
       feel expensive when someone says it \u2014 it feels like common sense. That's exactly why it's
@@ -1291,7 +1291,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
+    coverImageUrl: '/blog/location-setup-cover.svg',
     bodyHtml: `
       <p>Setting up locations is one of those tasks that takes fifteen minutes done well and causes
       months of quiet confusion done carelessly \u2014 and because it's usually the very first thing
@@ -1348,7 +1348,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
+    coverImageUrl: '/blog/insurance-cover.svg',
     bodyHtml: `
       <p>Nobody wants to be filing an insurance claim on damaged or lost equipment, and by the time
       you're doing it, the last thing you want is to also be reconstructing basic facts about the
@@ -1405,7 +1405,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
+    coverImageUrl: '/blog/used-equipment-cover.svg',
     bodyHtml: `
       <p>The used equipment market used to be where you shopped when you couldn't afford new. That
       framing is genuinely out of date. The global used construction equipment market alone is
@@ -1460,7 +1460,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
+    coverImageUrl: '/blog/custom-fields-cover.svg',
     bodyHtml: `
       <p>Custom fields are one of those features that sound minor in a product tour and turn out to
       quietly determine whether a system actually gets adopted at scale. The pattern is
@@ -1517,7 +1517,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
+    coverImageUrl: '/blog/reserved-available-cover.svg',
     bodyHtml: `
       <p>Of the six asset statuses, Reserved and Available cause the most confusion, and the
       confusion is understandable \u2014 they're genuinely similar in one important way and genuinely
@@ -1570,7 +1570,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/recalibrate-cover.svg',
+    coverImageUrl: '/blog/tracehub-recalibrate-depreciation-assumptions.webp',
     bodyHtml: `
       <p>Every asset category carries a default useful-life and residual-value assumption, set once
       and, for most companies, never revisited again. That default was a reasonable estimate the
@@ -1627,7 +1627,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tech-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-technician-shortage-institutional-knowledge.webp',
     bodyHtml: `
       <p>A number worth sitting with: US Bureau of Labor Statistics data points to a projected
       deficit of 2.6 million workers across the skilled trades, and for every experienced
@@ -1683,7 +1683,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/admin-vs-manager-cover.svg',
+    coverImageUrl: '/blog/tracehub-company-admin-vs-manager.webp',
     bodyHtml: `
       <p>The gap between what a Manager can do and what a Company Admin can do gets set once,
       usually in the first week, and rarely revisited \u2014 which is exactly why it's worth getting
@@ -1737,7 +1737,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-09-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/photos-cover.svg',
+    coverImageUrl: '/blog/tracehub-photos-cheapest-insurance-policy.webp',
     bodyHtml: `
       <p>A photo attached to an asset record costs about ten seconds to take and is routinely the
       single most useful piece of evidence in exactly the moments that matter most \u2014 a damage
@@ -1787,7 +1787,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-03T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/archiving-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-happens-when-you-archive-an-asset.webp',
     bodyHtml: `
       <p>A reasonable question that comes up the first time someone actually clicks "archive" on an
       asset: does the history disappear along with it? The honest, useful answer matters more than
@@ -1839,7 +1839,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/excel-roi-cover.svg',
+    coverImageUrl: '/blog/tracehub-roi-of-switching-from-excel.webp',
     bodyHtml: `
       <p>"We'll save time" is the vaguest possible reason to switch off a spreadsheet, and it's
       usually the only reason anyone gives before actually making the switch. The honest, specific
@@ -1893,7 +1893,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/bulk-filtering-cover.svg',
+    coverImageUrl: '/blog/tracehub-bulk-filtering-manageable-fleet.webp',
     bodyHtml: `
       <p>Somewhere between ten assets and a few hundred, a real shift happens in how a fleet feels
       to manage \u2014 scrolling through a full list stops being a reasonable way to find anything,
@@ -1942,7 +1942,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-10T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/failure-probability-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-failure-probability.webp',
     bodyHtml: `
       <p>A "35% probability of failure within 90 days" is one of those numbers that sounds precise
       and gets misread constantly \u2014 as a countdown, as a near-certainty, or as noise not worth
@@ -1996,7 +1996,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-10-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/small-tools-cover.svg',
+    coverImageUrl: '/blog/tracehub-tracking-small-tools.webp',
     bodyHtml: `
       <p>Vehicles and generators get tracked almost universally \u2014 they're expensive enough that
       nobody questions whether it's worth the effort. Hand tools, small power tools, and other
