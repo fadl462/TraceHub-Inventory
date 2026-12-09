@@ -3,7 +3,7 @@ import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard, Boxes, Users, MapPin, ClipboardList, BarChart3,
-  Settings, Bell, LogOut, Menu, X, ScanLine, CreditCard, Trash2, Lightbulb,
+  Settings, Bell, LogOut, Menu, X, ScanLine, CreditCard, Trash2, Lightbulb, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import client from '../api/client';
@@ -78,6 +78,19 @@ export default function DashboardLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="px-3 pb-3 shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#D1E1F3]/85 hover:bg-white/10 hover:text-white transition-colors"
+            title="Open the public TraceHub website in a new tab"
+          >
+            <ExternalLink size={18} />
+            Visit Public Website
+          </a>
+        </div>
         <div className="p-3 border-t border-white/10">
           <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm">
             <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center font-semibold text-primary-800 text-xs shrink-0">

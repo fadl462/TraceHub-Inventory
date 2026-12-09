@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Link, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, LogOut, FileText, MessageSquareQuote, HelpCircle,
-  Link2, Files, MessageSquare, CreditCard, Tag, Palette, ShieldCheck, Mail, Wallet, Newspaper, Menu, X,
+  Link2, Files, MessageSquare, CreditCard, Tag, Palette, ShieldCheck, Mail, Wallet, Newspaper, Menu, X, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import TraceHubMark from '../components/TraceHubMark';
@@ -85,6 +85,19 @@ export default function SuperAdminLayout() {
             </div>
           ))}
         </nav>
+        <div className="px-3 pb-3 shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#D1E1F3]/85 hover:bg-white/10 hover:text-white transition-colors"
+            title="Open the public TraceHub website in a new tab"
+          >
+            <ExternalLink size={17} />
+            Visit Public Website
+          </a>
+        </div>
         <div className="p-3 border-t border-white/10 shrink-0">
           <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm">
             <div className="min-w-0 flex-1">
