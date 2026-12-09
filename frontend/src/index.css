@@ -21,7 +21,7 @@ html, body, #root { height: 100%; }
   --th-border: 209 225 243;
   --th-text: 44 44 44;
   --th-text-muted: 107 114 128;
-  --th-sidebar-bg: 10 31 58;
+  --th-sidebar-bg: 56 101 176;
   --th-sidebar-text: 232 238 246;
   /* Interactive/accent text color (icons, links, active states) that sits on
      adaptive surfaces like bg-primary-50 - NOT used for solid button
@@ -40,10 +40,10 @@ html, body, #root { height: 100%; }
   --th-text-muted: 156 166 179;
   --th-sidebar-bg: 11 14 19;
   --th-sidebar-text: 220 226 234;
-  --th-link: 71 146 207;
+  --th-link: 111 159 216;
 }
 
-/* Built around TraceHub's own accent green (#6DC283 - the "located/found"
+/* Built around TraceHub's own accent green (#7ED957 - the "located/found"
    color used throughout the radar mark and status indicators), giving a
    genuinely distinct hue from the neutral "Dark" theme rather than a
    near-identical near-black variant. */
@@ -56,7 +56,7 @@ html, body, #root { height: 100%; }
   --th-text-muted: 150 182 160;
   --th-sidebar-bg: 10 22 16;
   --th-sidebar-text: 230 242 232;
-  --th-link: 71 146 207;
+  --th-link: 111 159 216;
 }
 
 body {
@@ -92,7 +92,7 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #4792CF;
+  outline: 2px solid #4DA3FF;
   outline-offset: 2px;
 }
 
@@ -120,7 +120,7 @@ body {
 .prose a {
   color: #3865B0;
   font-weight: 600;
-  text-decoration-color: rgba(26, 77, 143, 0.35);
+  text-decoration-color: rgba(56, 101, 176, 0.35);
   text-underline-offset: 2px;
   transition: text-decoration-color 0.15s ease;
 }
@@ -206,3 +206,32 @@ body {
   border-left: 3px solid #A3C3E7;
   border-radius: 0.5rem;
 }
+
+/* Official TraceHub logo lockup and live radar sweep. */
+.th-brand-mark {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: var(--th-brand-size);
+  width: var(--th-brand-size);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.th-brand-mark-full { width: var(--th-brand-width); }
+.th-brand-artwork { display: block; width: 100%; height: 100%; object-fit: contain; }
+.th-brand-mark-full .th-brand-artwork { object-fit: fill; }
+.th-brand-sweep {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--th-brand-size);
+  height: var(--th-brand-size);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from 0deg, transparent 0deg 300deg, rgba(109, 194, 131, 0.04) 315deg, rgba(109, 194, 131, 0.42) 350deg, transparent 360deg);
+  mix-blend-mode: screen;
+}
+.th-brand-mark-animated .th-brand-sweep { opacity: 1; animation: th-brand-radar-sweep 4s linear infinite; }
+@keyframes th-brand-radar-sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .th-brand-mark-animated .th-brand-sweep { animation: none; } }

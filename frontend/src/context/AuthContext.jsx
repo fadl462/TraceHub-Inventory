@@ -7,19 +7,47 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
 
   const loadMe = useCallback(async () => {
-    const token = localStorage.getItem('th_access_token');
-    if (!token) { setLoading(false); return; }
+    setLoading(true);
+    setAuthError('');
+    let accessToken = localStorage.getItem('th_access_token');
+    const refreshToken = localStorage.getItem('th_refresh_token');
+
     try {
+      // A refresh token can outlive the short-lived access token. Restore it
+      // before deciding that the user has been signed out.
+      if (!accessToken && refreshToken) {
+        const { data } = await client.post('/auth/refresh', { refreshToken });
+        accessToken = data.accessToken;
+        if (!accessToken) throw new Error('The session refresh did not return an access token.');
+        localStorage.setItem('th_access_token', accessToken);
+      }
+
+      if (!accessToken) {
+        setUser(null);
+        setCompany(null);
+        return null;
+      }
+
       const { data } = await client.get('/auth/me');
       setUser(data.user);
-      setCompany(data.company);
-    } catch {
-      localStorage.removeItem('th_access_token');
-      localStorage.removeItem('th_refresh_token');
-      setUser(null);
-      setCompany(null);
+      setCompany(data.company || null);
+      return data.user;
+    } catch (error) {
+      const status = error?.response?.status;
+      // Only a definitive authentication failure should clear a session.
+      // Network failures and server errors must not sign users out or change routes.
+      if (status === 401 || status === 403) {
+        localStorage.removeItem('th_access_token');
+        localStorage.removeItem('th_refresh_token');
+        setUser(null);
+        setCompany(null);
+      } else {
+        setAuthError('We could not verify your session because the service is temporarily unavailable. Your sign-in details have been kept. Please retry.');
+      }
+      return null;
     } finally {
       setLoading(false);
     }
@@ -31,15 +59,16 @@ export function AuthProvider({ children }) {
     localStorage.setItem('th_access_token', data.accessToken);
     localStorage.setItem('th_refresh_token', data.refreshToken);
     setUser(data.user);
-    await loadMe();
+    setCompany(data.company || null);
+    setAuthError('');
+    // Do not make login depend on a second /me request. The login response
+    // already contains the authenticated user and avoids a route bounce.
     return data.user;
   };
 
   const login = async (email, password) => {
     const { data } = await client.post('/auth/login', { email, password });
-    if (data.requiresTwoFactor) {
-      return { requiresTwoFactor: true, twoFactorToken: data.twoFactorToken };
-    }
+    if (data.requiresTwoFactor) return { requiresTwoFactor: true, twoFactorToken: data.twoFactorToken };
     return storeSession(data);
   };
 
@@ -53,7 +82,8 @@ export function AuthProvider({ children }) {
     localStorage.setItem('th_access_token', data.accessToken);
     localStorage.setItem('th_refresh_token', data.refreshToken);
     setUser(data.user);
-    setCompany(data.company);
+    setCompany(data.company || null);
+    setAuthError('');
     return data;
   };
 
@@ -62,11 +92,12 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('th_refresh_token');
     setUser(null);
     setCompany(null);
+    setAuthError('');
     window.location.href = '/login';
   };
 
   return (
-    <AuthContext.Provider value={{ user, company, loading, login, verifyTwoFactor, register, logout, refresh: loadMe }}>
+    <AuthContext.Provider value={{ user, company, loading, authError, login, verifyTwoFactor, register, logout, refresh: loadMe }}>
       {children}
     </AuthContext.Provider>
   );
