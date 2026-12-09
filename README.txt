@@ -1,36 +1,24 @@
-TRACEHUB COMMENT MODERATION COMPLETION PATCH
+TRACEHUB BLOG PUBLICATION PATCH
+
 Target branch: cloudflare-deployment
+New migration: cloudflare/migrations/0015_publish_scheduled_blog_articles.sql
 
-This package addresses the three agreed items:
-1. Verify the account is still active and still has role super_admin on every moderation API request.
-2. Record approve, reject and delete actions in the existing audit_logs table.
-3. Replace the fixed 300-row list with server-side pagination (25 per page, API allows up to 100).
+WHAT THIS DOES
+- Uses the three existing backend seed sources (English, French and Spanish).
+- Publishes all 56 articles per language scheduled on or before 9 December 2026 (168 language-specific rows total).
+- Preserves the original article titles, excerpts, HTML bodies, cover image paths, authors and scheduled publication timestamps.
+- For rows already in D1, changes only isPublished to 1; it does not overwrite content edited in the admin portal.
+- Inserts missing due rows only when the slug+locale variant does not already exist.
+- Leaves the nine future publication dates (12–30 December 2026) unpublished.
+- Does not touch blog comments, users, assets, subscriptions or other data.
 
-FILES
-- WORKER-REPLACEMENT.txt: Replace ONLY the existing handleAdminBlogComments function in cloudflare/src/index.js with the supplied function. Do not replace the whole Worker.
-- frontend/src/pages/superadmin/BlogComments.jsx: Replace this exact file with the supplied version.
+VALIDATION
+The SQL was executed twice against a local SQLite table matching the blog_posts schema in migration 0001. Both executions completed; the result remained 168 published rows. This is a local schema/syntax check, not a live Cloudflare D1 execution.
 
-NO MIGRATION
-The existing audit_logs schema already includes id, companyId, userId, action, entityType, entityId, ipAddress, userAgent, before, after and createdAt. No D1 schema change is required.
+APPLY
+1. Add this single SQL file to cloudflare/migrations/ on the cloudflare-deployment branch.
+2. Commit it.
+3. Apply the new D1 migration to the STAGING database only, using the Cloudflare dashboard's D1 migration workflow or your established staging deployment process.
+4. Check /blog in English, French and Spanish.
 
-AUDIT BEHAVIOUR
-- Actions recorded: blog_comment.approved, blog_comment.rejected, blog_comment.deleted.
-- The audit row and comment mutation are sent together using D1 batch.
-- The record includes the acting Super Admin ID, comment ID, prior moderation status, resulting status (where applicable), request IP and user-agent.
-- The comment body and author email are deliberately not copied into audit metadata.
-
-PAGINATION
-- Default page size: 25.
-- UI supports Previous/Next.
-- API accepts status=pending|approved|rejected|all, page, pageSize.
-- Existing comments response property remains `comments`; metadata is added.
-
-DEPLOYMENT
-1. Keep the work on cloudflare-deployment.
-2. Replace only the function and frontend file identified above.
-3. Commit both files.
-4. Allow staging deployment to complete.
-5. Test pending/approve/reject/restore/delete and page navigation.
-6. Check the existing Super Admin Audit Log page for the new BlogComment actions.
-
-No production deployment or D1 migration is part of this patch.
+Do not rerun old migrations manually and do not deploy to production as part of this patch. No live database has been changed by preparing this ZIP.
