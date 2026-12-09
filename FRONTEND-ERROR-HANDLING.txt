@@ -1,0 +1,61 @@
+FRONTEND ERROR-HANDLING PATCH
+File: frontend/src/pages/superadmin/AdminOverview.jsx
+
+1) Add error state beside the existing stats state:
+
+  const [loadError, setLoadError] = useState("");
+
+2) Replace the existing loadStats function with:
+
+  const loadStats = (g) => {
+    setChartLoading(true);
+    setLoadError("");
+    client.get('/super-admin/dashboard', { params: { granularity: g } })
+      .then(({ data }) => setStats(data))
+      .catch((error) => {
+        setLoadError(error.response?.data?.error || "Unable to load the platform overview. Please refresh and try again.");
+      })
+      .finally(() => setChartLoading(false));
+  };
+
+3) Replace:
+
+  if (!stats) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+
+with:
+
+  if (!stats && chartLoading) {
+    return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  }
+
+  if (!stats && loadError) {
+    return (
+      <div className="max-w-2xl rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        <p className="font-semibold">Platform overview could not be loaded</p>
+        <p className="mt-1">{loadError}</p>
+        <button
+          type="button"
+          onClick={() => loadStats(granularity)}
+          className="mt-3 rounded-lg bg-red-700 px-3 py-2 font-medium text-white"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (!stats) return null;
+
+4) In WelcomeInsightBanner, make its insight request resilient. Replace the useEffect body with:
+
+  useEffect(() => {
+    client.get('/super-admin/ai-insights')
+      .then(({ data }) => setInsight(data))
+      .catch(() => setInsight({
+        insight: "Platform insights are temporarily unavailable.",
+        configured: false,
+      }))
+      .finally(() => setLoading(false));
+  }, []);
+
+This avoids an unhandled promise rejection in the insight banner.
