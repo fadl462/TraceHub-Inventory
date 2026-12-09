@@ -9,7 +9,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   },
 });
 
-async function requireSuperAdmin(request, env) {
+export async function requireSuperAdmin(request, env) {
   if (!env.DB || !env.JWT_SECRET) {
     return { response: json({ error: "Service authentication is not configured" }, 503) };
   }

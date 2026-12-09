@@ -40,7 +40,12 @@ function WelcomeInsightBanner() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    client.get('/super-admin/ai-insights').then(({ data }) => setInsight(data)).finally(() => setLoading(false));
+    let active = true;
+    client.get('/super-admin/ai-insights')
+      .then(({ data }) => { if (active) setInsight(data); })
+      .catch(() => { if (active) setInsight(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const hour = new Date().getHours();
@@ -97,17 +102,27 @@ export default function AdminOverview() {
   const [stats, setStats] = useState(null);
   const [granularity, setGranularity] = useState('monthly');
   const [chartLoading, setChartLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const loadStats = (g) => {
     setChartLoading(true);
+    setLoadError('');
     client.get('/super-admin/dashboard', { params: { granularity: g } })
       .then(({ data }) => setStats(data))
+      .catch((err) => setLoadError(err.response?.data?.error || err.message || 'Unable to load platform overview.'))
       .finally(() => setChartLoading(false));
   };
 
   useEffect(() => { loadStats(granularity); }, [granularity]);
 
-  if (!stats) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (!stats && chartLoading) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (!stats) return (
+    <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-8 text-center">
+      <h1 className="text-lg font-bold text-ink">Platform overview unavailable</h1>
+      <p className="mt-2 text-sm text-red-700">{loadError || 'The platform data could not be loaded.'}</p>
+      <button type="button" onClick={() => loadStats(granularity)} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Try again</button>
+    </div>
+  );
 
   const cards = [
     { icon: Building2, label: 'Total companies', value: stats.totalCompanies, sub: `${stats.activeCompanies} active · ${stats.trialCompanies} trialing`, to: '/admin/companies', trend: stats.trends.companies },
