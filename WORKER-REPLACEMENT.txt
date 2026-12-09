@@ -1,0 +1,160 @@
+// Replace the existing handleAdminBlogComments function in cloudflare/src/index.js
+// with this version. It keeps the existing routes and response field names,
+// adds active-user verification, pagination, and durable audit records.
+
+async function handleAdminBlogComments(request, env, url) {
+  if (!env.DB || !env.JWT_SECRET) {
+    return json({ error: "Service authentication is not configured" }, 503);
+  }
+
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  let claims;
+
+  try {
+    claims = await verifyJwt(token, env.JWT_SECRET);
+    if (claims.typ !== "access" || claims.role !== "super_admin" || !claims.sub || !claims.sid) {
+      throw new Error("Forbidden");
+    }
+    if (!await accessSessionIsActive(env.DB, claims.sid, claims.sub)) {
+      throw new Error("Inactive session");
+    }
+
+    // Re-check the account on every request. This immediately blocks users
+    // whose Super Admin role was removed or whose account was deactivated.
+    const activeUser = await env.DB.prepare(
+      "SELECT id FROM users WHERE id = ? AND role = 'super_admin' AND isActive = 1 LIMIT 1"
+    ).bind(claims.sub).first();
+
+    if (!activeUser) return json({ error: "Active Super Admin access required" }, 403);
+  } catch {
+    return json({ error: "Super Admin authentication required" }, 401);
+  }
+
+  const auditStatement = (action, comment, before, after) => {
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const ipAddress = (request.headers.get("CF-Connecting-IP") || "").slice(0, 255) || null;
+    const userAgent = (request.headers.get("User-Agent") || "").slice(0, 255) || null;
+    return env.DB.prepare(
+      `INSERT INTO audit_logs
+        (id, companyId, userId, action, entityType, entityId, ipAddress, userAgent, "before", "after", createdAt)
+       VALUES (?, NULL, ?, ?, 'BlogComment', ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      id,
+      claims.sub,
+      action,
+      comment.id,
+      ipAddress,
+      userAgent,
+      before == null ? null : JSON.stringify(before),
+      after == null ? null : JSON.stringify(after),
+      now
+    );
+  };
+
+  if (request.method === "GET") {
+    const status = url.searchParams.get("status") || "pending";
+    if (!["pending", "approved", "rejected", "all"].includes(status)) {
+      return json({ error: "Invalid status" }, 400);
+    }
+
+    const page = Math.max(1, Math.floor(Number(url.searchParams.get("page")) || 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(Number(url.searchParams.get("pageSize")) || 25)));
+    const offset = (page - 1) * pageSize;
+    const where = status === "all"
+      ? ""
+      : "WHERE COALESCE(c.moderationStatus, CASE WHEN c.isApproved = 1 THEN 'approved' ELSE 'pending' END) = ?";
+    const from = `FROM blog_comments c JOIN blog_posts p ON p.id = c.blogPostId ${where}`;
+
+    const countQuery = `SELECT COUNT(*) AS total ${from}`;
+    const listQuery = `SELECT c.id, c.blogPostId, c.authorName, c.authorEmail, c.body, c.locale,
+      c.isApproved,
+      COALESCE(c.moderationStatus, CASE WHEN c.isApproved = 1 THEN 'approved' ELSE 'pending' END) AS moderationStatus,
+      c.createdAt, p.title AS postTitle, p.slug AS postSlug
+      ${from}
+      ORDER BY c.createdAt DESC
+      LIMIT ? OFFSET ?`;
+
+    const countStmt = status === "all"
+      ? env.DB.prepare(countQuery)
+      : env.DB.prepare(countQuery).bind(status);
+    const listStmt = status === "all"
+      ? env.DB.prepare(listQuery).bind(pageSize, offset)
+      : env.DB.prepare(listQuery).bind(status, pageSize, offset);
+
+    const [countResult, listResult] = await Promise.all([countStmt.first(), listStmt.all()]);
+    const total = Number(countResult?.total || 0);
+    const totalPages = Math.ceil(total / pageSize);
+
+    return json({
+      comments: listResult.results || [],
+      total,
+      page,
+      pageSize,
+      totalPages,
+    });
+  }
+
+  const match = url.pathname.match(/^\/api\/admin\/blog-comments\/([^/]+)$/);
+  if (!match) return json({ error: "Not found" }, 404);
+  const id = decodeURIComponent(match[1]);
+
+  if (request.method === "PATCH") {
+    let payload;
+    try { payload = await request.json(); }
+    catch { return json({ error: "Invalid JSON body" }, 400); }
+
+    const action = payload.action;
+    if (!["approve", "reject"].includes(action)) {
+      return json({ error: "Invalid moderation action" }, 400);
+    }
+
+    const existing = await env.DB.prepare(
+      `SELECT id, authorName, moderationStatus, isApproved
+       FROM blog_comments WHERE id = ? LIMIT 1`
+    ).bind(id).first();
+    if (!existing) return json({ error: "Comment not found" }, 404);
+
+    const nextStatus = action === "approve" ? "approved" : "rejected";
+    const nextApproved = action === "approve" ? 1 : 0;
+    const now = new Date().toISOString();
+
+    const results = await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE blog_comments SET moderationStatus = ?, isApproved = ?, updatedAt = ? WHERE id = ?"
+      ).bind(nextStatus, nextApproved, now, id),
+      auditStatement(
+        action === "approve" ? "blog_comment.approved" : "blog_comment.rejected",
+        existing,
+        { moderationStatus: existing.moderationStatus || (existing.isApproved ? "approved" : "pending") },
+        { moderationStatus: nextStatus }
+      ),
+    ]);
+
+    if (!results?.[0]?.meta?.changes) return json({ error: "Comment was not updated" }, 409);
+    return json({ success: true, moderationStatus: nextStatus });
+  }
+
+  if (request.method === "DELETE") {
+    const existing = await env.DB.prepare(
+      "SELECT id, authorName, moderationStatus, isApproved FROM blog_comments WHERE id = ? LIMIT 1"
+    ).bind(id).first();
+    if (!existing) return json({ error: "Comment not found" }, 404);
+
+    const results = await env.DB.batch([
+      env.DB.prepare("DELETE FROM blog_comments WHERE id = ?").bind(id),
+      auditStatement(
+        "blog_comment.deleted",
+        existing,
+        { moderationStatus: existing.moderationStatus || (existing.isApproved ? "approved" : "pending") },
+        null
+      ),
+    ]);
+
+    if (!results?.[0]?.meta?.changes) return json({ error: "Comment was not deleted" }, 409);
+    return json({ success: true });
+  }
+
+  return json({ error: "Method not allowed" }, 405);
+}

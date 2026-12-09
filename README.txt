@@ -1,40 +1,36 @@
-TRACEHUB SUPER ADMIN DASHBOARD FIX
+TRACEHUB COMMENT MODERATION COMPLETION PATCH
 Target branch: cloudflare-deployment
-No database migration is required.
 
-WHY THIS FIX IS NEEDED
-The frontend requests:
-  GET /api/super-admin/dashboard?granularity=monthly
-  GET /api/super-admin/ai-insights
-
-The current Cloudflare Worker does not register these routes. The dashboard therefore remains on its loading spinner.
+This package addresses the three agreed items:
+1. Verify the account is still active and still has role super_admin on every moderation API request.
+2. Record approve, reject and delete actions in the existing audit_logs table.
+3. Replace the fixed 300-row list with server-side pagination (25 per page, API allows up to 100).
 
 FILES
-1) cloudflare/src/superadmin-dashboard.js
-   New module containing the two handlers and Super Admin/session validation.
+- WORKER-REPLACEMENT.txt: Replace ONLY the existing handleAdminBlogComments function in cloudflare/src/index.js with the supplied function. Do not replace the whole Worker.
+- frontend/src/pages/superadmin/BlogComments.jsx: Replace this exact file with the supplied version.
 
-2) WORKER-INTEGRATION.txt
-   Exact import and route changes for cloudflare/src/index.js.
+NO MIGRATION
+The existing audit_logs schema already includes id, companyId, userId, action, entityType, entityId, ipAddress, userAgent, before, after and createdAt. No D1 schema change is required.
 
-3) FRONTEND-ERROR-HANDLING.txt
-   Small change to frontend/src/pages/superadmin/AdminOverview.jsx so failed API requests display an error rather than spinning forever.
+AUDIT BEHAVIOUR
+- Actions recorded: blog_comment.approved, blog_comment.rejected, blog_comment.deleted.
+- The audit row and comment mutation are sent together using D1 batch.
+- The record includes the acting Super Admin ID, comment ID, prior moderation status, resulting status (where applicable), request IP and user-agent.
+- The comment body and author email are deliberately not copied into audit metadata.
 
-IMPORTANT
-- Keep all work on cloudflare-deployment.
-- Do not replace cloudflare/src/index.js with this module.
-- Do not remove or alter existing auth, blog, comment moderation, or health routes.
-- Do not run D1 migrations. The module uses tables and columns present in cloudflare/migrations/0001_initial_schema.sql and 0002_auth_support.sql.
-- The AI insight response is a computed summary (configured:false), matching the frontend's existing fallback indicator. It does not call an external AI provider.
+PAGINATION
+- Default page size: 25.
+- UI supports Previous/Next.
+- API accepts status=pending|approved|rejected|all, page, pageSize.
+- Existing comments response property remains `comments`; metadata is added.
 
-WORKER INTEGRATION
-1. Add the import shown in WORKER-INTEGRATION.txt near the other imports.
-2. Add the two GET route branches shown there before the existing blog-comment route branch.
-3. Save and commit on cloudflare-deployment.
-4. Let Cloudflare Pages/Workers staging deploy complete.
-5. Test /api/super-admin/dashboard?granularity=monthly while signed in as Super Admin. Do not test by opening the endpoint in a logged-out tab; it requires the bearer token.
+DEPLOYMENT
+1. Keep the work on cloudflare-deployment.
+2. Replace only the function and frontend file identified above.
+3. Commit both files.
+4. Allow staging deployment to complete.
+5. Test pending/approve/reject/restore/delete and page navigation.
+6. Check the existing Super Admin Audit Log page for the new BlogComment actions.
 
-SCHEMA REVIEW
-The SQL references were checked against the current branch's migration:
-companies, assets, users, payments, subscriptions, subscription_plans,
-assignments, audit_logs, platform_settings, and auth_sessions.
-No new tables or columns are introduced.
+No production deployment or D1 migration is part of this patch.
