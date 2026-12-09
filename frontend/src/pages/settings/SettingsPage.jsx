@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 export default function SettingsPage() {
   const { company, refresh, user } = useAuth();
   const { t } = useTranslation();
-  const [companyForm, setCompanyForm] = useState({ name: '', industry: '', currency: 'USD' });
+  const [companyForm, setCompanyForm] = useState({ name: '', industry: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
   const [fields, setFields] = useState([]);
   const [newField, setNewField] = useState({ label: '', fieldType: 'text' });
@@ -50,7 +50,7 @@ export default function SettingsPage() {
   };
 
   useEffect(() => {
-    if (company) setCompanyForm({ name: company.name || '', industry: company.industry || '', currency: company.currency || 'USD' });
+    if (company) setCompanyForm({ name: company.name || '', industry: company.industry || '' });
     client.get('/custom-fields').then(({ data }) => setFields(data.fields)).catch(() => {});
   }, [company]);
 
@@ -110,12 +110,7 @@ export default function SettingsPage() {
           <form onSubmit={saveCompany} className="space-y-4">
             <Input label={t('settingsPage.companyNameLabel')} value={companyForm.name} onChange={(e) => setCompanyForm({ ...companyForm, name: e.target.value })} />
             <Input label={t('settingsPage.industry')} value={companyForm.industry} onChange={(e) => setCompanyForm({ ...companyForm, industry: e.target.value })} />
-            <Select label={t('settingsPage.currency')} value={companyForm.currency} onChange={(e) => setCompanyForm({ ...companyForm, currency: e.target.value })}>
-              <option value="GHS">GHS - Ghana Cedi</option>
-              <option value="USD">USD - US Dollar</option>
-              <option value="EUR">EUR - Euro</option>
-              <option value="NGN">NGN - Nigerian Naira</option>
-            </Select>
+            <div className="rounded-lg border border-primary-100 bg-primary-50/50 px-4 py-3"><p className="text-sm font-medium text-ink">Reporting currency</p><p className="text-sm text-ink/70 mt-1">USD ($) — all workspace asset values, transactions and reports use US dollars.</p></div>
             <div className="flex justify-end"><Button type="submit">{t('settingsPage.saveChanges')}</Button></div>
           </form>
         </Card>

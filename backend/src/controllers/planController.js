@@ -24,7 +24,7 @@ async function listPlans(req, res, next) {
 
 async function createPlan(req, res, next) {
   try {
-    const plan = await SubscriptionPlan.create(req.body);
+    const plan = await SubscriptionPlan.create({ ...req.body, currency: 'USD' });
     res.status(201).json({ plan });
   } catch (err) { next(err); }
 }
@@ -33,7 +33,7 @@ async function updatePlan(req, res, next) {
   try {
     const plan = await SubscriptionPlan.findByPk(req.params.id);
     if (!plan) return res.status(404).json({ error: 'Plan not found' });
-    Object.assign(plan, req.body);
+    Object.assign(plan, req.body, { currency: 'USD' });
     await plan.save();
     res.json({ plan });
   } catch (err) { next(err); }
