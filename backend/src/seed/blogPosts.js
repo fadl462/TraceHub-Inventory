@@ -417,7 +417,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/ai-decision-workflow.png',
     bodyHtml: `
       <p>For most of the history of asset management software, a "system of record" is exactly what
       it sounds like: something that records what happened. An asset broke, someone logged it. A
@@ -483,7 +483,28 @@ const englishPosts = [
       <p>The underlying shift toward prescriptive, decision-ready asset intelligence is real and
       still accelerating. The gap between that and marketing copy that merely mentions AI is where
       it's worth spending your evaluation time.</p>
-    `,
+    
+      <h3>What a useful decision workflow looks like in practice</h3>
+      <p>Consider a delivery vehicle whose maintenance costs have risen over the last two quarters. A basic register can show its purchase date, assigned location and service history. That is necessary, but it does not answer the manager's next question: what should happen now? A decision-oriented workflow brings the relevant evidence together: recent repair invoices, downtime, mileage or operating hours, the age of major components, and the current cost of a comparable replacement. The manager can then compare options using the same information rather than relying on a memory of the last workshop visit.</p>
+      <p>The same approach applies to office equipment and production tools. A laptop with repeated battery faults may be a repair candidate if the device is otherwise reliable and parts are readily available. A machine with recurring safety-related failures may need to be removed from service even if its book value remains high. The recommendation should reflect operational risk and current cost, not simply the age of the item.</p>
+
+      <h3>Build the data foundation before expecting useful intelligence</h3>
+      <p>Predictive and prescriptive tools are only as dependable as the records they receive. Start with a consistent asset identity, a named custodian or responsible team, a known location, acquisition details, and a maintenance history that records dates, costs and work performed. Standardise categories and condition labels so that two sites do not describe the same issue in completely different ways. Where information is missing, mark it as unknown instead of filling the gap with an assumption.</p>
+      <p>It is also important to distinguish a system-generated signal from a confirmed fact. A risk score can help prioritise an inspection; it does not prove that a component has failed. A recommended replacement can prompt a financial review; it should not bypass procurement rules, technical assessment or safety procedures. Keep a human decision-maker accountable for actions with material financial or safety consequences.</p>
+
+      <h3>A practical way to introduce decision support</h3>
+      <ol>
+        <li><strong>Choose a manageable asset group.</strong> Begin with a fleet, a set of frequently repaired devices or one production area rather than trying to model every asset at once.</li>
+        <li><strong>Check record quality.</strong> Reconcile the physical items against the register and correct duplicate identifiers, outdated locations and missing service records.</li>
+        <li><strong>Agree on decision rules.</strong> Define what counts as high downtime, an uneconomic repair or an unacceptable safety risk, and identify who approves each action.</li>
+        <li><strong>Review recommendations against outcomes.</strong> Record whether the team repaired, replaced or retained the item and compare the actual result with the original recommendation.</li>
+      </ol>
+      <p>This feedback is essential. If a recommendation repeatedly proves too cautious or too aggressive, the organisation should investigate the underlying data and assumptions. The aim is not to accept every automated suggestion. It is to make decisions more consistent, explainable and timely.</p>
+
+      <h3>Measure whether the change is delivering value</h3>
+      <p>Useful measures include unplanned downtime, repeat repair frequency, maintenance spend per asset, the time taken to approve a disposition, and the percentage of records with verified locations and custodians. Track these measures before and after introducing decision support, and compare similar asset groups where possible. A dashboard full of scores is not evidence of improvement; better operational outcomes are.</p>
+      <p>The move from recording to decision support is therefore less about adding an AI label and more about connecting reliable asset data to a disciplined management process. When evidence, confidence levels, approval controls and outcome reviews work together, technology can help teams act earlier without pretending to remove the need for professional judgement.</p>
+`,
   },
   {
     title: 'How to Run Your First Physical Asset Audit Without Losing a Week',

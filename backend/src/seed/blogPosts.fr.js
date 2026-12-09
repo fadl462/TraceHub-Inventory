@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/ai-decision-workflow.png',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui
@@ -550,7 +550,28 @@ const frenchPosts = [
       décision est réel et continue de s'accélérer. L'écart entre cela et un texte marketing qui
       mentionne simplement l'IA est là où il vaut la peine de consacrer votre temps
       d'évaluation.</p>
-    `,
+    
+      <h3>À quoi ressemble concrètement un processus de décision utile</h3>
+      <p>Prenons l'exemple d'un véhicule de livraison dont les coûts d'entretien ont augmenté au cours des deux derniers trimestres. Un registre de base peut indiquer sa date d'achat, son emplacement et son historique d'entretien. Ces informations sont nécessaires, mais elles ne répondent pas à la question suivante du responsable : que faut-il faire maintenant ? Un processus orienté vers la décision rassemble les éléments pertinents : factures de réparation récentes, temps d'immobilisation, kilométrage ou heures de fonctionnement, âge des principaux composants et coût actuel d'un remplacement comparable. Le responsable peut alors comparer les options à partir des mêmes éléments, plutôt que de se fier au souvenir de la dernière visite à l'atelier.</p>
+      <p>La même méthode s'applique au matériel de bureau et aux outils de production. Un ordinateur portable présentant des problèmes répétés de batterie peut être réparé si le reste de l'appareil est fiable et si les pièces sont disponibles. Une machine connaissant des défaillances récurrentes liées à la sécurité peut devoir être retirée du service, même si sa valeur comptable reste élevée. La recommandation doit tenir compte du risque opérationnel et des coûts actuels, et pas seulement de l'âge de l'équipement.</p>
+
+      <h3>Construire une base de données fiable avant d'attendre des analyses utiles</h3>
+      <p>Les outils prédictifs et prescriptifs ne sont fiables que dans la mesure où les données qu'ils reçoivent le sont. Commencez par définir une identité unique pour chaque actif, un détenteur ou une équipe responsable, un emplacement connu, les informations d'acquisition et un historique d'entretien indiquant les dates, les coûts et les interventions réalisées. Harmonisez les catégories et les états afin que deux sites ne décrivent pas le même problème de manière totalement différente. Lorsqu'une information manque, indiquez qu'elle est inconnue au lieu de combler le vide par une supposition.</p>
+      <p>Il faut également distinguer un signal généré par le système d'un fait confirmé. Un score de risque peut aider à prioriser une inspection ; il ne prouve pas qu'un composant est défectueux. Une recommandation de remplacement peut déclencher une analyse financière ; elle ne doit pas contourner les règles d'achat, l'évaluation technique ou les procédures de sécurité. Pour toute décision ayant des conséquences financières ou sécuritaires importantes, un responsable humain doit rester comptable de l'approbation.</p>
+
+      <h3>Une méthode pratique pour introduire l'aide à la décision</h3>
+      <ol>
+        <li><strong>Choisissez un groupe d'actifs limité.</strong> Commencez par une flotte, un ensemble d'appareils souvent réparés ou une zone de production, plutôt que de modéliser tous les actifs simultanément.</li>
+        <li><strong>Vérifiez la qualité des dossiers.</strong> Comparez les biens physiques au registre et corrigez les identifiants en double, les emplacements obsolètes et les historiques d'entretien incomplets.</li>
+        <li><strong>Définissez les règles de décision.</strong> Précisez ce qui constitue une immobilisation excessive, une réparation non rentable ou un risque de sécurité inacceptable, et déterminez qui approuve chaque mesure.</li>
+        <li><strong>Comparez les recommandations aux résultats.</strong> Notez si l'équipe a réparé, remplacé ou conservé l'actif, puis comparez le résultat réel à la recommandation initiale.</li>
+      </ol>
+      <p>Ce retour d'expérience est essentiel. Si une recommandation se révèle régulièrement trop prudente ou trop audacieuse, l'organisation doit examiner les données et les hypothèses sous-jacentes. L'objectif n'est pas d'accepter chaque suggestion automatisée, mais de rendre les décisions plus cohérentes, explicables et rapides.</p>
+
+      <h3>Mesurer la valeur réelle du changement</h3>
+      <p>Parmi les indicateurs utiles figurent les immobilisations imprévues, la fréquence des réparations répétées, les dépenses d'entretien par actif, le délai d'approbation d'une décision de sortie et la proportion de dossiers dont l'emplacement et le détenteur ont été vérifiés. Mesurez ces indicateurs avant et après l'introduction de l'aide à la décision et, si possible, comparez des groupes d'actifs similaires. Un tableau de bord rempli de scores ne prouve pas une amélioration : ce sont les résultats opérationnels qui comptent.</p>
+      <p>Le passage de l'enregistrement à l'aide à la décision consiste donc moins à ajouter une étiquette « IA » qu'à relier des données fiables sur les actifs à un processus de gestion rigoureux. Lorsque les éléments de preuve, les niveaux de confiance, les contrôles d'approbation et l'analyse des résultats fonctionnent ensemble, la technologie aide les équipes à agir plus tôt sans prétendre remplacer le jugement professionnel.</p>
+`,
   },
   {
     title: 'Comment mener votre premier audit physique des actifs sans perdre une semaine',

@@ -456,7 +456,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/ai-decision-workflow.png',
     bodyHtml: `
       <p>Durante la mayor parte de la historia del software de gestión de activos, un "sistema de
       registro" es exactamente lo que suena: algo que registra lo que sucedió. Un activo se rompió,
@@ -527,7 +527,28 @@ const spanishPosts = [
       <p>El cambio subyacente hacia una inteligencia de activos prescriptiva y lista para decisiones
       es real y sigue acelerándose. La brecha entre eso y el texto de marketing que simplemente
       menciona IA es donde vale la pena dedicar su tiempo de evaluación.</p>
-    `,
+    
+      <h3>Cómo se ve en la práctica un flujo de decisiones útil</h3>
+      <p>Imaginemos un vehículo de reparto cuyos costes de mantenimiento han aumentado durante los dos últimos trimestres. Un registro básico puede mostrar la fecha de compra, la ubicación asignada y el historial de servicio. Esa información es necesaria, pero no responde a la siguiente pregunta del responsable: ¿qué debemos hacer ahora? Un flujo orientado a la toma de decisiones reúne las pruebas pertinentes: facturas recientes de reparación, tiempo fuera de servicio, kilometraje u horas de uso, antigüedad de los componentes principales y coste actual de una sustitución comparable. Así, el responsable puede comparar las opciones con la misma información, en lugar de depender de lo que recuerda de la última visita al taller.</p>
+      <p>El mismo enfoque sirve para equipos de oficina y herramientas de producción. Un portátil con fallos repetidos de batería puede ser candidato a reparación si el resto del dispositivo funciona bien y hay repuestos disponibles. Una máquina con fallos de seguridad recurrentes puede tener que retirarse del servicio aunque su valor contable siga siendo alto. La recomendación debe reflejar el riesgo operativo y los costes actuales, no solo la antigüedad del equipo.</p>
+
+      <h3>Construir una base de datos fiable antes de esperar inteligencia útil</h3>
+      <p>Las herramientas predictivas y prescriptivas solo son tan fiables como los registros que reciben. Empiece por asignar una identidad única a cada activo, identificar a su custodio o equipo responsable, confirmar su ubicación, registrar los datos de adquisición y mantener un historial de servicio con fechas, costes y trabajos realizados. Estandarice las categorías y las etiquetas de estado para que dos centros no describan el mismo problema de formas completamente distintas. Cuando falte información, márquela como desconocida en vez de completar el vacío con una suposición.</p>
+      <p>También es importante distinguir una señal generada por el sistema de un hecho confirmado. Una puntuación de riesgo puede ayudar a priorizar una inspección; no demuestra que un componente haya fallado. Una recomendación de sustitución puede iniciar una revisión financiera; no debe eludir las normas de compras, la evaluación técnica ni los procedimientos de seguridad. Una persona responsable debe aprobar las decisiones con consecuencias financieras o de seguridad importantes.</p>
+
+      <h3>Una forma práctica de introducir el apoyo a las decisiones</h3>
+      <ol>
+        <li><strong>Elija un grupo manejable de activos.</strong> Empiece con una flota, un conjunto de dispositivos que se reparan con frecuencia o una zona de producción, en lugar de intentar modelar todos los activos a la vez.</li>
+        <li><strong>Revise la calidad de los registros.</strong> Concilie los bienes físicos con el registro y corrija identificadores duplicados, ubicaciones desactualizadas e historiales de servicio incompletos.</li>
+        <li><strong>Acuerde las reglas de decisión.</strong> Defina qué se considera un tiempo de inactividad elevado, una reparación antieconómica o un riesgo de seguridad inaceptable, y determine quién aprueba cada medida.</li>
+        <li><strong>Compare las recomendaciones con los resultados.</strong> Registre si el equipo reparó, sustituyó o conservó el activo y compare el resultado real con la recomendación inicial.</li>
+      </ol>
+      <p>Este ciclo de retroalimentación es esencial. Si una recomendación resulta repetidamente demasiado cautelosa o demasiado agresiva, la organización debe revisar los datos y las hipótesis que la sustentan. El objetivo no es aceptar todas las sugerencias automatizadas, sino tomar decisiones más coherentes, explicables y oportunas.</p>
+
+      <h3>Medir si el cambio está aportando valor</h3>
+      <p>Entre las métricas útiles se encuentran el tiempo de inactividad no planificado, la frecuencia de reparaciones repetidas, el gasto de mantenimiento por activo, el tiempo necesario para aprobar una baja y el porcentaje de registros con ubicaciones y custodios verificados. Mida estos indicadores antes y después de introducir el apoyo a las decisiones y, cuando sea posible, compare grupos de activos similares. Un panel lleno de puntuaciones no demuestra una mejora; lo que importa son los resultados operativos.</p>
+      <p>Por tanto, pasar del registro al apoyo a las decisiones no consiste tanto en añadir la etiqueta de «IA» como en conectar datos fiables de los activos con un proceso de gestión disciplinado. Cuando las pruebas, los niveles de confianza, los controles de aprobación y la revisión de resultados funcionan juntos, la tecnología ayuda a los equipos a actuar antes sin fingir que elimina la necesidad del criterio profesional.</p>
+`,
   },
   {
     title: 'Cómo realizar su primera auditoría física de activos sin perder una semana',
