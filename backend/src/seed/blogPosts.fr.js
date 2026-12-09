@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-decision-workflow.png',
+    coverImageUrl: '/blog/ai-shift-cover.svg',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui
@@ -550,28 +550,7 @@ const frenchPosts = [
       décision est réel et continue de s'accélérer. L'écart entre cela et un texte marketing qui
       mentionne simplement l'IA est là où il vaut la peine de consacrer votre temps
       d'évaluation.</p>
-    
-      <h3>À quoi ressemble concrètement un processus de décision utile</h3>
-      <p>Prenons l'exemple d'un véhicule de livraison dont les coûts d'entretien ont augmenté au cours des deux derniers trimestres. Un registre de base peut indiquer sa date d'achat, son emplacement et son historique d'entretien. Ces informations sont nécessaires, mais elles ne répondent pas à la question suivante du responsable : que faut-il faire maintenant ? Un processus orienté vers la décision rassemble les éléments pertinents : factures de réparation récentes, temps d'immobilisation, kilométrage ou heures de fonctionnement, âge des principaux composants et coût actuel d'un remplacement comparable. Le responsable peut alors comparer les options à partir des mêmes éléments, plutôt que de se fier au souvenir de la dernière visite à l'atelier.</p>
-      <p>La même méthode s'applique au matériel de bureau et aux outils de production. Un ordinateur portable présentant des problèmes répétés de batterie peut être réparé si le reste de l'appareil est fiable et si les pièces sont disponibles. Une machine connaissant des défaillances récurrentes liées à la sécurité peut devoir être retirée du service, même si sa valeur comptable reste élevée. La recommandation doit tenir compte du risque opérationnel et des coûts actuels, et pas seulement de l'âge de l'équipement.</p>
-
-      <h3>Construire une base de données fiable avant d'attendre des analyses utiles</h3>
-      <p>Les outils prédictifs et prescriptifs ne sont fiables que dans la mesure où les données qu'ils reçoivent le sont. Commencez par définir une identité unique pour chaque actif, un détenteur ou une équipe responsable, un emplacement connu, les informations d'acquisition et un historique d'entretien indiquant les dates, les coûts et les interventions réalisées. Harmonisez les catégories et les états afin que deux sites ne décrivent pas le même problème de manière totalement différente. Lorsqu'une information manque, indiquez qu'elle est inconnue au lieu de combler le vide par une supposition.</p>
-      <p>Il faut également distinguer un signal généré par le système d'un fait confirmé. Un score de risque peut aider à prioriser une inspection ; il ne prouve pas qu'un composant est défectueux. Une recommandation de remplacement peut déclencher une analyse financière ; elle ne doit pas contourner les règles d'achat, l'évaluation technique ou les procédures de sécurité. Pour toute décision ayant des conséquences financières ou sécuritaires importantes, un responsable humain doit rester comptable de l'approbation.</p>
-
-      <h3>Une méthode pratique pour introduire l'aide à la décision</h3>
-      <ol>
-        <li><strong>Choisissez un groupe d'actifs limité.</strong> Commencez par une flotte, un ensemble d'appareils souvent réparés ou une zone de production, plutôt que de modéliser tous les actifs simultanément.</li>
-        <li><strong>Vérifiez la qualité des dossiers.</strong> Comparez les biens physiques au registre et corrigez les identifiants en double, les emplacements obsolètes et les historiques d'entretien incomplets.</li>
-        <li><strong>Définissez les règles de décision.</strong> Précisez ce qui constitue une immobilisation excessive, une réparation non rentable ou un risque de sécurité inacceptable, et déterminez qui approuve chaque mesure.</li>
-        <li><strong>Comparez les recommandations aux résultats.</strong> Notez si l'équipe a réparé, remplacé ou conservé l'actif, puis comparez le résultat réel à la recommandation initiale.</li>
-      </ol>
-      <p>Ce retour d'expérience est essentiel. Si une recommandation se révèle régulièrement trop prudente ou trop audacieuse, l'organisation doit examiner les données et les hypothèses sous-jacentes. L'objectif n'est pas d'accepter chaque suggestion automatisée, mais de rendre les décisions plus cohérentes, explicables et rapides.</p>
-
-      <h3>Mesurer la valeur réelle du changement</h3>
-      <p>Parmi les indicateurs utiles figurent les immobilisations imprévues, la fréquence des réparations répétées, les dépenses d'entretien par actif, le délai d'approbation d'une décision de sortie et la proportion de dossiers dont l'emplacement et le détenteur ont été vérifiés. Mesurez ces indicateurs avant et après l'introduction de l'aide à la décision et, si possible, comparez des groupes d'actifs similaires. Un tableau de bord rempli de scores ne prouve pas une amélioration : ce sont les résultats opérationnels qui comptent.</p>
-      <p>Le passage de l'enregistrement à l'aide à la décision consiste donc moins à ajouter une étiquette « IA » qu'à relier des données fiables sur les actifs à un processus de gestion rigoureux. Lorsque les éléments de preuve, les niveaux de confiance, les contrôles d'approbation et l'analyse des résultats fonctionnent ensemble, la technologie aide les équipes à agir plus tôt sans prétendre remplacer le jugement professionnel.</p>
-`,
+    `,
   },
   {
     title: 'Comment mener votre premier audit physique des actifs sans perdre une semaine',
@@ -581,7 +560,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-guide-cover.svg',
+    coverImageUrl: '/blog/audit-qr-warehouse.png',
     bodyHtml: `
       <p>Chaque responsable des opérations finit par recevoir la même demande de la part de
       quelqu'un au-dessus de lui : « quand avons-nous réellement vérifié pour la dernière fois que
@@ -652,7 +631,37 @@ const frenchPosts = [
       avec une liste imprimée et un stylo. La mécanique ci-dessus fonctionne que vous vérifiiez dix
       actifs ou dix mille \u2014 le parcours devient plus long, mais il ne devient jamais plus
       compliqué.</p>
-    `,
+    
+
+<h3>Préparer l'audit sans interrompre le travail des équipes</h3>
+<p>Un audit réussi commence par une courte préparation, et non par l'envoi d'un grand nombre de personnes dans les locaux avec une liste. Confirmez le périmètre, les sites concernés, les catégories d'actifs à vérifier et les preuves à recueillir pour chaque bien. Déterminez à l'avance comment traiter les équipements en cours d'utilisation, stockés dans des zones à accès restreint, attribués à des collaborateurs à distance ou temporairement confiés à un prestataire de réparation. Sans cette préparation, l'équipe risque soit de perturber inutilement les opérations, soit de déclarer manquant un actif simplement inaccessible au moment du contrôle.</p>
+<p>Attribuez des responsabilités précises. Une personne coordonne le calendrier et répond aux questions concernant le registre ; les auditeurs effectuent les contrôles physiques ; un superviseur examine les exceptions et approuve les modifications importantes. Dans une petite organisation, une même personne peut assumer plusieurs rôles, mais les responsabilités doivent rester explicites. Communiquez un itinéraire simple aux responsables de service afin que les équipements puissent être présentés sans interrompre le travail normal.</p>
+
+<h3>Appliquer une norme de preuve cohérente</h3>
+<p>Pour chaque actif, recueillez suffisamment d'informations pour établir que l'objet physique correspond bien à l'enregistrement. Le minimum utile comprend l'identifiant de l'actif ou son code QR, la confirmation de son emplacement, son état observé et le nom ou la fonction de la personne qui en est responsable. Lorsque les règles internes l'exigent, relevez le numéro de série ou prenez une photographie. Évitez de recueillir des données personnelles qui ne sont pas nécessaires à l'audit.</p>
+<p>Les descriptions de l'état doivent être normalisées. Les termes « bon », « moyen » et « mauvais » sont peu utiles si chaque auditeur les interprète différemment. Définissez des critères pratiques : par exemple, « bon » peut désigner un équipement pleinement opérationnel sans défaut visible ; « moyen », un équipement utilisable mais nécessitant une réparation planifiée ; et « mauvais », un équipement inutilisable, dangereux ou en attente d'une décision officielle de sortie. Les définitions exactes doivent correspondre aux équipements et aux exigences de sécurité de l'organisation.</p>
+
+<h3>Classer les écarts au lieu de chercher une réponse immédiate</h3>
+<p>Toute différence ne signifie pas la même chose. Un actif retrouvé dans un autre service peut révéler un transfert non enregistré. Une étiquette endommagée peut nécessiter un nouvel identifiant avant toute correspondance fiable. Un dossier sans numéro de série peut demander une vérification à partir des documents d'achat. Classez ces situations dans des catégories distinctes afin que le suivi soit adapté à chaque cas.</p>
+<p>Utilisez un statut contrôlé tel que « en cours de vérification » lorsqu'un actif ne peut pas être confirmé immédiatement. Cela vaut mieux que de le déclarer prématurément perdu ou de supprimer son dossier. La piste d'audit doit indiquer qui a examiné l'exception, quelles preuves ont été consultées, quelle décision a été prise et à quelle date le registre a été corrigé. Pour un actif de grande valeur ou essentiel à la sécurité, prévoyez une deuxième validation avant de modifier son statut.</p>
+
+<h3>Transformer les résultats en contrôle régulier</h3>
+<p>À la fin de l'exercice, ne vous limitez pas au nombre d'actifs scannés. Présentez la proportion des actifs du périmètre effectivement vérifiés, les écarts d'emplacement, les changements d'état, les transferts non enregistrés, les exceptions non résolues et les dossiers corrigés. Ventilez les résultats par site ou service : un total global peut masquer un emplacement où les données sont régulièrement peu fiables.</p>
+<p>Servez-vous des constats pour corriger les processus à l'origine des écarts. Si les équipements sont souvent déplacés sans enregistrement, mettez en place une étape simple de sortie et de réception lors des transferts. Si les étiquettes sont fréquemment abîmées, revoyez leur emplacement et leur matériau. Si un service présente de nombreuses exceptions non résolues, désignez un responsable local et fixez une date de suivi. Un audit est réellement utile lorsqu'il améliore les pratiques quotidiennes, et pas seulement lorsqu'il produit un rapport.</p>
+
+<h3>Liste de contrôle pour clôturer l'audit</h3>
+<ul>
+<li>Confirmer le périmètre et les emplacements couverts.</li>
+<li>Vérifier chaque actif à partir de son identifiant et de sa présence physique.</li>
+<li>Enregistrer de manière cohérente l'emplacement, l'état et le responsable.</li>
+<li>Distinguer les biens manquants, déplacés, inaccessibles ou non identifiés.</li>
+<li>Faire approuver les modifications importantes et conserver une piste d'audit.</li>
+<li>Attribuer un responsable et une échéance à chaque exception non résolue.</li>
+<li>Comparer les résultats au précédent audit pour repérer les faiblesses récurrentes.</li>
+</ul>
+<p>Avec cette méthode, l'audit devient une routine opérationnelle maîtrisée plutôt qu'un événement annuel perturbateur. L'objectif n'est pas de produire une documentation parfaite, mais de disposer d'une vision fiable des biens détenus par l'organisation, de leur emplacement, de leurs responsables et des mesures à prendre.</p>
+
+`,
   },
   {
     title: 'Opérations multi-sites : ce qui change quand votre équipement vit dans cinq endroits différents',
@@ -662,7 +671,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-location-cover.svg',
+    coverImageUrl: '/blog/multi-site-asset-operations.png',
     bodyHtml: `
       <p>Quelque chose se casse la première fois qu'une entreprise ouvre un second emplacement : pas
       l'équipement lui-même, mais la compréhension partagée de l'endroit où se trouve chaque chose.
@@ -728,7 +737,40 @@ const frenchPosts = [
       que vous suivez actuellement l'équipement d'une manière qui suppose discrètement qu'il n'y en
       aura jamais qu'un seul, cette hypothèse mérite d'être révisée avant l'ouverture, pas six mois
       après.</p>
-    `,
+    
+
+<h3>Concevoir une structure d'emplacements réellement utilisable</h3>
+<p>Avant d'ajouter chaque pièce et chaque étagère dans le système, convenez d'une nomenclature. Une hiérarchie pratique peut comprendre l'organisation, le site, le bâtiment, l'étage, le service, puis la pièce ou la zone de stockage. Toutes les entreprises n'ont pas besoin de tous ces niveaux. L'essentiel est d'utiliser une structure cohérente et d'éviter les appellations informelles que seul un employé comprend. « Dépôt Nord » doit désigner le même endroit dans le registre et sur un formulaire de transfert.</p>
+<p>Attribuez un identifiant stable à chaque site et définissez les personnes autorisées à créer ou modifier les emplacements. Si chacun peut créer librement des entrées presque identiques, les rapports contiendront rapidement des variantes telles que « Entrepôt principal », « entrepôt principal » et « Entrepôt - principal ». Une liste contrôlée, associée à une procédure claire de création de nouveaux emplacements, préserve l'utilité de la structure à mesure que l'organisation se développe.</p>
+
+<h3>Rendre les transferts visibles au départ et à l'arrivée</h3>
+<p>Un transfert n'est pas terminé simplement parce qu'une personne a déplacé l'équipement. Le site expéditeur doit confirmer le départ de l'actif et le site destinataire doit confirmer sa réception. Cet enregistrement à deux étapes permet d'identifier les biens en transit, retardés ou livrés au mauvais endroit. Pour les équipements coûteux ou essentiels à la sécurité, demandez au responsable destinataire de confirmer la remise au lieu de vous fier uniquement à la personne qui a lancé le transfert.</p>
+<p>Enregistrez la date, l'origine, la destination, l'identifiant de l'actif, la personne qui le remet et celle qui le reçoit. Le cas échéant, indiquez le motif et la date de retour prévue pour les prêts temporaires. Si l'actif n'est pas reçu à la date prévue, le système ou la procédure locale doit créer une tâche de suivi. Les arrangements temporaires ne deviennent ainsi pas des lacunes permanentes dans le registre.</p>
+
+<h3>Distinguer les normes communes de la responsabilité locale</h3>
+<p>Les opérations multisites nécessitent des règles communes pour les identifiants, les catégories, les évaluations d'état, les dossiers de maintenance et le traitement financier. Sans ces normes, les rapports centraux deviennent peu fiables, car chaque site décrit différemment le même type d'équipement. En parallèle, les responsables locaux doivent disposer d'une autorité suffisante pour tenir à jour les dossiers de leur site. L'administrateur central doit gouverner la structure et examiner les exceptions, sans devenir un obstacle à chaque mise à jour courante.</p>
+<p>Les droits d'accès doivent correspondre aux responsabilités réelles. Les responsables de site peuvent devoir consulter et mettre à jour les actifs de leur emplacement ; les techniciens peuvent enregistrer la maintenance sur les sites autorisés ; les équipes financières peuvent avoir besoin des évaluations et amortissements à l'échelle de l'entreprise ; et la direction peut nécessiter une vue consolidée. Réexaminez régulièrement les accès, notamment lors des changements de fonction ou des départs.</p>
+
+<h3>Utiliser les rapports par site pour repérer les différences opérationnelles</h3>
+<p>Comparez les sites à l'aide d'indicateurs définis de la même manière partout : nombre d'actifs, taux d'utilisation, dépenses de maintenance, immobilisation, inspections en retard, transferts non résolus et écarts d'audit. Un site dont les dépenses de maintenance sont plus élevées n'est pas nécessairement moins performant ; il peut exploiter des équipements plus anciens ou effectuer des travaux plus intensifs. Tenez compte de l'âge des actifs, de la charge de travail et de l'environnement avant de tirer des conclusions.</p>
+<p>Recherchez des tendances plutôt que des chiffres isolés. Si un site connaît des retours tardifs répétés, la procédure de transfert peut être insuffisante. Si un autre compte de nombreux équipements en attente de réparation, la capacité de maintenance ou la planification des pièces peut nécessiter une attention particulière. Si un site présente davantage d'écarts d'audit, les responsabilités locales sont peut-être mal définies. Les rapports doivent déclencher une analyse, et non inciter les responsables à dissimuler les problèmes pour protéger un indicateur.</p>
+
+<h3>Prévoir la croissance, les fermetures et les sites temporaires</h3>
+<p>La structure des emplacements doit pouvoir évoluer. Les nouvelles agences, les sites de projet, les locaux des clients et les zones de stockage temporaires doivent être ajoutés selon une procédure contrôlée. Lorsqu'un site ferme, ne le supprimez pas simplement : identifiez d'abord chaque actif qui lui est affecté, enregistrez sa destination ou sa sortie et clôturez les transferts en attente. Conserver l'historique de l'emplacement permet de comprendre où se trouvait un actif à une date antérieure.</p>
+<p>Pour les projets temporaires, définissez un responsable, une date d'ouverture, une date de clôture prévue et un plan de transfert. C'est particulièrement important dans la construction, les services sur le terrain et l'événementiel, où les équipements changent souvent de site. Un enregistrement d'emplacement doit clarifier les responsabilités, et non créer une charge administrative supplémentaire.</p>
+
+<h3>Une norme opérationnelle courte pour chaque site</h3>
+<ul>
+<li>Utiliser la hiérarchie et la nomenclature d'emplacements approuvées.</li>
+<li>Enregistrer chaque transfert permanent ou temporaire au départ et à la réception.</li>
+<li>Désigner un détenteur ou un rôle responsable sur chaque site.</li>
+<li>Appliquer des catégories, des états et des règles de maintenance communs.</li>
+<li>Examiner régulièrement les exceptions et les transferts en retard par site.</li>
+<li>Rapprocher tous les actifs avant l'ouverture ou la fermeture d'un site.</li>
+</ul>
+<p>Le contrôle multisite fonctionne lorsque l'organisation centrale fixe des normes cohérentes et que chaque site assume la fiabilité de ses dossiers. L'objectif est d'obtenir une vue fiable de l'ensemble des équipements, avec suffisamment de détails locaux pour agir rapidement et une structure commune pour rendre les comparaisons pertinentes.</p>
+
+`,
   },
   {
     title: 'La hausse des tarifs douaniers change discrètement les calculs entre réparer et remplacer',

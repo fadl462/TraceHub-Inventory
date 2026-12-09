@@ -417,7 +417,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-decision-workflow.png',
+    coverImageUrl: '/blog/ai-shift-cover.svg',
     bodyHtml: `
       <p>For most of the history of asset management software, a "system of record" is exactly what
       it sounds like: something that records what happened. An asset broke, someone logged it. A
@@ -483,28 +483,7 @@ const englishPosts = [
       <p>The underlying shift toward prescriptive, decision-ready asset intelligence is real and
       still accelerating. The gap between that and marketing copy that merely mentions AI is where
       it's worth spending your evaluation time.</p>
-    
-      <h3>What a useful decision workflow looks like in practice</h3>
-      <p>Consider a delivery vehicle whose maintenance costs have risen over the last two quarters. A basic register can show its purchase date, assigned location and service history. That is necessary, but it does not answer the manager's next question: what should happen now? A decision-oriented workflow brings the relevant evidence together: recent repair invoices, downtime, mileage or operating hours, the age of major components, and the current cost of a comparable replacement. The manager can then compare options using the same information rather than relying on a memory of the last workshop visit.</p>
-      <p>The same approach applies to office equipment and production tools. A laptop with repeated battery faults may be a repair candidate if the device is otherwise reliable and parts are readily available. A machine with recurring safety-related failures may need to be removed from service even if its book value remains high. The recommendation should reflect operational risk and current cost, not simply the age of the item.</p>
-
-      <h3>Build the data foundation before expecting useful intelligence</h3>
-      <p>Predictive and prescriptive tools are only as dependable as the records they receive. Start with a consistent asset identity, a named custodian or responsible team, a known location, acquisition details, and a maintenance history that records dates, costs and work performed. Standardise categories and condition labels so that two sites do not describe the same issue in completely different ways. Where information is missing, mark it as unknown instead of filling the gap with an assumption.</p>
-      <p>It is also important to distinguish a system-generated signal from a confirmed fact. A risk score can help prioritise an inspection; it does not prove that a component has failed. A recommended replacement can prompt a financial review; it should not bypass procurement rules, technical assessment or safety procedures. Keep a human decision-maker accountable for actions with material financial or safety consequences.</p>
-
-      <h3>A practical way to introduce decision support</h3>
-      <ol>
-        <li><strong>Choose a manageable asset group.</strong> Begin with a fleet, a set of frequently repaired devices or one production area rather than trying to model every asset at once.</li>
-        <li><strong>Check record quality.</strong> Reconcile the physical items against the register and correct duplicate identifiers, outdated locations and missing service records.</li>
-        <li><strong>Agree on decision rules.</strong> Define what counts as high downtime, an uneconomic repair or an unacceptable safety risk, and identify who approves each action.</li>
-        <li><strong>Review recommendations against outcomes.</strong> Record whether the team repaired, replaced or retained the item and compare the actual result with the original recommendation.</li>
-      </ol>
-      <p>This feedback is essential. If a recommendation repeatedly proves too cautious or too aggressive, the organisation should investigate the underlying data and assumptions. The aim is not to accept every automated suggestion. It is to make decisions more consistent, explainable and timely.</p>
-
-      <h3>Measure whether the change is delivering value</h3>
-      <p>Useful measures include unplanned downtime, repeat repair frequency, maintenance spend per asset, the time taken to approve a disposition, and the percentage of records with verified locations and custodians. Track these measures before and after introducing decision support, and compare similar asset groups where possible. A dashboard full of scores is not evidence of improvement; better operational outcomes are.</p>
-      <p>The move from recording to decision support is therefore less about adding an AI label and more about connecting reliable asset data to a disciplined management process. When evidence, confidence levels, approval controls and outcome reviews work together, technology can help teams act earlier without pretending to remove the need for professional judgement.</p>
-`,
+    `,
   },
   {
     title: 'How to Run Your First Physical Asset Audit Without Losing a Week',
@@ -514,7 +493,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-guide-cover.svg',
+    coverImageUrl: '/blog/audit-qr-warehouse.png',
     bodyHtml: `
       <p>Every operations manager eventually gets the same request from someone above them: "when
       did we last actually verify that everything on our asset list still exists, is where we think
@@ -577,7 +556,37 @@ const englishPosts = [
       <p>The organizations that dread audits are almost always the ones still doing them with a
       printed list and a pen. The mechanics above work whether you're checking ten assets or ten
       thousand \u2014 the walk-through gets longer, but it never gets more complicated.</p>
-    `,
+    
+
+<h3>Prepare the audit so the team can keep working</h3>
+<p>A successful audit begins with a short planning exercise, not with a long list of people sent into the building. Confirm the scope, the locations included, the asset categories being checked and the evidence required for each item. Decide in advance how the team will handle equipment that is in use, stored in restricted areas, assigned to employees working remotely or temporarily held by a repair provider. If these cases are not planned for, the team will either interrupt operations unnecessarily or mark assets as missing when they have simply not been accessible.</p>
+<p>Assign clear roles. One person should coordinate the schedule and resolve questions about the register; auditors should perform the physical checks; and a supervisor should review exceptions and approve material record changes. In a small organisation, one person may perform more than one role, but the responsibilities should still be explicit. Share a simple route plan with department heads so that equipment can be made available without stopping normal work.</p>
+
+<h3>Use a consistent evidence standard</h3>
+<p>For each asset, capture enough information to establish that the physical item and the register entry refer to the same thing. A reliable minimum is the asset ID or QR code, a confirmation of the physical location, the observed condition, and the name or role of the person responsible for it. Where policy requires it, record the serial number or take a photograph. Avoid collecting personal information that is not needed for the audit.</p>
+<p>Condition descriptions should be standardised. Terms such as “good”, “fair” and “poor” mean little if each auditor interprets them differently. Define practical criteria: for example, “good” may mean fully operational with no visible defect; “fair” may mean usable but requiring a planned repair; and “poor” may mean unusable, unsafe or awaiting a formal disposal decision. The exact definitions should reflect the organisation's equipment and safety requirements.</p>
+
+<h3>Separate exceptions instead of forcing a quick answer</h3>
+<p>Not every mismatch has the same meaning. An asset found in another department may indicate an unrecorded transfer. An item with a damaged label may need a replacement identifier before it can be matched confidently. A record with no serial number may require a secondary check against purchase documents. Keep these cases in separate exception categories so that the follow-up action is proportionate.</p>
+<p>Use a controlled status such as “under investigation” for items that cannot be confirmed immediately. This is better than prematurely marking an asset as lost or deleting its record. The audit trail should show who investigated the exception, what evidence was checked, what decision was made and when the register was corrected. For a high-value or safety-critical asset, require a second review before changing its status.</p>
+
+<h3>Turn the results into a repeatable control</h3>
+<p>At the end of the exercise, summarise more than the number of assets scanned. Report the percentage of in-scope assets verified, the number of location mismatches, condition changes, unrecorded transfers, unresolved exceptions and records corrected. Break the results down by site or department; a company-wide total can hide a location where records are consistently unreliable.</p>
+<p>Use the findings to improve the process that caused the discrepancies. If assets repeatedly move without being recorded, introduce a simple transfer check-out and check-in step. If labels are frequently damaged, review label placement and material. If one department has a high number of unresolved items, assign a local custodian and agree on a follow-up date. An audit is most valuable when it changes the everyday process, not merely when it produces a report.</p>
+
+<h3>A practical close-out checklist</h3>
+<ul>
+<li>Confirm the audit scope and the locations covered.</li>
+<li>Verify each asset against its identifier and physical presence.</li>
+<li>Record location, condition and responsible custodian consistently.</li>
+<li>Separate missing, moved, inaccessible and unidentified items.</li>
+<li>Approve material changes and retain an audit trail.</li>
+<li>Assign an owner and due date to every unresolved exception.</li>
+<li>Compare the results with the previous audit to identify recurring weaknesses.</li>
+</ul>
+<p>With this structure, an audit becomes a controlled operational routine rather than a disruptive annual event. The objective is not to create perfect paperwork; it is to maintain a dependable picture of what the organisation owns, where it is, who is responsible for it and what action is required.</p>
+
+`,
   },
   {
     title: 'Multi-Location Operations: What Changes When Your Equipment Lives in Five Different Places',
@@ -587,7 +596,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-location-cover.svg',
+    coverImageUrl: '/blog/multi-site-asset-operations.png',
     bodyHtml: `
       <p>Something breaks the first time a company opens a second location: not the equipment
       itself, but the shared understanding of where everything is. When there was one building,
@@ -645,7 +654,40 @@ const englishPosts = [
       you're about to open a second site and you're currently tracking equipment in a way that
       quietly assumes there's only ever going to be one, that assumption is worth revisiting before
       the opening, not six months after.</p>
-    `,
+    
+
+<h3>Design a location structure that people can actually use</h3>
+<p>Before adding every room and shelf to a system, agree on a naming structure. A practical hierarchy might be organisation, site, building, floor, department and room or storage area. Not every business needs all these levels. The important point is to use a consistent pattern and avoid informal names that only one employee understands. “North store” should not mean one thing in the register and something else on a transfer form.</p>
+<p>Give each site a stable identifier and define who is authorised to create or change locations. If employees can create near-duplicate entries freely, reports soon contain variations such as “Main Warehouse”, “Main warehouse” and “Warehouse - Main”. A controlled list, combined with a clear request process for new locations, keeps the structure useful as the organisation grows.</p>
+
+<h3>Make transfers visible from both ends</h3>
+<p>A transfer is not complete merely because someone has moved the equipment. The sending location should confirm that the asset has left, and the receiving location should confirm that it has arrived. This two-sided record helps identify items that are in transit, delayed or delivered to the wrong site. For expensive or safety-critical equipment, require the receiving custodian to acknowledge the handover rather than relying only on the person who initiated it.</p>
+<p>Record the transfer date, origin, destination, asset identifier, person releasing the item and person accepting it. Where appropriate, include the reason and expected return date for temporary loans. If an item is not received by the expected date, the system or local process should create a follow-up task. This prevents temporary arrangements from becoming permanent gaps in the asset register.</p>
+
+<h3>Separate company-wide standards from local responsibility</h3>
+<p>Multi-site operations need common rules for asset IDs, categories, condition ratings, maintenance records and financial treatment. Without these standards, central reporting becomes unreliable because each location describes the same type of equipment differently. At the same time, local managers need enough authority to maintain accurate records for their own site. A central administrator should govern the structure and review exceptions, not become the bottleneck for every routine update.</p>
+<p>Role-based access should follow actual responsibilities. Site managers may need to view and update assets at their location; technicians may need to record maintenance across approved sites; finance staff may need company-wide valuation and depreciation reports; and senior management may need consolidated visibility. Review access periodically, especially when staff change roles or leave the organisation.</p>
+
+<h3>Use site-level reporting to spot operational differences</h3>
+<p>Compare locations using measures that have the same definition everywhere: asset count, utilisation, maintenance spend, downtime, overdue inspections, unresolved transfers and audit discrepancies. A site with higher maintenance spend is not automatically performing poorly; it may operate older equipment or handle more intensive work. Add context such as asset age, workload and operating environment before drawing conclusions.</p>
+<p>Look for patterns rather than isolated numbers. If one location has repeated late returns, the transfer process may be weak. If another has a high proportion of equipment awaiting repair, maintenance capacity or spare-parts planning may need attention. If one site has more audit discrepancies, its local ownership arrangements may be unclear. Reporting should prompt investigation, not encourage managers to hide problems to protect a score.</p>
+
+<h3>Plan for growth, closures and temporary sites</h3>
+<p>Location structures should support change. New branches, project sites, customer premises and temporary storage areas should be added through a controlled process. When a site closes, do not simply delete it: first identify every asset assigned there, record its destination or disposal, and close outstanding transfers. Retaining the historical location record helps explain where an asset was held at an earlier point in time.</p>
+<p>For temporary projects, define an owner, opening date, expected closure date and transfer plan. This is particularly important for construction, field service and event operations, where equipment may move between sites frequently. A location record should make responsibility clearer, not create another administrative burden.</p>
+
+<h3>A short operating standard for every site</h3>
+<ul>
+<li>Use the approved location hierarchy and naming convention.</li>
+<li>Record every permanent or temporary transfer at dispatch and receipt.</li>
+<li>Assign a named custodian or accountable role at each site.</li>
+<li>Apply common asset categories, condition labels and maintenance rules.</li>
+<li>Review site-level exceptions and overdue transfers regularly.</li>
+<li>Reconcile all assets before opening or closing a location.</li>
+</ul>
+<p>Multi-location control works when the central organisation sets consistent standards and each site owns the accuracy of its records. The goal is one dependable view of the organisation's equipment, with enough local detail to act quickly and enough common structure to make comparisons meaningful.</p>
+
+`,
   },
   {
     title: 'Rising Tariffs Are Quietly Changing the Repair-vs-Replace Math',
