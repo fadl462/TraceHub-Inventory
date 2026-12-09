@@ -456,7 +456,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-decision-workflow.png',
+    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
     bodyHtml: `
       <p>Durante la mayor parte de la historia del software de gestión de activos, un "sistema de
       registro" es exactamente lo que suena: algo que registra lo que sucedió. Un activo se rompió,
@@ -537,7 +537,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-qr-warehouse.png',
+    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
     bodyHtml: `
       <p>Todo gerente de operaciones eventualmente recibe la misma solicitud de alguien por encima
       de él: "¿cuándo verificamos realmente por última vez que todo en nuestra lista de activos
@@ -647,7 +647,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-site-asset-operations.png',
+    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
     bodyHtml: `
       <p>Algo se rompe la primera vez que una empresa abre una segunda ubicación: no el equipo en
       sí, sino el entendimiento compartido de dónde está todo. Cuando había un solo edificio, "la
@@ -752,7 +752,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tariffs-cover.svg',
+    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
     bodyHtml: `
       <p>En algún lugar de los registros de activos de muchas empresas ahora mismo hay un campo de
       "costo de reemplazo" que era preciso hace un año y silenciosamente ya no lo es. Los aranceles al
@@ -824,7 +824,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
+    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
     bodyHtml: `
       <p>Cada conversación sobre el seguimiento de equipo físico eventualmente llega a la misma
       pregunta: ¿código QR, código de barras, o RFID? Los proveedores que venden hardware tienen una
@@ -893,7 +893,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fleet-grade-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
     bodyHtml: `
       <p>Si ha echado un vistazo a su tablero y ha visto una calificación de flota en C, o peor, el
       instinto generalmente es tratarla como un regaño vago y seguir adelante. Eso es un error \u2014
@@ -958,7 +958,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/onboarding-cover.svg',
+    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
     bodyHtml: `
       <p>La primera semana de un nuevo empleado con cualquier sistema tiende a ir de una de dos
       maneras: o recibe un recorrido real de cinco minutos y es genuinamente productivo para la hora
@@ -1019,7 +1019,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/esg-cover.svg',
+    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
     bodyHtml: `
       <p>Una estadística que vale la pena considerar: encuestas recientes de la industria a
       operadores de flotas encontraron que el 68 por ciento no puede rastrear con precisión sus
@@ -1088,7 +1088,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/walked-off-cover.svg',
+    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
     bodyHtml: `
       <p>Pregúntele a la mayoría de los gerentes de operaciones sobre su mayor fuente de pérdida de
       equipo no planificada y rara vez escuchará sobre un robo dramático. Escuchará sobre un taladro

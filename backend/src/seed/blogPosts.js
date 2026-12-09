@@ -417,7 +417,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-decision-workflow.png',
+    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
     bodyHtml: `
       <p>For most of the history of asset management software, a "system of record" is exactly what
       it sounds like: something that records what happened. An asset broke, someone logged it. A
@@ -493,7 +493,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-qr-warehouse.png',
+    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
     bodyHtml: `
       <p>Every operations manager eventually gets the same request from someone above them: "when
       did we last actually verify that everything on our asset list still exists, is where we think
@@ -596,7 +596,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-site-asset-operations.png',
+    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
     bodyHtml: `
       <p>Something breaks the first time a company opens a second location: not the equipment
       itself, but the shared understanding of where everything is. When there was one building,
@@ -697,7 +697,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tariffs-cover.svg',
+    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
     bodyHtml: `
       <p>Somewhere in a lot of companies' asset records right now sits a "replacement cost" field
       that was accurate a year ago and quietly isn't anymore. Steel tariffs doubled to 50% in mid
@@ -762,7 +762,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
+    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
     bodyHtml: `
       <p>Every conversation about tracking physical equipment eventually runs into the same
       question: QR codes, barcodes, or RFID? Vendors selling hardware have an obvious answer.
@@ -826,7 +826,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fleet-grade-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
     bodyHtml: `
       <p>If you've glanced at your dashboard and seen a fleet grade sitting at a C, or worse, the
       instinct is usually to treat it as a vague scolding and move on. That's a mistake \u2014 the
@@ -887,7 +887,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/onboarding-cover.svg',
+    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
     bodyHtml: `
       <p>A new hire's first week with any system tends to go one of two ways: they either get a
       real five-minute walkthrough and are genuinely productive by lunch, or they get "you'll pick
@@ -942,7 +942,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/esg-cover.svg',
+    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
     bodyHtml: `
       <p>A statistic worth sitting with: recent industry surveys of fleet operators found that 68
       percent cannot accurately track their own emissions at the individual vehicle level \u2014 let
@@ -1005,7 +1005,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/walked-off-cover.svg',
+    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
     bodyHtml: `
       <p>Ask most operations managers about their biggest source of unplanned equipment loss and
       you'll rarely hear about a dramatic theft. You'll hear about a drill that went home in

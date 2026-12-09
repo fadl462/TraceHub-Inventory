@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-decision-workflow.png',
+    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui
@@ -560,7 +560,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-qr-warehouse.png',
+    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
     bodyHtml: `
       <p>Chaque responsable des opérations finit par recevoir la même demande de la part de
       quelqu'un au-dessus de lui : « quand avons-nous réellement vérifié pour la dernière fois que
@@ -671,7 +671,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-site-asset-operations.png',
+    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
     bodyHtml: `
       <p>Quelque chose se casse la première fois qu'une entreprise ouvre un second emplacement : pas
       l'équipement lui-même, mais la compréhension partagée de l'endroit où se trouve chaque chose.
@@ -780,7 +780,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tariffs-cover.svg',
+    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
     bodyHtml: `
       <p>Quelque part dans les registres d'actifs de nombreuses entreprises se trouve en ce moment
       un champ « coût de remplacement » qui était exact il y a un an et qui, discrètement, ne l'est
@@ -852,7 +852,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
+    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
     bodyHtml: `
       <p>Chaque conversation sur le suivi d'équipement physique finit par tomber sur la même
       question : codes QR, codes-barres, ou RFID ? Les fournisseurs de matériel ont une réponse
@@ -923,7 +923,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fleet-grade-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
     bodyHtml: `
       <p>Si vous avez jeté un œil à votre tableau de bord et vu une note de flotte à C, ou pire,
       l'instinct est généralement de la traiter comme une réprimande vague et de passer à autre
@@ -988,7 +988,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/onboarding-cover.svg',
+    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
     bodyHtml: `
       <p>La première semaine d'un nouvel employé avec n'importe quel système a tendance à se
       dérouler de l'une de deux façons : soit il reçoit une véritable présentation de cinq minutes et
@@ -1050,7 +1050,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/esg-cover.svg',
+    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
     bodyHtml: `
       <p>Une statistique qui mérite qu'on s'y attarde : des enquêtes sectorielles récentes auprès des
       exploitants de flottes ont révélé que 68 % ne peuvent pas suivre avec précision leurs propres
@@ -1121,7 +1121,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/walked-off-cover.svg',
+    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
     bodyHtml: `
       <p>Demandez à la plupart des responsables des opérations quelle est leur plus grande source de
       perte d'équipement non planifiée, et vous entendrez rarement parler d'un vol spectaculaire.
