@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/ai-decision-workflow.png',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui

@@ -456,7 +456,7 @@ const spanishPosts = [
     authorName: 'Equipo TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/ai-decision-workflow.png',
     bodyHtml: `
       <p>Durante la mayor parte de la historia del software de gestión de activos, un "sistema de
       registro" es exactamente lo que suena: algo que registra lo que sucedió. Un activo se rompió,

@@ -417,7 +417,7 @@ const englishPosts = [
     authorName: 'TraceHub Team',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/ai-decision-workflow.png',
     bodyHtml: `
       <p>For most of the history of asset management software, a "system of record" is exactly what
       it sounds like: something that records what happened. An asset broke, someone logged it. A
