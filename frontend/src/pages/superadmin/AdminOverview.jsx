@@ -40,7 +40,12 @@ function WelcomeInsightBanner() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    client.get('/super-admin/ai-insights').then(({ data }) => setInsight(data)).finally(() => setLoading(false));
+    let active = true;
+    client.get('/super-admin/ai-insights')
+      .then(({ data }) => { if (active) setInsight(data); })
+      .catch(() => { if (active) setInsight({ insight: 'Platform insights are temporarily unavailable.', configured: false }); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const hour = new Date().getHours();
@@ -96,18 +101,23 @@ function SystemHealthStrip({ health }) {
 export default function AdminOverview() {
   const [stats, setStats] = useState(null);
   const [granularity, setGranularity] = useState('monthly');
-  const [chartLoading, setChartLoading] = useState(false);
+  const [chartLoading, setChartLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const loadStats = (g) => {
     setChartLoading(true);
+    setLoadError('');
     client.get('/super-admin/dashboard', { params: { granularity: g } })
       .then(({ data }) => setStats(data))
+      .catch((error) => setLoadError(error.response?.data?.error || 'Unable to load the platform overview. Please try again.'))
       .finally(() => setChartLoading(false));
   };
 
   useEffect(() => { loadStats(granularity); }, [granularity]);
 
-  if (!stats) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (!stats && chartLoading) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (!stats && loadError) return <div className="max-w-2xl rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"><p className="font-semibold">Platform overview could not be loaded</p><p className="mt-1">{loadError}</p><button type="button" onClick={() => loadStats(granularity)} className="mt-3 rounded-lg bg-red-700 px-3 py-2 font-medium text-white">Try again</button></div>;
+  if (!stats) return null;
 
   const cards = [
     { icon: Building2, label: 'Total companies', value: stats.totalCompanies, sub: `${stats.activeCompanies} active · ${stats.trialCompanies} trialing`, to: '/admin/companies', trend: stats.trends.companies },

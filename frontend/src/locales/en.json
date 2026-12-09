@@ -69,7 +69,7 @@
     "trackedBullet2": "Works the moment a phone can open a browser — no app install",
     "trackedBullet3": "Every scan, assignment, and edit lands in one audit trail",
     "pricingTitle": "Pricing that scales with your asset count",
-    "pricingSubtitle": "Every plan includes the full depreciation engine, QR-based tracking, and reporting. Higher tiers add room and reach.",
+    "pricingSubtitle": "Choose the capacity and tools that fit your operations.",
     "mostPopular": "Most popular",
     "getStarted": "Get started",
     "planTrial": "Trial",
@@ -83,6 +83,7 @@
     "unlimitedAssets": "Unlimited assets",
     "unlimitedUsers": "Unlimited users",
     "featReporting": "Reports & analytics",
+    "featDepreciationEngine": "Full depreciation engine",
     "featQrScanning": "QR code scanning",
     "featApiAccess": "API access",
     "featCustomFields": "Custom fields",
@@ -106,7 +107,7 @@
     "monthlyBilling": "Monthly",
     "annualBilling": "Annual",
     "saveTwoMonths": "Save 2 months",
-    "annualBillingNote": "All prices in USD. Annual plans are billed once per year.",
+    "annualBillingNote": "",
     "billingPeriod": "Billing period"
   },
   "auth": {

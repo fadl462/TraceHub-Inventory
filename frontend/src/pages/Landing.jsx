@@ -5,8 +5,6 @@ import {
   ScanLine, Sparkles, ShieldCheck, BarChart3, CalendarClock, CreditCard,
   ArrowRight, Check, QrCode,
 } from 'lucide-react';
-import TraceHubMark from '../components/TraceHubMark';
-import AiChatWidget from '../components/AiChatWidget';
 import SiteHeader from '../components/landing/SiteHeader';
 import SiteFooter from '../components/landing/SiteFooter';
 import RadarLocateVisual from '../components/landing/RadarLocateVisual';
@@ -29,7 +27,7 @@ const DEFAULT_CONTENT = {
 // 'reporting', 'qr_scanning' - only the DEFAULT_PLANS fallback below and the
 // live /plans response both resolve through this same map).
 const FEATURE_KEYS = {
-  reporting: 'featReporting', qr_scanning: 'featQrScanning', api_access: 'featApiAccess',
+  reporting: 'featReporting', qr_scanning: 'featQrScanning', depreciation_engine: 'featDepreciationEngine', api_access: 'featApiAccess',
   custom_fields: 'featCustomFields', multi_location: 'featMultiLocation',
   custom_domain: 'featCustomDomain', priority_support: 'featPrioritySupport',
 };
@@ -45,7 +43,7 @@ const PLAN_NAME_KEYS = {
   business: 'planBusiness', enterprise: 'planEnterprise',
 };
 
-function formatPlan(p, t, billingCycle = 'monthly') {
+export function formatPlan(p, t, billingCycle = 'monthly') {
   const monthlyPrice = Number(p.priceMonthly);
   const annualPrice = Number(p.priceAnnual);
   const priceNum = billingCycle === 'annual' && monthlyPrice > 0 ? (annualPrice > 0 ? annualPrice : monthlyPrice * 10) : monthlyPrice;
@@ -56,22 +54,22 @@ function formatPlan(p, t, billingCycle = 'monthly') {
     period: p.code === 'trial' ? t('landing.for30Days') : (billingCycle === 'annual' ? t('landing.perYear') : t('landing.perMonth')),
     assets: p.assetLimit === -1 ? t('landing.unlimitedAssets') : t('landing.assetsCount', { count: p.assetLimit }),
     users: p.userLimit === -1 ? t('landing.unlimitedUsers') : t('landing.usersCount', { count: p.userLimit }),
-    features: (p.features || []).map((f) => (FEATURE_KEYS[f] ? t(`landing.${FEATURE_KEYS[f]}`) : f)),
+    features: [...new Set([...(p.features || []), 'depreciation_engine', 'qr_scanning', 'reporting'])].map((f) => (FEATURE_KEYS[f] ? t(`landing.${FEATURE_KEYS[f]}`) : f)),
     highlight: p.code === 'professional',
   };
 }
 
-function defaultPlans(t) {
+export function defaultPlans(t) {
   return [
-    { name: t('landing.planTrial'), price: '$0', period: t('landing.for30Days'), assets: t('landing.assetsCount', { count: 10 }), users: t('landing.usersCount', { count: 3 }), features: [t('landing.featReporting'), t('landing.featQrScanning')], highlight: false },
-    { name: t('landing.planEssential'), price: '$29', period: t('landing.perMonth'), assets: t('landing.assetsCount', { count: 250 }), users: t('landing.usersCount', { count: 5 }), features: [t('landing.featReporting'), t('landing.featQrScanning')], highlight: false },
-    { name: t('landing.planProfessional'), price: '$69', period: t('landing.perMonth'), assets: t('landing.assetsCount', { count: 2500 }), users: t('landing.usersCount', { count: 25 }), features: [t('landing.featReporting'), t('landing.featQrScanning'), t('landing.featApiAccess'), t('landing.featCustomFields'), t('landing.featMultiLocation')], highlight: true },
-    { name: t('landing.planBusiness'), price: '$179', period: t('landing.perMonth'), assets: t('landing.assetsCount', { count: 10000 }), users: t('landing.usersCount', { count: 100 }), features: [t('landing.featReporting'), t('landing.featQrScanning'), t('landing.featApiAccess'), t('landing.featCustomFields'), t('landing.featMultiLocation'), t('landing.featPrioritySupport')], highlight: false },
-    { name: t('landing.planEnterprise'), price: '$499', pricePrefix: t('landing.startingAt'), period: t('landing.perMonth'), assets: t('landing.unlimitedAssets'), users: t('landing.unlimitedUsers'), features: [t('landing.featEverythingInPro'), t('landing.featCustomDomain'), t('landing.featPrioritySupport')], highlight: false },
+    { name: t('landing.planTrial'), price: '$0', period: t('landing.for30Days'), assets: t('landing.assetsCount', { count: 10 }), users: t('landing.usersCount', { count: 3 }), features: [t('landing.featDepreciationEngine'), t('landing.featReporting'), t('landing.featQrScanning')], highlight: false },
+    { name: t('landing.planEssential'), price: '$29', period: t('landing.perMonth'), assets: t('landing.assetsCount', { count: 250 }), users: t('landing.usersCount', { count: 5 }), features: [t('landing.featDepreciationEngine'), t('landing.featReporting'), t('landing.featQrScanning')], highlight: false },
+    { name: t('landing.planProfessional'), price: '$69', period: t('landing.perMonth'), assets: t('landing.assetsCount', { count: 2500 }), users: t('landing.usersCount', { count: 25 }), features: [t('landing.featDepreciationEngine'), t('landing.featReporting'), t('landing.featQrScanning'), t('landing.featApiAccess'), t('landing.featCustomFields'), t('landing.featMultiLocation')], highlight: true },
+    { name: t('landing.planBusiness'), price: '$179', period: t('landing.perMonth'), assets: t('landing.assetsCount', { count: 10000 }), users: t('landing.usersCount', { count: 100 }), features: [t('landing.featDepreciationEngine'), t('landing.featReporting'), t('landing.featQrScanning'), t('landing.featApiAccess'), t('landing.featCustomFields'), t('landing.featMultiLocation'), t('landing.featPrioritySupport')], highlight: false },
+    { name: t('landing.planEnterprise'), price: '$499', pricePrefix: t('landing.startingAt'), period: t('landing.perMonth'), assets: t('landing.unlimitedAssets'), users: t('landing.unlimitedUsers'), features: [t('landing.featDepreciationEngine'), t('landing.featReporting'), t('landing.featQrScanning'), t('landing.featEverythingInPro'), t('landing.featCustomDomain'), t('landing.featPrioritySupport')], highlight: false },
   ];
 }
 
-function Hero({ content }) {
+export function Hero({ content }) {
   const { t } = useTranslation();
   return (
     <section className="relative overflow-hidden bg-primary-800">
@@ -99,12 +97,12 @@ function Hero({ content }) {
               {content.heroCtaText}
               <ArrowRight size={18} />
             </Link>
-            <a
-              href="#how-it-works"
+            <Link
+              to="/how-it-works"
               className="inline-flex items-center gap-2 text-white/85 font-medium px-2 py-3.5 hover:text-white transition-colors"
             >
               {content.heroSecondaryCtaText}
-            </a>
+            </Link>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-primary-100/60 font-medium">
             <span className="flex items-center gap-1.5"><Check size={14} className="text-accent" /> {t('landing.noCardRequired')}</span>
@@ -122,7 +120,7 @@ function Hero({ content }) {
   );
 }
 
-function HowItWorks() {
+export function HowItWorks() {
   const { t } = useTranslation();
   const steps = [
     { n: '01', title: t('landing.step1Title'), body: t('landing.step1Body') },
@@ -158,7 +156,7 @@ function HowItWorks() {
   );
 }
 
-function DepreciationProof() {
+export function DepreciationProof() {
   const { t } = useTranslation();
   return (
     <section className="bg-primary-50 py-20">
@@ -200,7 +198,7 @@ function DepreciationProof() {
   );
 }
 
-function Features() {
+export function Features() {
   const { t } = useTranslation();
   const features = [
     { icon: Sparkles, title: t('landing.feature1Title'), body: t('landing.feature1Body') },
@@ -236,7 +234,7 @@ function Features() {
   );
 }
 
-function TrackedOperations() {
+export function TrackedOperations() {
   const { t } = useTranslation();
   const bullets = [t('landing.trackedBullet1'), t('landing.trackedBullet2'), t('landing.trackedBullet3')];
   return (
@@ -266,7 +264,7 @@ function TrackedOperations() {
   );
 }
 
-function Pricing({ plans, billingCycle, onBillingCycleChange }) {
+export function Pricing({ plans, billingCycle, onBillingCycleChange }) {
   const { t } = useTranslation();
   return (
     <section id="pricing" className="relative bg-primary-800 py-24 overflow-hidden">
@@ -287,7 +285,7 @@ function Pricing({ plans, billingCycle, onBillingCycleChange }) {
             <button type="button" onClick={() => onBillingCycleChange('monthly')} aria-pressed={billingCycle === 'monthly'} className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${billingCycle === 'monthly' ? 'bg-white text-primary-800 shadow' : 'text-white/75 hover:text-white'}`}>{t('landing.monthlyBilling')}</button>
             <button type="button" onClick={() => onBillingCycleChange('annual')} aria-pressed={billingCycle === 'annual'} className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${billingCycle === 'annual' ? 'bg-white text-primary-800 shadow' : 'text-white/75 hover:text-white'}`}>{t('landing.annualBilling')} <span className="ml-1 text-xs text-accent-dark">{t('landing.saveTwoMonths')}</span></button>
           </div>
-          <p className="text-xs text-primary-100/60">{t('landing.annualBillingNote')}</p>
+          {t('landing.annualBillingNote') && <p className="text-xs text-primary-100/60">{t('landing.annualBillingNote')}</p>}
         </div>
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-5 items-stretch">
           {plans.map((p) => (
@@ -338,7 +336,7 @@ function Pricing({ plans, billingCycle, onBillingCycleChange }) {
   );
 }
 
-function Testimonials({ items }) {
+export function Testimonials({ items }) {
   const { t } = useTranslation();
   if (!items || items.length === 0) return null;
   // Duplicated once so the track can loop seamlessly at translateX(-50%) -
@@ -368,7 +366,7 @@ function Testimonials({ items }) {
   );
 }
 
-function AiAssistantSection({ faqs, onOpenChat }) {
+export function AiAssistantSection({ faqs, onOpenChat }) {
   const { t } = useTranslation();
   const prompts = (faqs || []).slice(0, 3).map((f) => f.question);
   return (
@@ -405,7 +403,7 @@ function AiAssistantSection({ faqs, onOpenChat }) {
   );
 }
 
-function FinalCTA({ content }) {
+export function FinalCTA({ content }) {
   const { t } = useTranslation();
   return (
     <section className="relative max-w-6xl mx-auto px-6 py-24 text-center overflow-hidden">
@@ -432,46 +430,30 @@ function FinalCTA({ content }) {
 }
 
 export default function Landing() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const [content, setContent] = useState(DEFAULT_CONTENT);
-  const [rawPlans, setRawPlans] = useState(null);
   const [testimonials, setTestimonials] = useState([]);
-  const [faqs, setFaqs] = useState([]);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [billingCycle, setBillingCycle] = useState('monthly');
 
   useEffect(() => {
-    client.get('/site-content', { params: { locale: i18n.language } }).then(({ data }) => setContent(data.content)).catch(() => {});
-    client.get('/testimonials', { params: { locale: i18n.language } }).then(({ data }) => setTestimonials(data.testimonials || [])).catch(() => {});
-    client.get('/faqs', { params: { locale: i18n.language } }).then(({ data }) => setFaqs(data.faqs || [])).catch(() => {});
+    let active = true;
+    client.get('/site-content', { params: { locale: i18n.language } })
+      .then(({ data }) => { if (active) setContent({ ...DEFAULT_CONTENT, ...data.content }); })
+      .catch(() => {});
+    client.get('/testimonials', { params: { locale: i18n.language } })
+      .then(({ data }) => { if (active) setTestimonials(data.testimonials || []); })
+      .catch(() => {});
+    return () => { active = false; };
   }, [i18n.language]);
-
-  useEffect(() => {
-    client.get('/plans').then(({ data }) => {
-      if (data.plans?.length) setRawPlans(data.plans);
-    }).catch(() => {});
-  }, []);
-
-  // Computed at render time (not stored pre-formatted) so plan names/labels
-  // stay correctly translated if the language changes after the initial
-  // fetch, rather than being frozen in whatever language was active when
-  // the API call first resolved.
-  const displayPlans = rawPlans ? rawPlans.map((p) => formatPlan(p, t, billingCycle)) : defaultPlans(t).map((p) => { const n = Number(String(p.price).replace(/[^0-9.]/g, '')); return { ...p, price: billingCycle === 'annual' && n > 0 ? `$${n * 10}` : p.price, period: p.period === t('landing.for30Days') ? p.period : (billingCycle === 'annual' ? t('landing.perYear') : t('landing.perMonth')) }; });
 
   return (
     <div className="bg-surface">
       <SiteHeader />
-      <Hero content={content} />
-      <HowItWorks />
-      <DepreciationProof />
-      <Features />
-      <TrackedOperations />
-      <Pricing plans={displayPlans} billingCycle={billingCycle} onBillingCycleChange={setBillingCycle} />
-      <Testimonials items={testimonials} />
-      <AiAssistantSection faqs={faqs} onOpenChat={() => setChatOpen(true)} />
-      <FinalCTA content={content} />
+      <main>
+        <Hero content={content} />
+        <Testimonials items={testimonials} />
+        <FinalCTA content={content} />
+      </main>
       <SiteFooter />
-      <AiChatWidget quickPrompts={faqs.slice(0, 5).map((f) => f.question)} isOpen={chatOpen} onOpenChange={setChatOpen} />
     </div>
   );
 }

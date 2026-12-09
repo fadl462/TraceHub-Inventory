@@ -69,7 +69,7 @@
     "trackedBullet2": "Funciona en el momento en que un teléfono puede abrir un navegador — sin instalar app",
     "trackedBullet3": "Cada escaneo, asignación, y edición queda en un solo registro de auditoría",
     "pricingTitle": "Precios que escalan con su cantidad de activos",
-    "pricingSubtitle": "Cada plan incluye el motor de depreciación completo, seguimiento basado en QR, e informes. Los niveles superiores agregan margen y alcance.",
+    "pricingSubtitle": "Elige la capacidad y las herramientas que mejor se adapten a tus operaciones.",
     "mostPopular": "Más popular",
     "getStarted": "Comenzar",
     "planTrial": "Prueba",
@@ -83,6 +83,7 @@
     "unlimitedAssets": "Activos ilimitados",
     "unlimitedUsers": "Usuarios ilimitados",
     "featReporting": "Informes y análisis",
+    "featDepreciationEngine": "Motor de depreciación completo",
     "featQrScanning": "Escaneo de código QR",
     "featApiAccess": "Acceso a la API",
     "featCustomFields": "Campos personalizados",
@@ -106,7 +107,7 @@
     "monthlyBilling": "Mensual",
     "annualBilling": "Anual",
     "saveTwoMonths": "Ahorra 2 meses",
-    "annualBillingNote": "Todos los precios están en USD. Los planes anuales se facturan una vez al año.",
+    "annualBillingNote": "",
     "billingPeriod": "Periodo de facturación"
   },
   "auth": {

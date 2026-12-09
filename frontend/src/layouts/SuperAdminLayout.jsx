@@ -60,7 +60,7 @@ export default function SuperAdminLayout() {
     <div className="th-app-shell h-screen flex" data-theme={theme}>
       <aside className={`fixed lg:static z-30 inset-y-0 left-0 w-64 bg-primary-900 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-16 flex items-center px-5 border-b border-white/10 shrink-0">
-          <Link to="/" title="Back to homepage">
+          <Link to="/admin" title="Platform overview">
             <TraceHubMark size={36} withWordmark tone="white" />
           </Link>
           <button className="ml-auto lg:hidden text-white/70" onClick={() => setMobileOpen(false)}><X size={20} /></button>

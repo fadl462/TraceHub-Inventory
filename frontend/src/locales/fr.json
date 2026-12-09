@@ -69,7 +69,7 @@
     "trackedBullet2": "Fonctionne dès qu'un téléphone peut ouvrir un navigateur — aucune installation d'application",
     "trackedBullet3": "Chaque scan, affectation, et modification atterrit dans une seule piste d'audit",
     "pricingTitle": "Des tarifs qui évoluent avec le nombre de vos actifs",
-    "pricingSubtitle": "Chaque forfait inclut le moteur de dépréciation complet, le suivi basé sur QR, et les rapports. Les niveaux supérieurs ajoutent de la marge et de la portée.",
+    "pricingSubtitle": "Choisissez la capacité et les outils adaptés à vos opérations.",
     "mostPopular": "Le plus populaire",
     "getStarted": "Commencer",
     "planTrial": "Essai",
@@ -83,6 +83,7 @@
     "unlimitedAssets": "Actifs illimités",
     "unlimitedUsers": "Utilisateurs illimités",
     "featReporting": "Rapports et analyses",
+    "featDepreciationEngine": "Moteur complet de dépréciation",
     "featQrScanning": "Scan par code QR",
     "featApiAccess": "Accès API",
     "featCustomFields": "Champs personnalisés",
@@ -106,7 +107,7 @@
     "monthlyBilling": "Mensuel",
     "annualBilling": "Annuel",
     "saveTwoMonths": "2 mois offerts",
-    "annualBillingNote": "Tous les prix sont en USD. Les forfaits annuels sont facturés une fois par an.",
+    "annualBillingNote": "",
     "billingPeriod": "Période de facturation"
   },
   "auth": {

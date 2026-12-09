@@ -19,6 +19,9 @@ const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const Landing = lazy(() => import('./pages/Landing'));
+const HowItWorksPage = lazy(() => import('./pages/MarketingPages').then((m) => ({ default: m.HowItWorksPage })));
+const FeaturesPage = lazy(() => import('./pages/MarketingPages').then((m) => ({ default: m.FeaturesPage })));
+const PricingPage = lazy(() => import('./pages/MarketingPages').then((m) => ({ default: m.PricingPage }))); 
 const ScanRedirect = lazy(() => import('./pages/ScanRedirect'));
 const CmsPageView = lazy(() => import('./pages/CmsPageView'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -92,6 +95,9 @@ export default function App() {
         <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
           <Route path="/pages/:slug" element={<CmsPageView />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/docs" element={<DocsLayout />}>

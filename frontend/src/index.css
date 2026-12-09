@@ -229,8 +229,8 @@ body {
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
-  background: conic-gradient(from 0deg, transparent 0deg 300deg, rgba(109, 194, 131, 0.04) 315deg, rgba(109, 194, 131, 0.42) 350deg, transparent 360deg);
-  mix-blend-mode: screen;
+  background: conic-gradient(from 0deg, transparent 0deg 292deg, rgba(71, 146, 207, 0.04) 308deg, rgba(71, 146, 207, 0.38) 330deg, rgba(109, 194, 131, 0.88) 350deg, transparent 360deg);
+  mix-blend-mode: normal;
 }
 .th-brand-mark-animated .th-brand-sweep { opacity: 1; animation: th-brand-radar-sweep 4s linear infinite; }
 @keyframes th-brand-radar-sweep { to { transform: rotate(360deg); } }
