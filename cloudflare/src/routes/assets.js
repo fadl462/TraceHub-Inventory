@@ -230,6 +230,7 @@ async function extractFromImages(request, env) {
   let extracted = null;
   let usedFallback = false;
   const failures = [];
+  const hasUsefulFields = value => Boolean(value && ["name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "condition", "supplier", "description"].some(key => value[key] !== undefined && value[key] !== null && String(value[key]).trim() !== ""));
   try {
     extracted = await runVision(imageParts);
   } catch (error) {
@@ -242,15 +243,23 @@ async function extractFromImages(request, env) {
     }
   }
 
-  if (!extracted) {
+  // A syntactically valid but empty model response is not a successful scan.
+  // Retry each image independently so one blurred/rotated view cannot discard
+  // readable information in the remaining photos or receipt.
+  if (!hasUsefulFields(extracted)) {
     usedFallback = true;
     const merged = { notes: [], confidence: null };
     const fieldSources = new Map();
+    const assessments = new Set();
+    let successfulImages = 0;
     for (let index = 0; index < imageParts.length; index += 1) {
       try {
-        const single = await runVision([imageParts[index]], `This is image ${index + 1} of ${imageParts.length}. Extract any details visible in this image only. Do not assume a receipt, label or other supporting image is present.`);
+        const single = await runVision([imageParts[index]], `Analyse ONLY this individual image (${index + 1} of ${imageParts.length}). This may be a rotated photograph, close-up, product package, receipt or label. Read whatever is genuinely legible. Return partial results instead of failing because some fields are unavailable. Do not assume other supporting images are present.`);
+        successfulImages += 1;
+        const assessment = String(single?.imageAssessment || "").trim().toLowerCase();
+        if (assessment) assessments.add(assessment);
         for (const key of allowed) {
-          if (key === "notes" || key === "confidence") continue;
+          if (["imageAssessment", "notes", "confidence"].includes(key)) continue;
           const value = single?.[key];
           if (value === undefined || value === null || value === "") continue;
           if (merged[key] === undefined || merged[key] === null || merged[key] === "") {
@@ -266,7 +275,12 @@ async function extractFromImages(request, env) {
         failures.push(error);
       }
     }
-    if (Object.keys(merged).some(key => !["notes", "confidence"].includes(key))) extracted = merged;
+    if (successfulImages > 0) {
+      const hasAssetEvidence = [...assessments].some(value => ["physical_asset", "packaging", "label", "mixed"].includes(value));
+      const hasSupportingEvidence = [...assessments].some(value => ["receipt", "document"].includes(value));
+      merged.imageAssessment = hasAssetEvidence && hasSupportingEvidence ? "mixed" : hasAssetEvidence ? "physical_asset" : assessments.has("screenshot") ? "screenshot" : assessments.has("document") ? "document" : assessments.has("unrelated") ? "unrelated" : "mixed";
+      extracted = merged;
+    }
   }
 
   if (!extracted) {
@@ -291,7 +305,7 @@ async function extractFromImages(request, env) {
   if (Number.isFinite(Number(clean.confidence))) clean.confidence = Math.max(0, Math.min(95, Math.round(Number(clean.confidence))));
   else clean.confidence = null;
   const imageAssessment = String(clean.imageAssessment || "").trim().toLowerCase();
-  if (["screenshot", "document", "unrelated"].includes(imageAssessment)) {
+  if (["screenshot", "document", "unrelated"].includes(imageAssessment) && !clean.name && !clean.categoryName) {
     const guidance = imageAssessment === "screenshot"
       ? "The uploaded image appears to be a screenshot, not a photograph of a physical asset. Upload a photograph of the actual item or its packaging."
       : imageAssessment === "document"

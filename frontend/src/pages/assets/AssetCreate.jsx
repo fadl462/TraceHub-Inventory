@@ -18,6 +18,37 @@ function readAssetCreateDraft() {
   }
 }
 
+// Normalize phone-photo orientation before upload. createImageBitmap applies
+// EXIF orientation in supported browsers; resizing also reduces transfer size
+// without sacrificing useful label/receipt detail.
+async function prepareImageForAI(file) {
+  if (typeof createImageBitmap !== 'function') return file;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const maxDimension = 2200;
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) return file;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '-normalized.jpg', { type: 'image/jpeg', lastModified: file.lastModified });
+  } catch {
+    // Preserve original bytes if this browser cannot decode/normalize the image.
+    return file;
+  } finally {
+    bitmap?.close?.();
+  }
+}
+
 export default function AssetCreate() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -130,8 +161,10 @@ export default function AssetCreate() {
     setScanFilledCount(0);
     try {
       const payload = new FormData();
-      imageFiles.forEach(({ file }) => payload.append('images', file));
-      setScanStage('Reading asset labels, serial numbers and purchase receipt…');
+      setScanStage('Correcting image orientation and preparing photos…');
+      const preparedFiles = await Promise.all(imageFiles.map(({ file }) => prepareImageForAI(file)));
+      preparedFiles.forEach((file) => payload.append('images', file));
+      setScanStage('Reading each photo, asset label and purchase receipt…');
       const { data } = await client.post('/assets/extract', payload, { timeout: 180000 });
       setScanStage('Matching the extracted details to the registration form…');
       const extracted = data.extracted || {};
@@ -179,7 +212,7 @@ export default function AssetCreate() {
       // the registration draft or after extraction; keep only the extracted fields.
       setImageFiles([]);
       if (imageInputRef.current) imageInputRef.current.value = '';
-      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared. Temporary images cleared. Please verify every suggested detail before saving.`);
+      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared${data.partial ? ' from partial image results' : ''}. Temporary images cleared. Please verify every suggested detail before saving.`);
     } catch (error) {
       toast.error(error.response?.data?.error || 'The images remain selected, but automatic scanning could not complete. You can retry or continue entering the details manually.', { duration: 7000 });
       setScanStage('');
