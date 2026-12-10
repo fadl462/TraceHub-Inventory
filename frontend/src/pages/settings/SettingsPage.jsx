@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, ShieldCheck, ShieldOff } from 'lucide-react';
+import { Plus, Trash2, ShieldCheck, ShieldOff, Pencil, FolderTree } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Select } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +12,9 @@ export default function SettingsPage() {
   const [companyForm, setCompanyForm] = useState({ name: '', industry: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
   const [fields, setFields] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [categoryForm, setCategoryForm] = useState({ name: '', description: '', parentId: '' });
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
   const [newField, setNewField] = useState({ label: '', fieldType: 'text' });
   const [qrDataUrl, setQrDataUrl] = useState(null);
   const [twoFaCode, setTwoFaCode] = useState('');
@@ -52,6 +55,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (company) setCompanyForm({ name: company.name || '', industry: company.industry || '' });
     client.get('/custom-fields').then(({ data }) => setFields(data.fields)).catch(() => {});
+    client.get('/categories').then(({ data }) => setCategories(data.categories || [])).catch(() => {});
   }, [company]);
 
   const saveCompany = async (e) => {
@@ -95,6 +99,49 @@ export default function SettingsPage() {
     } catch { toast.error('Failed to remove field'); }
   };
 
+
+  const saveCategory = async (e) => {
+    e.preventDefault();
+    const payload = { ...categoryForm, parentId: categoryForm.parentId || null };
+    try {
+      if (editingCategoryId) {
+        await client.patch(`/categories/${editingCategoryId}`, payload);
+        toast.success('Category updated');
+      } else {
+        await client.post('/categories', payload);
+        toast.success('Category created');
+      }
+      const { data } = await client.get('/categories');
+      setCategories(data.categories || []);
+      setCategoryForm({ name: '', description: '', parentId: '' });
+      setEditingCategoryId(null);
+    } catch (err) { toast.error(err.response?.data?.error || 'Unable to save category'); }
+  };
+
+  const loadRecommendedCategories = async () => {
+    try {
+      const { data } = await client.post('/categories/seed-defaults');
+      const refreshed = await client.get('/categories');
+      setCategories(refreshed.data.categories || []);
+      toast.success(data.message || 'Recommended categories loaded');
+    } catch (err) { toast.error(err.response?.data?.error || 'Unable to load recommended categories'); }
+  };
+
+  const editCategory = (category) => {
+    setEditingCategoryId(category.id);
+    setCategoryForm({ name: category.name, description: category.description || '', parentId: category.parentId || '' });
+  };
+
+  const removeCategory = async (category) => {
+    if (!window.confirm(`Remove or deactivate "${category.name}"? Categories used by assets will be deactivated to preserve records.`)) return;
+    try {
+      await client.delete(`/categories/${category.id}`);
+      const { data } = await client.get('/categories');
+      setCategories(data.categories || []);
+      toast.success('Category updated');
+    } catch (err) { toast.error(err.response?.data?.error || 'Unable to remove category'); }
+  };
+
   const isAdmin = user?.role === 'company_admin';
 
   return (
@@ -112,6 +159,33 @@ export default function SettingsPage() {
             <Input label={t('settingsPage.industry')} value={companyForm.industry} onChange={(e) => setCompanyForm({ ...companyForm, industry: e.target.value })} />
             <div className="rounded-lg border border-primary-100 bg-primary-50/50 px-4 py-3"><p className="text-sm font-medium text-ink">Reporting currency</p><p className="text-sm text-ink/70 mt-1">USD ($) — all workspace asset values, transactions and reports use US dollars.</p></div>
             <div className="flex justify-end"><Button type="submit">{t('settingsPage.saveChanges')}</Button></div>
+          </form>
+        </Card>
+      )}
+
+      {isAdmin && (
+        <Card className="p-6">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div><h3 className="font-semibold text-ink flex items-center gap-2"><FolderTree size={17} /> Asset categories</h3><p className="text-sm text-ink/60 mt-1">Create and organise categories and subcategories used during asset registration.</p></div>
+            <div className="flex items-center gap-2"><span className="text-xs rounded-full bg-primary-50 px-2.5 py-1 text-ink/60">{categories.length} active</span><Button type="button" variant="outline" onClick={loadRecommendedCategories}>Load recommended set</Button></div>
+          </div>
+          <div className="space-y-2 mb-5 max-h-72 overflow-y-auto">
+            {categories.map((category) => {
+              const parent = categories.find((item) => item.id === category.parentId);
+              return <div key={category.id} className="flex items-center justify-between gap-3 border-b border-primary-50 pb-2 text-sm">
+                <div className="min-w-0"><p className="font-medium text-ink truncate">{parent ? `${parent.name} / ` : ''}{category.name}</p>{category.description && <p className="text-xs text-ink/50 truncate">{category.description}</p>}{category.isGlobal && <span className="text-[10px] text-ink/40">System category</span>}</div>
+                <div className="flex gap-1 shrink-0">{!category.isGlobal && <><button type="button" onClick={() => editCategory(category)} className="p-1.5 rounded text-ink/50 hover:text-link hover:bg-primary-50" aria-label={`Edit ${category.name}`}><Pencil size={14}/></button><button type="button" onClick={() => removeCategory(category)} className="p-1.5 rounded text-ink/50 hover:text-red-600 hover:bg-red-50" aria-label={`Remove ${category.name}`}><Trash2 size={14}/></button></>}</div>
+              </div>;
+            })}
+            {!categories.length && <p className="text-sm text-ink/45">No categories configured yet. Add your first category below.</p>}
+          </div>
+          <form onSubmit={saveCategory} className="grid sm:grid-cols-2 gap-3">
+            <Input label="Category name" required value={categoryForm.name} onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })} placeholder="e.g. IT & Technology Equipment" />
+            <Select label="Parent category (optional)" value={categoryForm.parentId} onChange={(e) => setCategoryForm({ ...categoryForm, parentId: e.target.value })}>
+              <option value="">Top-level category</option>{categories.filter((c) => c.id !== editingCategoryId && !c.parentId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+            <div className="sm:col-span-2"><Input label="Description (optional)" value={categoryForm.description} onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })} placeholder="What belongs in this category?" /></div>
+            <div className="sm:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => { setEditingCategoryId(null); setCategoryForm({ name: '', description: '', parentId: '' }); }}>Clear</Button><Button type="submit">{editingCategoryId ? 'Save category' : 'Add category'}</Button></div>
           </form>
         </Card>
       )}

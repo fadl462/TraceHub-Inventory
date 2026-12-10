@@ -16,21 +16,169 @@ function presentAsset(row) {
   };
 }
 async function listCategories(env, user) {
-  const { results = [] } = await env.DB.prepare(`SELECT c.id,c.companyId,c.name,c.description,c.isGlobal,
-    p.usefulLifeYears,p.scrapValuePercent FROM asset_categories c
-    LEFT JOIN depreciation_profiles p ON p.categoryId=c.id
-    WHERE c.companyId=? OR c.isGlobal=1 ORDER BY c.name COLLATE NOCASE`).bind(user.companyId).all();
+  const { results = [] } = await env.DB.prepare(`SELECT c.id,c.companyId,c.name,c.description,c.isGlobal,c.parentId,
+    COALESCE(c.isActive,1) AS isActive,c.sortOrder,p.usefulLifeYears,p.scrapValuePercent
+    FROM asset_categories c LEFT JOIN depreciation_profiles p ON p.categoryId=c.id
+    WHERE (c.companyId=? OR c.isGlobal=1) AND COALESCE(c.isActive,1)=1
+    ORDER BY c.sortOrder ASC,c.name COLLATE NOCASE`).bind(user.companyId).all();
   return json({ categories: results.map(c => ({
-    id: c.id, companyId: c.companyId, name: c.name, description: c.description, isGlobal: Boolean(c.isGlobal),
+    id: c.id, companyId: c.companyId, name: c.name, description: c.description,
+    isGlobal: Boolean(c.isGlobal), parentId: c.parentId || null, isActive: Boolean(c.isActive), sortOrder: Number(c.sortOrder || 0),
     DepreciationProfile: c.usefulLifeYears == null ? null : {
       usefulLifeYears: Number(c.usefulLifeYears), scrapValuePercent: Number(c.scrapValuePercent),
     },
   })) });
 }
+async function manageCategories(request, env, user, url) {
+  if (!user.companyId) return json({ error: "Company context required" }, 403);
+  if (user.role !== "company_admin") return json({ error: "Company administrator permission required" }, 403);
+  const now = new Date().toISOString();
+  if (url.pathname === "/api/categories/seed-defaults" && request.method === "POST") {
+    const defaults = {
+      "IT & Technology Equipment": ["Laptops","Desktop Computers","Servers","Tablets","Smartphones","Monitors & Displays","Printers & Scanners","Projectors","Computer Accessories","Networking Equipment","Storage Devices","UPS & Power Backup","Telecommunications Equipment"],
+      "Office Equipment & Electronics": ["Photocopiers","Telephones","Television Sets","Audio Equipment","Video Conferencing Equipment","Cameras & Photography Equipment","Shredders","Presentation Equipment"],
+      "Furniture & Fixtures": ["Office Desks","Office Chairs","Conference Tables","Filing Cabinets","Storage Cabinets","Shelving Units","Workstations","Partitions","Safes"],
+      "Vehicles & Transport": ["Cars","SUVs","Pickup Trucks","Buses & Minibuses","Trucks","Motorcycles","Bicycles","Trailers","Forklifts"],
+      "Machinery & Industrial Equipment": ["Manufacturing Machinery","Processing Equipment","Packaging Machinery","Generators","Compressors","Pumps","Welding Equipment","Workshop Machinery"],
+      "Electrical & Power Equipment": ["Transformers","Solar Panels","Inverters","Batteries","Voltage Regulators","Electrical Panels","Power Distribution Units","Lighting Equipment"],
+      "Tools & Maintenance Equipment": ["Hand Tools","Power Tools","Measuring Instruments","Diagnostic Tools","Workshop Tools","Gardening Equipment","Safety & Protective Equipment"],
+      "Medical & Laboratory Equipment": ["Diagnostic Equipment","Medical Devices","Laboratory Equipment","Testing Instruments","Medical Furniture","Patient Monitoring Equipment","First Aid Equipment"],
+      "Communication & Media Equipment": ["Digital Cameras","Video Cameras","Microphones","Speakers","Audio Mixers","Broadcasting Equipment","Radio Equipment","Recording Equipment"],
+      "Security & Safety Equipment": ["CCTV Cameras","Access Control Systems","Biometric Devices","Fire Extinguishers","Fire Detection Systems","Alarm Systems","Safety Signage","Personal Protective Equipment"],
+      "Building, Facilities & Infrastructure": ["Air Conditioners","Refrigerators & Freezers","Water Dispensers","Water Pumps","HVAC Equipment","Elevators & Lifts","Building Installations","Sanitary Equipment"],
+      "Kitchen & Household Equipment": ["Cookers","Microwaves","Kettles","Blenders","Coffee Machines","Washing Machines","Dryers","Vacuum Cleaners"],
+      "Agriculture & Outdoor Equipment": ["Tractors","Agricultural Machinery","Irrigation Equipment","Sprayers","Harvesting Equipment","Farm Tools","Lawn Mowers"],
+      "Education, Recreation & General Assets": ["Books & Reference Materials","Sports Equipment","Musical Instruments","Training Equipment","Educational Materials","Signage & Branding Materials","Other Tangible Assets"],
+      "Inventory, Stock & Consumables": ["Stationery","Printing Materials","Toner & Ink","Cleaning Supplies","Maintenance Supplies","Spare Parts","Packaging Materials","Uniforms","General Consumables"],
+    };
+    let inserted = 0;
+    for (const [parentName, children] of Object.entries(defaults)) {
+      let parent = await env.DB.prepare("SELECT id FROM asset_categories WHERE companyId=? AND lower(name)=lower(?) LIMIT 1").bind(user.companyId,parentName).first();
+      if (!parent) {
+        const id = crypto.randomUUID();
+        await env.DB.prepare(`INSERT INTO asset_categories (id,companyId,name,description,isGlobal,parentId,isActive,sortOrder,createdAt,updatedAt) VALUES (?,?,?,NULL,0,NULL,1,0,?,?)`).bind(id,user.companyId,parentName,now,now).run();
+        parent = { id }; inserted++;
+      }
+      for (const childName of children) {
+        const exists = await env.DB.prepare("SELECT id FROM asset_categories WHERE companyId=? AND lower(name)=lower(?) LIMIT 1").bind(user.companyId,childName).first();
+        if (exists) continue;
+        await env.DB.prepare(`INSERT INTO asset_categories (id,companyId,name,description,isGlobal,parentId,isActive,sortOrder,createdAt,updatedAt) VALUES (?,?,?,NULL,0,?,1,0,?,?)`).bind(crypto.randomUUID(),user.companyId,childName,parent.id,now,now).run();
+        inserted++;
+      }
+    }
+    return json({ success:true, inserted, message: inserted ? `${inserted} recommended categories added.` : "Recommended categories are already present." });
+  }
+  if (url.pathname === "/api/categories" && request.method === "POST") {
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+    const name = String(body?.name || "").trim().slice(0, 120);
+    const description = String(body?.description || "").trim().slice(0, 255) || null;
+    const parentId = body?.parentId || null;
+    if (!name) return json({ error: "Category name is required" }, 400);
+    if (parentId) {
+      const parent = await env.DB.prepare("SELECT id FROM asset_categories WHERE id=? AND companyId=? AND COALESCE(isActive,1)=1").bind(parentId, user.companyId).first();
+      if (!parent) return json({ error: "Parent category is unavailable" }, 400);
+    }
+    const duplicate = await env.DB.prepare("SELECT id FROM asset_categories WHERE companyId=? AND lower(name)=lower(?)").bind(user.companyId, name).first();
+    if (duplicate) return json({ error: "A category with this name already exists" }, 409);
+    const id = crypto.randomUUID();
+    await env.DB.prepare(`INSERT INTO asset_categories (id,companyId,name,description,isGlobal,parentId,isActive,sortOrder,createdAt,updatedAt)
+      VALUES (?,?,?,?,0,?,1,0,?,?)`).bind(id, user.companyId, name, description, parentId, now, now).run();
+    return json({ category: { id, companyId: user.companyId, name, description, parentId, isGlobal: false, isActive: true } }, 201);
+  }
+  const match = url.pathname.match(/^\/api\/categories\/([^/]+)$/);
+  if (match && request.method === "PATCH") {
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+    const current = await env.DB.prepare("SELECT id FROM asset_categories WHERE id=? AND companyId=? AND isGlobal=0").bind(match[1], user.companyId).first();
+    if (!current) return json({ error: "Category not found" }, 404);
+    const name = String(body?.name || "").trim().slice(0, 120);
+    if (!name) return json({ error: "Category name is required" }, 400);
+    const duplicate = await env.DB.prepare("SELECT id FROM asset_categories WHERE companyId=? AND lower(name)=lower(?) AND id<>? LIMIT 1").bind(user.companyId,name,match[1]).first();
+    if (duplicate) return json({ error: "A category with this name already exists" }, 409);
+    const parentId = body.parentId || null;
+    if (parentId === match[1]) return json({ error: "A category cannot be its own parent" }, 400);
+    if (parentId) {
+      const parent = await env.DB.prepare("SELECT id FROM asset_categories WHERE id=? AND companyId=? AND isGlobal=0").bind(parentId, user.companyId).first();
+      if (!parent) return json({ error: "Parent category is unavailable" }, 400);
+      const cycle = await env.DB.prepare(`WITH RECURSIVE descendants(id) AS (
+        SELECT id FROM asset_categories WHERE parentId=? AND companyId=?
+        UNION ALL SELECT c.id FROM asset_categories c JOIN descendants d ON c.parentId=d.id WHERE c.companyId=?
+      ) SELECT id FROM descendants WHERE id=? LIMIT 1`).bind(match[1],user.companyId,user.companyId,parentId).first();
+      if (cycle) return json({ error: "A category cannot be moved beneath one of its own subcategories" }, 400);
+    }
+    await env.DB.prepare(`UPDATE asset_categories SET name=?,description=?,parentId=?,updatedAt=? WHERE id=? AND companyId=?`)
+      .bind(name, String(body.description || "").trim().slice(0,255) || null, parentId, now, match[1], user.companyId).run();
+    return json({ success: true });
+  }
+  if (match && request.method === "DELETE") {
+    const used = await env.DB.prepare("SELECT COUNT(*) AS count FROM assets WHERE categoryId=? AND companyId=?").bind(match[1], user.companyId).first();
+    const children = await env.DB.prepare("SELECT COUNT(*) AS count FROM asset_categories WHERE parentId=? AND companyId=? AND COALESCE(isActive,1)=1").bind(match[1], user.companyId).first();
+    if (Number(used?.count || 0) || Number(children?.count || 0)) {
+      await env.DB.prepare("UPDATE asset_categories SET isActive=0,updatedAt=? WHERE id=? AND companyId=?").bind(now, match[1], user.companyId).run();
+      return json({ success: true, archived: true, message: "Category deactivated because assets or subcategories depend on it." });
+    }
+    await env.DB.prepare("DELETE FROM asset_categories WHERE id=? AND companyId=? AND isGlobal=0").bind(match[1], user.companyId).run();
+    return json({ success: true });
+  }
+  return json({ error: "Not found" }, 404);
+}
 async function listLocations(env, user) {
   const { results = [] } = await env.DB.prepare(`SELECT * FROM locations
     WHERE companyId=? AND COALESCE(isActive,1)=1 ORDER BY name COLLATE NOCASE`).bind(user.companyId).all();
   return json({ locations: results });
+}
+async function manageLocations(request, env, user, url) {
+  if (!user.companyId) return json({ error: "Company context required" }, 403);
+  if (user.role !== "company_admin") return json({ error: "Company administrator permission required" }, 403);
+  const now = new Date().toISOString();
+  const match = url.pathname.match(/^\/api\/locations\/([^/]+)$/);
+  if (request.method === "POST" && url.pathname === "/api/locations") {
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+    const name = String(body?.name || "").trim().slice(0, 120);
+    if (!name) return json({ error: "Location name is required" }, 400);
+    const parentId = body.parentId || null;
+    if (parentId && !await env.DB.prepare("SELECT id FROM locations WHERE id=? AND companyId=? AND COALESCE(isActive,1)=1").bind(parentId,user.companyId).first()) return json({ error: "Parent location is unavailable" }, 400);
+    const id = crypto.randomUUID();
+    const lat = body.latitude == null || body.latitude === "" ? null : Number(body.latitude);
+    const lng = body.longitude == null || body.longitude === "" ? null : Number(body.longitude);
+    if ((lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) || (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180))) return json({ error: "Invalid map coordinates" }, 400);
+    await env.DB.prepare(`INSERT INTO locations (id,companyId,name,address,latitude,longitude,geofenceRadiusMeters,isActive,parentId,locationType,createdAt,updatedAt)
+      VALUES (?,?,?,?,?,?,100,1,?,?,?,?)`).bind(id,user.companyId,name,String(body.address||"").trim()||null,lat,lng,parentId,String(body.locationType||"site").slice(0,40),now,now).run();
+    return json({ location: { id, companyId:user.companyId, name, address:body.address||null, latitude:lat, longitude:lng, parentId, locationType:body.locationType||"site", isActive:1 } }, 201);
+  }
+  if (match && request.method === "PATCH") {
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+    const current = await env.DB.prepare("SELECT id FROM locations WHERE id=? AND companyId=?").bind(match[1],user.companyId).first();
+    if (!current) return json({ error: "Location not found" }, 404);
+    const name = String(body?.name||"").trim().slice(0,120);
+    if (!name) return json({ error: "Location name is required" }, 400);
+    const parentId = body.parentId || null;
+    if (parentId === match[1]) return json({ error: "A location cannot be its own parent" }, 400);
+    if (parentId && !await env.DB.prepare("SELECT id FROM locations WHERE id=? AND companyId=?").bind(parentId,user.companyId).first()) return json({ error: "Parent location is unavailable" }, 400);
+    if (parentId) {
+      const cycle = await env.DB.prepare(`WITH RECURSIVE descendants(id) AS (
+        SELECT id FROM locations WHERE parentId=? AND companyId=?
+        UNION ALL SELECT l.id FROM locations l JOIN descendants d ON l.parentId=d.id WHERE l.companyId=?
+      ) SELECT id FROM descendants WHERE id=? LIMIT 1`).bind(match[1],user.companyId,user.companyId,parentId).first();
+      if (cycle) return json({ error: "A location cannot be moved beneath one of its own sublocations" }, 400);
+    }
+    const lat = body.latitude == null || body.latitude === "" ? null : Number(body.latitude);
+    const lng = body.longitude == null || body.longitude === "" ? null : Number(body.longitude);
+    if ((lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) || (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180))) return json({ error: "Invalid map coordinates" }, 400);
+    await env.DB.prepare(`UPDATE locations SET name=?,address=?,latitude=?,longitude=?,parentId=?,locationType=?,updatedAt=? WHERE id=? AND companyId=?`)
+      .bind(name,String(body.address||"").trim()||null,lat,lng,parentId,String(body.locationType||"site").slice(0,40),now,match[1],user.companyId).run();
+    return json({ success:true });
+  }
+  if (match && request.method === "DELETE") {
+    const linked = await env.DB.prepare("SELECT COUNT(*) AS count FROM assets WHERE currentLocationId=? AND companyId=?").bind(match[1],user.companyId).first();
+    const children = await env.DB.prepare("SELECT COUNT(*) AS count FROM locations WHERE parentId=? AND companyId=? AND COALESCE(isActive,1)=1").bind(match[1],user.companyId).first();
+    if (Number(linked?.count||0) || Number(children?.count||0)) {
+      await env.DB.prepare("UPDATE locations SET isActive=0,updatedAt=? WHERE id=? AND companyId=?").bind(now,match[1],user.companyId).run();
+      return json({ success:true, archived:true, message:"Location deactivated to preserve linked assets and location history." });
+    }
+    await env.DB.prepare("DELETE FROM locations WHERE id=? AND companyId=?").bind(match[1],user.companyId).run();
+    return json({ success:true });
+  }
+  return json({ error:"Not found" },404);
 }
 async function listAssets(env, url, user) {
   const clauses = ["a.companyId=?", "COALESCE(a.isArchived,0)=0"];
@@ -333,7 +481,9 @@ async function extractFromImages(request, env) {
 export async function handleAssetsApi(request, env, url, user) {
   if (url.pathname === "/api/assets/extract" && request.method === "POST") return extractFromImages(request, env);
   if (url.pathname === "/api/categories" && request.method === "GET") return listCategories(env, user);
+  if (url.pathname === "/api/categories" || /^\/api\/categories\/[^/]+$/.test(url.pathname)) return manageCategories(request, env, user, url);
   if (url.pathname === "/api/locations" && request.method === "GET") return listLocations(env, user);
+  if (url.pathname === "/api/locations" || /^\/api\/locations\/[^/]+$/.test(url.pathname)) return manageLocations(request, env, user, url);
   if (url.pathname === "/api/assets" && request.method === "GET") return listAssets(env, url, user);
   if (url.pathname === "/api/assets" && request.method === "POST") return createAsset(request, env, user);
 
