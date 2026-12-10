@@ -202,13 +202,15 @@ async function extractFromImages(request, env) {
     "If the images show a physical asset, identify the real-world object itself. Use visible physical appearance and clearly readable labels. Do not confuse a USB hub, adapter, cable, laptop, or other photographed object with a software/model name shown on a screen.",
     "If the images show packaging, use its printed product name and claims as packaging evidence, not as independently verified specifications. Clearly label packaging claims in description or notes. Do not claim that packaging specifications have been tested or verified.",
     "If images include several views of the same item, combine evidence. If they include supporting receipt, invoice, warranty card, or serial label, use those only for the fields they directly support. Ignore screenshot contents when extracting physical asset details.",
-    "Manufacturer/brand: populate only when a manufacturer name or logo is clearly visible on the physical item or its packaging. A generic product description is not a manufacturer.",
+    "Manufacturer/brand: populate only when a manufacturer name or logo is clearly visible on the physical item or its packaging. A generic product description is not a manufacturer. Terms such as USB-C, Type-C, HDMI, Bluetooth, Wi-Fi, 8-in-1, adapter, hub, charger and connector names are product/technology descriptors, NEVER brands. If the actual manufacturer is absent, unreadable, ambiguous or not confidently identifiable, set brand to exactly White Label. Do not guess a manufacturer.",
+    "Missing values: use null, never write phrases such as Not visible, Unknown, N/A, Cannot determine or Not applicable. Never turn a guess into a populated field.",
     "Model and serial number: copy only if clearly visible and readable. Do not turn a product type, AI model name, port label, or packaging slogan into a model number or serial number.",
     "Category: use a concise real-world asset category such as Computer Accessories, IT Equipment, Furniture, Vehicle, or Office Equipment. Do not use software, AI model, or screenshot as an asset category.",
     "Visible features: describe only what can actually be seen. For ports/connectors, list only visible or clearly depicted ports. Do not infer hidden components.",
     "Condition: report condition only when visible evidence supports it. Mention visible damage only when clearly present. A photograph cannot establish whether an item powers on, works, or is functional. If condition cannot be assessed, return null.",
     "Purchase information: use a receipt/invoice only when the amount and date are clearly readable. purchasePrice must be the final paid total, not subtotal, tax, discount, deposit, or balance due. If uncertain, return null. Return currency as an ISO code where possible.",
     "Never invent details. Use null for every field not supported by the uploaded evidence. Use an empty notes array when there are no relevant notes. If images conflict, do not choose arbitrarily; explain the conflict in notes.",
+    "Confidence: provide one conservative overall confidence score for the reliability of the extracted fields, based on the weakest important populated field and the clarity of the evidence. Do not use 100. Use 90-95 only when all important populated values are directly legible and unambiguous; lower the score when any value is inferred, partially obscured or uncertain. This is an estimate, not a guarantee.",
     "If the image set contains only screenshots, documents, or unrelated images and no physical asset or relevant product packaging/label, do not fabricate an asset name or any asset fields. Set imageAssessment accordingly, set all unsupported asset fields to null, and explain that a clear photograph of the physical asset is needed.",
     "Return ONLY one valid JSON object with exactly these keys: imageAssessment, name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (number or null), purchasePriceCurrency (ISO code or null), condition (new/good/fair/poor/damaged or null), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array of strings). No markdown, no code fences, and no text outside the JSON object."
   ].join("\n");
@@ -258,7 +260,7 @@ async function extractFromImages(request, env) {
             merged.notes.push(`Images ${fieldSources.get(key)} and ${index + 1} show different values for ${key}. Please confirm the correct value.`);
           }
         }
-        if (Number.isFinite(Number(single?.confidence))) merged.confidence = Math.max(merged.confidence || 0, Number(single.confidence));
+        if (Number.isFinite(Number(single?.confidence))) merged.confidence = merged.confidence == null ? Number(single.confidence) : Math.min(merged.confidence, Number(single.confidence));
         if (Array.isArray(single?.notes)) merged.notes.push(...single.notes);
       } catch (error) {
         failures.push(error);
@@ -276,6 +278,18 @@ async function extractFromImages(request, env) {
   const clean = {};
   for (const key of allowed) if (extracted[key] !== undefined) clean[key] = extracted[key];
   clean.notes = Array.isArray(clean.notes) ? clean.notes : [];
+  // Normalize common model placeholders so unsupported information remains truly blank.
+  const missingValue = value => value == null || (typeof value === "string" && /^(?:not visible|unknown|n\/?a|not applicable|cannot determine|unable to determine|not provided|none|null|undefined|-)$/i.test(value.trim()));
+  for (const key of ["name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "purchasePriceCurrency", "condition", "supplier", "warrantyExpiry", "description"]) {
+    if (missingValue(clean[key])) clean[key] = null;
+  }
+  const genericBrandTerms = /^(?:type[- ]?c|usb[- ]?c|usb|hdmi|displayport|bluetooth|wi[- ]?fi|8[- ]in[- ]1|adapter|hub|charger|connector|unbranded|generic)$/i;
+  if (missingValue(clean.brand) || genericBrandTerms.test(String(clean.brand).trim())) {
+    clean.brand = "White Label";
+    clean.notes.push("Brand was not clearly identifiable from the supplied images, so it has been classified as White Label.");
+  }
+  if (Number.isFinite(Number(clean.confidence))) clean.confidence = Math.max(0, Math.min(95, Math.round(Number(clean.confidence))));
+  else clean.confidence = null;
   const imageAssessment = String(clean.imageAssessment || "").trim().toLowerCase();
   if (["screenshot", "document", "unrelated"].includes(imageAssessment)) {
     const guidance = imageAssessment === "screenshot"

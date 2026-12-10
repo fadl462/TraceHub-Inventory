@@ -140,7 +140,8 @@ export default function AssetCreate() {
         : null;
       const updates = {
         name: extracted.name,
-        brand: extracted.brand,
+        // White Label is the required default whenever the manufacturer is not clearly identifiable.
+        brand: extracted.brand || 'White Label',
         model: extracted.model,
         color: extracted.color,
         serialNumber: extracted.serialNumber,
@@ -341,7 +342,7 @@ export default function AssetCreate() {
         {scanConfidence !== null && (
           <div role="status" className={`flex items-start gap-2 rounded-lg px-3 py-3 text-sm ${scanPartial ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
             <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
-            <div><p className="font-semibold">AI scan finished — {scanFilledCount} field{scanFilledCount === 1 ? '' : 's'} populated.</p><p className="mt-0.5 text-xs">Please verify every suggested value, especially the serial number, purchase date and receipt amount, and complete any blank fields before registering.</p>{scanConfidence > 0 && <p className="mt-1 text-xs">AI-reported confidence: {Math.round(scanConfidence)}%.</p>}</div>
+            <div><p className="font-semibold">AI scan finished — {scanFilledCount} field{scanFilledCount === 1 ? '' : 's'} populated.</p><p className="mt-0.5 text-xs">Please verify every suggested value, especially the serial number, purchase date and receipt amount, and complete any blank fields before registering.</p>{scanConfidence > 0 && <p className="mt-1 text-xs">Estimated extraction confidence: {Math.min(95, Math.round(scanConfidence))}% · Treat this as guidance, not verification.</p>}</div>
           </div>
         )}
         {scanCurrencyNotice && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{scanCurrencyNotice}</p>}
