@@ -194,21 +194,29 @@ async function extractFromImages(request, env) {
     imageParts.push({ type: "image_url", image_url: { url: `data:${file.type};base64,${base64}` } });
   }
 
-  const allowed = ["name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "purchasePriceCurrency", "condition", "supplier", "warrantyExpiry", "description", "confidence", "notes"];
+  const allowed = ["imageAssessment", "name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "purchasePriceCurrency", "condition", "supplier", "warrantyExpiry", "description", "confidence", "notes"];
   const prompt = [
-    "You are extracting inventory asset details from several user-submitted photographs.",
-    "Inspect every image, regardless of rotation, sideways or upside-down orientation, tilt, perspective distortion, cropping, shadow, glare, low contrast or imperfect photography. Mentally rotate each image as needed.",
-    "Combine evidence across the complete image set. Images may show the item, nameplate, serial label, receipt, invoice or warranty card. Do not reject the set because one image is difficult to read; use all readable evidence.",
-    "Prefer the physical item/nameplate for asset name, brand, model, colour and serial number. Prefer the receipt for purchase date, supplier, currency and final amount actually paid.",
-    "Do not confuse subtotal, tax, discount, deposit or balance due with the final amount paid. If the receipt does not clearly establish the amount paid, leave purchasePrice null. Preserve the receipt currency exactly using an ISO code when possible.",
-    "Never invent details. Use null for every field not supported by visible evidence. If images conflict, choose neither value and explain the conflict in notes.",
-    "Return ONLY one valid JSON object with keys: name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (final paid total only), purchasePriceCurrency (ISO code), condition (new/good/fair/poor/damaged), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array). No markdown or extra text."
+    "You are TraceHub Inventory's AI asset identification and data-extraction assistant. Your task is to READ uploaded photographs and extract factual information for an asset registration form. You must NOT generate, edit, describe imagined, or create images.",
+    "FIRST classify the evidence in each image. Decide whether it shows a physical asset, product packaging, receipt/invoice, nameplate/serial label, screenshot/screen capture, document, or unrelated content. Return imageAssessment as one of: physical_asset, packaging, receipt, label, screenshot, document, mixed, unrelated.",
+    "CRITICAL SCREENSHOT RULE: If an image is a screenshot or photograph of a computer/phone screen showing code, an API response, a website, a prompt, an AI model name, or software interface, identify it as a screenshot. Never treat text, code, product names, model names, or descriptions displayed on that screen as the physical asset. Do not infer a physical asset from screen content.",
+    "If the images show a physical asset, identify the real-world object itself. Use visible physical appearance and clearly readable labels. Do not confuse a USB hub, adapter, cable, laptop, or other photographed object with a software/model name shown on a screen.",
+    "If the images show packaging, use its printed product name and claims as packaging evidence, not as independently verified specifications. Clearly label packaging claims in description or notes. Do not claim that packaging specifications have been tested or verified.",
+    "If images include several views of the same item, combine evidence. If they include supporting receipt, invoice, warranty card, or serial label, use those only for the fields they directly support. Ignore screenshot contents when extracting physical asset details.",
+    "Manufacturer/brand: populate only when a manufacturer name or logo is clearly visible on the physical item or its packaging. A generic product description is not a manufacturer.",
+    "Model and serial number: copy only if clearly visible and readable. Do not turn a product type, AI model name, port label, or packaging slogan into a model number or serial number.",
+    "Category: use a concise real-world asset category such as Computer Accessories, IT Equipment, Furniture, Vehicle, or Office Equipment. Do not use software, AI model, or screenshot as an asset category.",
+    "Visible features: describe only what can actually be seen. For ports/connectors, list only visible or clearly depicted ports. Do not infer hidden components.",
+    "Condition: report condition only when visible evidence supports it. Mention visible damage only when clearly present. A photograph cannot establish whether an item powers on, works, or is functional. If condition cannot be assessed, return null.",
+    "Purchase information: use a receipt/invoice only when the amount and date are clearly readable. purchasePrice must be the final paid total, not subtotal, tax, discount, deposit, or balance due. If uncertain, return null. Return currency as an ISO code where possible.",
+    "Never invent details. Use null for every field not supported by the uploaded evidence. Use an empty notes array when there are no relevant notes. If images conflict, do not choose arbitrarily; explain the conflict in notes.",
+    "If the image set contains only screenshots, documents, or unrelated images and no physical asset or relevant product packaging/label, do not fabricate an asset name or any asset fields. Set imageAssessment accordingly, set all unsupported asset fields to null, and explain that a clear photograph of the physical asset is needed.",
+    "Return ONLY one valid JSON object with exactly these keys: imageAssessment, name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (number or null), purchasePriceCurrency (ISO code or null), condition (new/good/fair/poor/damaged or null), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array of strings). No markdown, no code fences, and no text outside the JSON object."
   ].join("\n");
 
   const runVision = async (parts, extraPrompt = "") => {
     const result = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
       messages: [
-        { role: "system", content: "You are a careful inventory data extraction assistant. Return one valid JSON object only. Partial extraction is useful; never fail because some details are unclear." },
+        { role: "system", content: "You are TraceHub Inventory’s evidence-based physical asset identification assistant. Follow the user instructions exactly. Screenshots are not physical assets. Never invent details. Return exactly one valid JSON object and no markdown." },
         { role: "user", content: [{ type: "text", text: `${prompt}\n${extraPrompt}` }, ...parts] },
       ],
       max_tokens: 1200,
@@ -268,13 +276,22 @@ async function extractFromImages(request, env) {
   const clean = {};
   for (const key of allowed) if (extracted[key] !== undefined) clean[key] = extracted[key];
   clean.notes = Array.isArray(clean.notes) ? clean.notes : [];
+  const imageAssessment = String(clean.imageAssessment || "").trim().toLowerCase();
+  if (["screenshot", "document", "unrelated"].includes(imageAssessment)) {
+    const guidance = imageAssessment === "screenshot"
+      ? "The uploaded image appears to be a screenshot, not a photograph of a physical asset. Upload a photograph of the actual item or its packaging."
+      : imageAssessment === "document"
+        ? "The uploaded image appears to be a document without a clearly identifiable physical asset. Upload a photograph of the actual item or its packaging."
+        : "The uploaded image does not appear to show an identifiable physical asset or relevant product packaging. Upload a clear photograph of the item.";
+    return json({ code: "IMAGE_NOT_ASSET_PHOTO", error: guidance, imageAssessment }, 422);
+  }
   if (usedFallback) clean.notes.unshift("TraceHub analysed the images individually after the combined scan was incomplete. Review the suggested fields and resolve any conflicts.");
   if (clean.purchasePriceCurrency && String(clean.purchasePriceCurrency).toUpperCase() !== "USD" && clean.purchasePrice != null) {
     clean.purchasePriceOriginal = clean.purchasePrice;
     clean.notes.push(`Receipt amount is in ${clean.purchasePriceCurrency}. TraceHub stores values in USD, so the receipt amount was not copied into the USD purchase-price field. Convert it to USD before entering it.`);
     clean.purchasePrice = null;
   }
-  const extractedFields = allowed.filter(key => !["notes", "confidence"].includes(key) && clean[key] !== undefined && clean[key] !== null && clean[key] !== "");
+  const extractedFields = allowed.filter(key => !["imageAssessment", "notes", "confidence"].includes(key) && clean[key] !== undefined && clean[key] !== null && clean[key] !== "");
   if (!extractedFields.length) {
     return json({ code: "NO_READABLE_FIELDS", error: "The images were received, but the AI could not identify any reliable asset details. Try a closer photo of the asset label and a clear receipt showing the amount paid." }, 422);
   }

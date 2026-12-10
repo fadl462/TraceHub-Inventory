@@ -174,7 +174,11 @@ export default function AssetCreate() {
         ? `The receipt shows ${extracted.purchasePriceCurrency} ${extracted.purchasePriceOriginal ?? extracted.purchasePrice ?? ''}. The purchase price was left blank because this workspace records values in USD. Convert it to USD before entering it.`
         : '');
       setScanStage('');
-      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared. Please verify every suggested detail before saving.`);
+      // The photograph is only an input to AI extraction. Do not retain it in
+      // the registration draft or after extraction; keep only the extracted fields.
+      setImageFiles([]);
+      if (imageInputRef.current) imageInputRef.current.value = '';
+      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared. Temporary images cleared. Please verify every suggested detail before saving.`);
     } catch (error) {
       toast.error(error.response?.data?.error || 'The images remain selected, but automatic scanning could not complete. You can retry or continue entering the details manually.', { duration: 7000 });
       setScanStage('');
