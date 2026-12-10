@@ -65,6 +65,7 @@ export default function AssetCreate() {
   const imageInputRef = useRef(null);
   const [scanningImages, setScanningImages] = useState(false);
   const [scanStage, setScanStage] = useState('');
+  const [scanProgress, setScanProgress] = useState(0);
   const [scanFilledCount, setScanFilledCount] = useState(0);
   const [scanNotes, setScanNotes] = useState(() => Array.isArray(initialDraft?.scanNotes) ? initialDraft.scanNotes : []);
   const [scanConfidence, setScanConfidence] = useState(() => initialDraft?.scanConfidence ?? null);
@@ -131,6 +132,7 @@ export default function AssetCreate() {
     setScanConfidence(null);
     setScanPartial(false);
     setScanFilledCount(0);
+    setScanProgress(0);
     setScanCurrencyNotice('');
   };
 
@@ -151,76 +153,136 @@ export default function AssetCreate() {
     setScanNotes([]);
     setScanConfidence(null);
     setScanPartial(false);
+    setScanProgress(0);
   };
 
   const scanAssetImages = async () => {
     if (!imageFiles.length || scanningImages) return;
+    const totalImages = imageFiles.length;
     setScanningImages(true);
+    setScanProgress(2);
     setScanStage('Preparing your images for analysis…');
     setScanConfidence(null);
     setScanFilledCount(0);
     try {
-      const payload = new FormData();
-      setScanStage('Correcting image orientation and preparing photos…');
       const preparedFiles = await Promise.all(imageFiles.map(({ file }) => prepareImageForAI(file)));
-      preparedFiles.forEach((file) => payload.append('images', file));
-      setScanStage('Reading each photo, asset label and purchase receipt…');
-      const { data } = await client.post('/assets/extract', payload, { timeout: 180000 });
-      setScanStage('Matching the extracted details to the registration form…');
-      const extracted = data.extracted || {};
-      const matchedCategory = extracted.categoryName
-        ? categories.find((category) => category.name.toLowerCase() === String(extracted.categoryName).toLowerCase())
-        : null;
-      const updates = {
-        name: extracted.name,
-        // White Label is the required default whenever the manufacturer is not clearly identifiable.
-        brand: extracted.brand || 'White Label',
-        model: extracted.model,
-        color: extracted.color,
-        serialNumber: extracted.serialNumber,
-        manufactureYear: extracted.manufactureYear,
-        purchaseDate: extracted.purchaseDate,
-        condition: extracted.condition,
-        supplier: extracted.supplier,
-        warrantyExpiry: extracted.warrantyExpiry,
-        description: extracted.description,
-      };
-      if (matchedCategory) updates.categoryId = matchedCategory.id;
-      if (String(extracted.purchasePriceCurrency || '').toUpperCase() === 'USD' && extracted.purchasePrice != null) {
-        updates.purchasePrice = String(extracted.purchasePrice);
+      setScanProgress(5);
+      setScanStage('Images prepared. Starting individual image analysis…');
+
+      const fieldKeys = [
+        'name', 'categoryName', 'brand', 'model', 'color', 'serialNumber',
+        'manufactureYear', 'purchaseDate', 'purchasePrice', 'purchasePriceCurrency',
+        'condition', 'supplier', 'warrantyExpiry', 'description', 'purchasePriceOriginal',
+      ];
+      const merged = { notes: [], confidence: null };
+      const fieldSource = new Map();
+      const assessments = [];
+      const errors = [];
+      let completed = 0;
+
+      // One request per image gives the interface truthful, image-by-image
+      // progress instead of an indeterminate animation while the Worker runs.
+      for (let index = 0; index < preparedFiles.length; index += 1) {
+        const payload = new FormData();
+        payload.append('images', preparedFiles[index]);
+        setScanStage(`Analysing image ${index + 1} of ${totalImages}…`);
+        try {
+          const { data } = await client.post('/assets/extract', payload, { timeout: 90000 });
+          const extracted = data.extracted || {};
+          assessments[index] = extracted.imageAssessment || '';
+          for (const key of fieldKeys) {
+            const value = extracted[key];
+            if (value === undefined || value === null || value === '') continue;
+            if (key === 'brand' && String(value).trim().toLowerCase() === 'white label') continue;
+            if (merged[key] === undefined || merged[key] === null || merged[key] === '') {
+              merged[key] = value;
+              fieldSource.set(key, index + 1);
+            } else if (String(merged[key]).trim().toLowerCase() !== String(value).trim().toLowerCase()) {
+              // Prefer a product name supported by an actual product/packaging
+              // image over a name inferred from a receipt or incidental label.
+              if (key === 'name') {
+                const priorAssessment = assessments[fieldSource.get(key) - 1] || '';
+                const currentAssessment = extracted.imageAssessment || '';
+                const priority = value => value === 'physical_asset' ? 3 : value === 'packaging' ? 2 : value === 'label' ? 1 : 0;
+                if (priority(currentAssessment) > priority(priorAssessment)) {
+                  merged[key] = value;
+                  fieldSource.set(key, index + 1);
+                }
+              }
+              merged.notes.push(`Images ${fieldSource.get(key)} and ${index + 1} suggest different ${key === 'name' ? 'product names' : key} values. Please verify the final choice.`);
+            }
+          }
+          if (Array.isArray(extracted.notes)) merged.notes.push(...extracted.notes);
+          if (Number.isFinite(Number(extracted.confidence))) {
+            merged.confidence = merged.confidence == null
+              ? Number(extracted.confidence)
+              : Math.min(merged.confidence, Number(extracted.confidence));
+          }
+        } catch (error) {
+          errors.push(error.response?.data?.error || error.message || `Image ${index + 1} could not be analysed.`);
+        } finally {
+          completed += 1;
+          const progress = 5 + Math.round((completed / totalImages) * 85);
+          setScanProgress(progress);
+        }
       }
+
+      if (!fieldKeys.some((key) => merged[key] !== undefined && merged[key] !== null && merged[key] !== '')) {
+        throw new Error(errors[0] || 'TraceHub could not extract usable asset details. Your images remain selected so you can retry.');
+      }
+
+      // A clearly identified manufacturer from any image wins; otherwise the
+      // product is consistently classified as White Label.
+      merged.brand = merged.brand || 'White Label';
+      merged.imageAssessment = assessments.includes('physical_asset') || assessments.includes('packaging')
+        ? 'physical_asset'
+        : assessments[0] || 'mixed';
+      merged.notes = [...new Set(merged.notes)];
+      if (errors.length) merged.notes.push(`${errors.length} of ${totalImages} image(s) could not be fully analysed. Other readable images were still used.`);
+      setScanStage('Reconciling product details and preparing the registration form…');
+      setScanProgress(95);
+
+      const matchedCategory = merged.categoryName
+        ? categories.find((category) => category.name.toLowerCase() === String(merged.categoryName).toLowerCase())
+        : null;
+      const updates = {};
+      fieldKeys.forEach((key) => {
+        const formKey = key === 'categoryName' ? 'categoryId' : key;
+        if (key === 'categoryName') {
+          if (matchedCategory) updates.categoryId = matchedCategory.id;
+        } else if (!['purchasePriceOriginal', 'purchasePriceCurrency'].includes(key) && merged[key] !== undefined && merged[key] !== null && merged[key] !== '') {
+          updates[formKey] = merged[key];
+        }
+      });
+      if (String(merged.purchasePriceCurrency || '').toUpperCase() !== 'USD') delete updates.purchasePrice;
       const filledCount = Object.values(updates).filter((value) => value !== undefined && value !== null && value !== '').length;
       setForm((current) => {
         const next = { ...current };
-        Object.entries(updates).forEach(([key, value]) => {
-          if (value !== undefined && value !== null && value !== '') next[key] = String(value);
-        });
+        Object.entries(updates).forEach(([key, value]) => { next[key] = String(value); });
         return next;
       });
       setScanFilledCount(filledCount);
-      const notes = Array.isArray(extracted.notes) ? extracted.notes : [];
-      if (extracted.categoryName && !matchedCategory) notes.push(`Detected category “${extracted.categoryName}”, but it is not in your category list. Please select one manually.`);
-      setScanNotes(notes);
-      const confidenceValue = Number(extracted.confidence);
-      setScanConfidence(Number.isFinite(confidenceValue) ? confidenceValue : 0);
-      setScanPartial(Boolean(data.partial));
-      setScanCurrencyNotice(extracted.purchasePriceCurrency && String(extracted.purchasePriceCurrency).toUpperCase() !== 'USD'
-        ? `The receipt shows ${extracted.purchasePriceCurrency} ${extracted.purchasePriceOriginal ?? extracted.purchasePrice ?? ''}. The purchase price was left blank because this workspace records values in USD. Convert it to USD before entering it.`
+      const notes = Array.isArray(merged.notes) ? merged.notes : [];
+      if (merged.categoryName && !matchedCategory) notes.push(`Detected category “${merged.categoryName}”, but it is not in your category list. Please select one manually.`);
+      setScanNotes([...new Set(notes)]);
+      const confidenceValue = Number(merged.confidence);
+      setScanConfidence(Number.isFinite(confidenceValue) ? Math.max(0, Math.min(95, Math.round(confidenceValue))) : 0);
+      setScanPartial(errors.length > 0 || totalImages > 1 || filledCount < 8);
+      setScanCurrencyNotice(merged.purchasePriceCurrency && String(merged.purchasePriceCurrency).toUpperCase() !== 'USD'
+        ? `The receipt shows ${merged.purchasePriceCurrency} ${merged.purchasePriceOriginal ?? merged.purchasePrice ?? ''}. The purchase price was left blank because this workspace records values in USD. Convert it to USD before entering it.`
         : '');
-      setScanStage('');
-      // The photograph is only an input to AI extraction. Do not retain it in
-      // the registration draft or after extraction; keep only the extracted fields.
+      setScanProgress(100);
+      setScanStage('Analysis complete. Review the suggested details before registering.');
       setImageFiles([]);
       if (imageInputRef.current) imageInputRef.current.value = '';
-      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared${data.partial ? ' from partial image results' : ''}. Temporary images cleared. Please verify every suggested detail before saving.`);
+      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared from ${totalImages} image${totalImages === 1 ? '' : 's'}. Temporary images cleared. Please verify every suggested detail before saving.`);
     } catch (error) {
-      toast.error(error.response?.data?.error || 'The images remain selected, but automatic scanning could not complete. You can retry or continue entering the details manually.', { duration: 7000 });
+      toast.error(error.message || error.response?.data?.error || 'Automatic scanning could not complete. Your images remain selected so you can retry or enter details manually.', { duration: 7000 });
       setScanStage('');
     } finally {
       setScanningImages(false);
     }
   };
-
   const selectedCategory = categories.find((c) => c.id === form.categoryId);
   const profile = selectedCategory?.DepreciationProfile;
 
@@ -368,8 +430,9 @@ export default function AssetCreate() {
                 <p className="mt-1 text-xs text-ink/65">{scanStage || 'Please keep this page open while the scan is running.'}</p>
               </div>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-100"><div className="h-full w-2/5 animate-pulse rounded-full bg-secondary" /></div>
-            <p className="mt-2 text-[11px] text-ink/50">Checking the asset, nameplate, serial label and receipt together. This can take a little while.</p>
+            <div className="mt-3 flex items-center justify-between text-xs font-semibold text-ink"><span>Processing progress</span><span>{scanProgress}%</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-primary-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={scanProgress} aria-label="Image analysis progress"><div className="h-full rounded-full bg-secondary transition-all duration-300 ease-out" style={{ width: `${scanProgress}%` }} /></div>
+            <p className="mt-2 text-[11px] text-ink/50">Progress advances as each image finishes analysis. Final reconciliation follows image processing.</p>
           </div>
         )}
         {scanConfidence !== null && (

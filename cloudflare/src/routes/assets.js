@@ -200,6 +200,7 @@ async function extractFromImages(request, env) {
     "FIRST classify the evidence in each image. Decide whether it shows a physical asset, product packaging, receipt/invoice, nameplate/serial label, screenshot/screen capture, document, or unrelated content. Return imageAssessment as one of: physical_asset, packaging, receipt, label, screenshot, document, mixed, unrelated.",
     "CRITICAL SCREENSHOT RULE: If an image is a screenshot or photograph of a computer/phone screen showing code, an API response, a website, a prompt, an AI model name, or software interface, identify it as a screenshot. Never treat text, code, product names, model names, or descriptions displayed on that screen as the physical asset. Do not infer a physical asset from screen content.",
     "If the images show a physical asset, identify the real-world object itself. Use visible physical appearance and clearly readable labels. Do not confuse a USB hub, adapter, cable, laptop, or other photographed object with a software/model name shown on a screen.",
+    "PRODUCT NAME QUALITY: Choose a precise, useful asset name that identifies what the physical product actually is and what it does (for example, USB-C multiport HDMI adapter, not merely Adapter or USB-C). Use the clearest product/packaging text together with visible ports, connectors, shape and function. Include a brand in the name only when the brand is clearly confirmed; otherwise keep the brand separate as White Label. Do not copy marketing slogans, compatibility lists, colour names or generic packaging headings as the product name. If the exact model is unclear, use a descriptive product type rather than inventing a model. If images disagree, favour the clearest direct view of the item or its product packaging and add a note about uncertainty.",
     "If the images show packaging, use its printed product name and claims as packaging evidence, not as independently verified specifications. Clearly label packaging claims in description or notes. Do not claim that packaging specifications have been tested or verified.",
     "If images include several views of the same item, combine evidence. If they include supporting receipt, invoice, warranty card, or serial label, use those only for the fields they directly support. Ignore screenshot contents when extracting physical asset details.",
     "Manufacturer/brand: populate only when a manufacturer name or logo is clearly visible on the physical item or its packaging. A generic product description is not a manufacturer. Terms such as USB-C, Type-C, HDMI, Bluetooth, Wi-Fi, 8-in-1, adapter, hub, charger and connector names are product/technology descriptors, NEVER brands. If the actual manufacturer is absent, unreadable, ambiguous or not confidently identifiable, set brand to exactly White Label. Do not guess a manufacturer.",
@@ -232,7 +233,7 @@ async function extractFromImages(request, env) {
   };
 
   let extracted = null;
-  let usedFallback = true;
+  let usedFallback = false;
   const failures = [];
   const merged = { notes: [], confidence: null };
   const fieldSources = new Map();
@@ -316,7 +317,7 @@ async function extractFromImages(request, env) {
         : "The uploaded image does not appear to show an identifiable physical asset or relevant product packaging. Upload a clear photograph of the item.";
     return json({ code: "IMAGE_NOT_ASSET_PHOTO", error: guidance, imageAssessment }, 422);
   }
-  if (usedFallback) clean.notes.unshift("TraceHub analysed the images individually after the combined scan was incomplete. Review the suggested fields and resolve any conflicts.");
+
   if (clean.purchasePriceCurrency && String(clean.purchasePriceCurrency).toUpperCase() !== "USD" && clean.purchasePrice != null) {
     clean.purchasePriceOriginal = clean.purchasePrice;
     clean.notes.push(`Receipt amount is in ${clean.purchasePriceCurrency}. TraceHub stores values in USD, so the receipt amount was not copied into the USD purchase-price field. Convert it to USD before entering it.`);
