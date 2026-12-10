@@ -600,55 +600,15 @@ This writes `cloudflare/reports/sequelize-usage.json`. It is a dependency-free s
 This document is a migration guide, not a claim that the API has already been ported.
 
 ---
+
+
 ---
 
-## ASSET IMAGE INTAKE — MULTI-IMAGE AI EXTRACTION PATCH
+## Asset registration method selection — 10 December 2026
 
-**Target branch:** `cloudflare-deployment`  
-**Status:** Staging implementation; verify the live build and AI inference before production use.
+The asset registration page now starts with two mutually exclusive entry choices:
 
-### Purpose
-Allow a company user to upload several photographs of one asset (for example, the asset itself,
-its serial/nameplate label, and its purchase receipt). The Worker sends the images to a
-vision-capable model and returns suggested field values for the existing asset registration
-form. The user must review the suggestions and submit the form; scanning does not register an
-asset automatically.
+1. **AI-assisted registration** — opens the existing multi-image intake workflow. Users can upload asset photographs and purchase evidence, run the extraction process, review the suggested values in the asset form, correct any fields, and submit the record.
+2. **Manual registration** — opens the existing asset form without displaying the AI upload panel.
 
-### Included implementation files
-- `cloudflare/src/routes/assets.js`
-- `cloudflare/src/routes/company-api.js`
-- `cloudflare/src/index.js`
-- `cloudflare/wrangler.toml`
-- `frontend/src/pages/assets/AssetCreate.jsx`
-
-### Image and extraction constraints
-- Up to 5 images per scan.
-- JPG, PNG and WebP formats.
-- Maximum 4 MB per image and 15 MB total.
-- Extraction considers asset identity, brand/model, serial number, manufacture year,
-  condition, location clues, description, receipt amount, currency and purchase date where legible.
-- Non-USD receipt amounts must not be silently copied into the USD purchase-price field.
-- Uploaded images are processed for extraction and are not retained as asset attachments.
-
-### Cloudflare configuration
-The Worker expects a Workers AI binding named `AI` and uses
-`@cf/meta/llama-3.2-11b-vision-instruct`. Enable Workers AI and accept any required model
-terms before testing inference.
-
-### Apply and verify
-1. Extract this patch into the root of `cloudflare-deployment`, preserving paths and replacing
-   the listed files.
-2. Commit only to `cloudflare-deployment`; do not merge into `main`.
-3. Allow the staging Pages and staging Worker builds to complete.
-4. Open the staging app and choose **Assets → Add asset**.
-5. Upload an asset image and its receipt, then run the scan.
-6. Verify every populated field against the images, especially serial number, purchase date,
-   amount and currency.
-7. Submit only after review, then confirm the asset appears in the list and detail view.
-
-### Validation status and limitations
-A successful deployment confirms that the Worker bundle was uploaded; it does not prove that
-Workers AI inference, extraction accuracy, or the complete registration workflow works end to
-end. Those remain staging tests. Images are not permanently stored as attachments. QR
-generation and other asset workflows should be tested separately.
-
+A **Change registration method** control returns the user to the choice screen. The initial state is deliberately unselected, so the AI upload area and manual form are not shown together by default. This is a frontend navigation/presentation change; it does not alter the extraction API, upload limits, asset schema, or registration endpoint.

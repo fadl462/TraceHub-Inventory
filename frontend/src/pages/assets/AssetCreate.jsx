@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { Sparkles, ChevronDown, ChevronUp, ImagePlus, X, LoaderCircle, CheckCircle2 } from 'lucide-react';
+import { Sparkles, ChevronDown, ChevronUp, ImagePlus, X, LoaderCircle, CheckCircle2, ClipboardList, ArrowLeft } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Select } from '../../components/ui';
 import { COLOR_NAMES } from '../../utils/colorList';
@@ -13,6 +13,7 @@ export default function AssetCreate() {
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [registrationMode, setRegistrationMode] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [imageFiles, setImageFiles] = useState([]);
   const [scanningImages, setScanningImages] = useState(false);
@@ -138,14 +139,52 @@ export default function AssetCreate() {
     }
   };
 
+  if (!registrationMode) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-6">
+        <div>
+          <h1 className="text-xl font-bold text-ink">{t('assetCreate.title')}</h1>
+          <p className="text-sm text-ink/60 mt-0.5">Choose how you want to register your asset.</p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setRegistrationMode('ai')}
+            className="group flex min-h-52 flex-col items-start rounded-2xl border-2 border-primary-200 bg-white p-5 text-left transition hover:border-secondary hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
+          >
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent-dark"><Sparkles size={22} /></span>
+            <span className="text-base font-semibold text-ink">AI-assisted registration</span>
+            <span className="mt-2 text-sm leading-6 text-ink/60">Upload asset photographs, nameplates, serial labels and purchase receipts. TraceHub will extract the details and prepare the asset record for your review.</span>
+            <span className="mt-auto pt-4"><span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">Recommended</span></span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setRegistrationMode('manual')}
+            className="group flex min-h-52 flex-col items-start rounded-2xl border border-primary-100 bg-white p-5 text-left transition hover:border-secondary hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
+          >
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50 text-ink"><ClipboardList size={22} /></span>
+            <span className="text-base font-semibold text-ink">Manual registration</span>
+            <span className="mt-2 text-sm leading-6 text-ink/60">Complete the existing asset registration form yourself, entering the asset details directly.</span>
+            <span className="mt-auto pt-4"><span className="inline-flex rounded-full bg-primary-100 px-2.5 py-1 text-xs font-medium text-ink/70">Existing method</span></span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
+        <button type="button" onClick={() => setRegistrationMode(null)} className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-link hover:text-secondary">
+          <ArrowLeft size={16} /> Change registration method
+        </button>
         <h1 className="text-xl font-bold text-ink">{t('assetCreate.title')}</h1>
-        <p className="text-sm text-ink/60 mt-0.5">A QR code and AI-estimated disposal timeline will be generated automatically.</p>
+        <p className="text-sm text-ink/60 mt-0.5">{registrationMode === 'ai' ? 'Upload images to prepare the asset details, then review and complete the record.' : 'Enter the asset details below to register it.'}</p>
       </div>
 
-      <Card className="p-5 space-y-4 border border-primary-100">
+      {registrationMode === 'ai' && <Card className="p-5 space-y-4 border border-primary-100">
         <div className="flex items-start gap-3">
           <div className="rounded-xl bg-accent/10 p-2.5 text-accent-dark"><ImagePlus size={21} /></div>
           <div className="min-w-0 flex-1">
@@ -185,7 +224,7 @@ export default function AssetCreate() {
         )}
         {scanCurrencyNotice && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{scanCurrencyNotice}</p>}
         {scanNotes.length > 0 && <ul className="list-disc space-y-1 pl-5 text-xs text-ink/65">{scanNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
-      </Card>
+      </Card>}
 
       <form onSubmit={onSubmit}>
         <Card className="p-6 space-y-5">
