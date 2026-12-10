@@ -1,6 +1,6 @@
-
 import { verifyJwt } from "../auth/jwt.js";
 import { accessSessionIsActive } from "../auth/session-tokens.js";
+import { handleAssetsApi } from "./assets.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -209,6 +209,8 @@ export async function handleCompanyApi(request, env, url) {
   const isFaq = url.pathname === "/api/faqs";
   const user = isFaq ? null : await authenticatedUser(request, env);
   if (!isFaq && !user) return json({ error: "Authentication required" }, 401);
+  const assetResponse = await handleAssetsApi(request, env, url, user);
+  if (assetResponse) return assetResponse;
   if (url.pathname.startsWith("/api/reports/")) return handleReports(request, env, url, user);
   if (url.pathname.startsWith("/api/notifications")) return handleNotifications(request, env, url, user);
   if (isFaq) return handleFaqs(request, env, url);

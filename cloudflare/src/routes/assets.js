@@ -1,0 +1,252 @@
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+});
+const makeTag = () => `TH-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+const assetSelect = `SELECT a.*, c.name AS categoryName, c.description AS categoryDescription,
+  l.name AS locationName, l.address AS locationAddress
+  FROM assets a LEFT JOIN asset_categories c ON c.id = a.categoryId
+  LEFT JOIN locations l ON l.id = a.currentLocationId`;
+function presentAsset(row) {
+  if (!row) return null;
+  const { categoryName, categoryDescription, locationName, locationAddress, ...asset } = row;
+  return {
+    ...asset,
+    AssetCategory: asset.categoryId ? { id: asset.categoryId, name: categoryName, description: categoryDescription } : null,
+    Location: asset.currentLocationId ? { id: asset.currentLocationId, name: locationName, address: locationAddress } : null,
+  };
+}
+async function listCategories(env, user) {
+  const { results = [] } = await env.DB.prepare(`SELECT c.id,c.companyId,c.name,c.description,c.isGlobal,
+    p.usefulLifeYears,p.scrapValuePercent FROM asset_categories c
+    LEFT JOIN depreciation_profiles p ON p.categoryId=c.id
+    WHERE c.companyId=? OR c.isGlobal=1 ORDER BY c.name COLLATE NOCASE`).bind(user.companyId).all();
+  return json({ categories: results.map(c => ({
+    id: c.id, companyId: c.companyId, name: c.name, description: c.description, isGlobal: Boolean(c.isGlobal),
+    DepreciationProfile: c.usefulLifeYears == null ? null : {
+      usefulLifeYears: Number(c.usefulLifeYears), scrapValuePercent: Number(c.scrapValuePercent),
+    },
+  })) });
+}
+async function listLocations(env, user) {
+  const { results = [] } = await env.DB.prepare(`SELECT * FROM locations
+    WHERE companyId=? AND COALESCE(isActive,1)=1 ORDER BY name COLLATE NOCASE`).bind(user.companyId).all();
+  return json({ locations: results });
+}
+async function listAssets(env, url, user) {
+  const clauses = ["a.companyId=?", "COALESCE(a.isArchived,0)=0"];
+  const values = [user.companyId];
+  for (const [key, column] of [["status", "a.status"], ["categoryId", "a.categoryId"], ["locationId", "a.currentLocationId"]]) {
+    const value = url.searchParams.get(key);
+    if (value) { clauses.push(`${column}=?`); values.push(value); }
+  }
+  const search = url.searchParams.get("search");
+  if (search) {
+    clauses.push("(a.name LIKE ? OR a.assetTag LIKE ? OR a.serialNumber LIKE ? OR a.brand LIKE ? OR a.model LIKE ?)");
+    const term = `%${search.slice(0, 100)}%`;
+    values.push(term, term, term, term, term);
+  }
+  const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize")) || 25));
+  const where = clauses.join(" AND ");
+  const [rows, count] = await Promise.all([
+    env.DB.prepare(`${assetSelect} WHERE ${where} ORDER BY a.createdAt DESC LIMIT ? OFFSET ?`)
+      .bind(...values, pageSize, (page - 1) * pageSize).all(),
+    env.DB.prepare(`SELECT COUNT(*) AS total FROM assets a WHERE ${where}`).bind(...values).first(),
+  ]);
+  const total = Number(count?.total || 0);
+  return json({ assets: (rows.results || []).map(presentAsset), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+}
+async function createAsset(request, env, user) {
+  if (!user.companyId) return json({ error: "Company context required" }, 403);
+  if (!["company_admin", "manager", "staff", "super_admin"].includes(user.role)) return json({ error: "Not authorized" }, 403);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+  if (!body || !String(body.name || "").trim()) return json({ error: "Asset name is required" }, 400);
+  const plan = await env.DB.prepare(`SELECT p.assetLimit FROM subscriptions s
+    JOIN subscription_plans p ON p.id=s.planId WHERE s.companyId=?
+    AND s.status IN ('trialing','active') ORDER BY s.createdAt DESC LIMIT 1`).bind(user.companyId).first();
+  const limit = Math.max(1, Number(plan?.assetLimit ?? env.TRIAL_ASSET_LIMIT ?? 10));
+  const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM assets WHERE companyId=? AND COALESCE(isArchived,0)=0")
+    .bind(user.companyId).first();
+  if (Number(count?.total || 0) >= limit) return json({ error: `Your current plan allows ${limit} assets. Upgrade your plan to register more.` }, 403);
+  let profile = null;
+  if (body.categoryId) {
+    const category = await env.DB.prepare("SELECT id FROM asset_categories WHERE id=? AND (companyId=? OR isGlobal=1) LIMIT 1")
+      .bind(body.categoryId, user.companyId).first();
+    if (!category) return json({ error: "Selected category is unavailable" }, 400);
+    profile = await env.DB.prepare("SELECT usefulLifeYears,scrapValuePercent FROM depreciation_profiles WHERE categoryId=? LIMIT 1")
+      .bind(body.categoryId).first();
+  }
+  if (body.currentLocationId) {
+    const location = await env.DB.prepare("SELECT id FROM locations WHERE id=? AND companyId=? AND COALESCE(isActive,1)=1 LIMIT 1")
+      .bind(body.currentLocationId, user.companyId).first();
+    if (!location) return json({ error: "Selected location is unavailable" }, 400);
+  }
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  const price = body.purchasePrice === "" || body.purchasePrice == null ? null : Number(body.purchasePrice);
+  if (price !== null && (!Number.isFinite(price) || price < 0)) return json({ error: "Purchase price must be valid" }, 400);
+  const rawYear = body.manufactureYear === "" || body.manufactureYear == null ? null : Number(body.manufactureYear);
+  const manufactureYear = Number.isFinite(rawYear) ? rawYear : null;
+  const life = Math.max(0.1, Number(profile?.usefulLifeYears) || 5);
+  const scrap = price === null ? null : price * Math.min(100, Math.max(0, Number(profile?.scrapValuePercent ?? 10))) / 100;
+  const age = manufactureYear ? Math.max(0, new Date().getUTCFullYear() - manufactureYear) : 0;
+  const currentValue = price === null ? null : Math.max(scrap, price - (price - scrap) * Math.min(age / life, 1));
+  const disposalDate = manufactureYear ? `${manufactureYear + Math.ceil(life)}-12-31` : (body.purchaseDate ? new Date(new Date(body.purchaseDate).getTime() + life * 31557600000).toISOString().slice(0, 10) : null);
+  const fields = {
+    id, companyId: user.companyId, categoryId: body.categoryId || null,
+    assetTag: makeTag(), qrToken: crypto.randomUUID(), name: String(body.name).trim(),
+    description: body.description || null, serialNumber: body.serialNumber || null,
+    brand: body.brand || null, model: body.model || null, color: body.color || null,
+    manufactureYear, purchaseDate: body.purchaseDate || null, purchasePrice: price, currency: "USD",
+    condition: body.condition || "good", currentLocationId: body.currentLocationId || null,
+    freeTextLocation: body.freeTextLocation || null, supplier: body.supplier || null,
+    warrantyExpiry: body.warrantyExpiry || null, depreciationMethod: body.depreciationMethod || "straight_line",
+    unitsProductionCapacity: body.unitsProductionCapacity || null, customDepreciationFormula: body.customDepreciationFormula || null,
+    hoursUsed: body.hoursUsed || 0, usageIntensity: body.usageIntensity || "normal", maintenanceCount: body.maintenanceCount || 0,
+    repairCount: body.repairCount || 0, failureCount: body.failureCount || 0,
+    inspectionScore: body.inspectionScore || null, lastMaintenanceDate: body.lastMaintenanceDate || null,
+    maintenanceIntervalDaysOverride: body.maintenanceIntervalDaysOverride || null,
+    maintenanceCostTotal: body.maintenanceCostTotal || 0, repairCostTotal: body.repairCostTotal || 0,
+    currentMarketValue: body.currentMarketValue || null, currentReplacementCost: body.currentReplacementCost || null,
+    assetReliability: body.assetReliability || null, maintenanceCompliance: body.maintenanceCompliance || null,
+    criticalityScore: body.criticalityScore || 50, corrosionRisk: body.corrosionRisk || "low",
+    dustExposure: body.dustExposure || "low", resaleDemand: body.resaleDemand || "moderate",
+    aiUsefulLifeYears: life, aiScrapValue: scrap, aiEstimatedCurrentValue: currentValue,
+    aiSuggestedDisposalDate: disposalDate, aiLastCalculatedAt: now,
+    status: "available", isArchived: 0, createdAt: now, updatedAt: now,
+  };
+  const columns = Object.keys(fields);
+  await env.DB.prepare(`INSERT INTO assets (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`)
+    .bind(...columns.map(key => fields[key])).run();
+  if (fields.currentLocationId) {
+    await env.DB.prepare(`INSERT INTO asset_location_events
+      (id,assetId,locationId,scannedByUserId,eventType,note,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?)`)
+      .bind(crypto.randomUUID(), id, fields.currentLocationId, user.id, "manual_update", "Initial registration location", now, now).run();
+  }
+  try {
+    await env.DB.prepare(`INSERT INTO audit_logs (id,companyId,userId,action,entityType,entityId,after,createdAt)
+      VALUES (?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), user.companyId, user.id, "asset.create", "Asset", id,
+      JSON.stringify({ name: fields.name, assetTag: fields.assetTag }), now).run();
+  } catch (error) { console.warn("Asset audit log skipped", error?.message || ""); }
+  const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? LIMIT 1`).bind(id, user.companyId).first();
+  return json({ asset: presentAsset(row) }, 201);
+}
+function toBase64(bytes) {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+  return btoa(binary);
+}
+function parseModelJson(value) {
+  const text = String(value || "").trim();
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("No structured JSON returned");
+  return JSON.parse(text.slice(start, end + 1));
+}
+async function extractFromImages(request, env) {
+  if (!env.AI) return json({ error: "Workers AI is not enabled for this staging Worker." }, 503);
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: "Send images using multipart form data." }, 400); }
+  const files = form.getAll("images").filter(file => file && typeof file.arrayBuffer === "function" && file.size > 0);
+  if (!files.length) return json({ error: "Select at least one asset image or receipt." }, 400);
+  if (files.length > 5) return json({ error: "A maximum of 5 images can be scanned at once." }, 400);
+  let totalBytes = 0;
+  const imageParts = [];
+  for (const file of files) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return json({ error: "Supported formats are JPG, PNG and WebP." }, 415);
+    if (file.size > 4 * 1024 * 1024) return json({ error: "Each image must be 4 MB or smaller." }, 413);
+    totalBytes += file.size;
+    if (totalBytes > 15 * 1024 * 1024) return json({ error: "Combined image size must not exceed 15 MB." }, 413);
+    const base64 = toBase64(new Uint8Array(await file.arrayBuffer()));
+    imageParts.push({ type: "image_url", image_url: { url: `data:${file.type};base64,${base64}` } });
+  }
+  const prompt = [
+    "Inspect all images together. They may show an asset, nameplate, receipt, invoice or warranty card.",
+    "Extract only visible evidence. Prefer the receipt for the final amount paid and purchase date; prefer the physical label for brand, model and serial number. Mention conflicts; never guess.",
+    "Return ONLY JSON with keys: name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (final paid total only), purchasePriceCurrency (ISO code), condition (new/good/fair/poor/damaged), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array). Use null when uncertain.",
+    "Do not confuse subtotal, tax, discount or balance due with amount paid. Preserve currency such as USD or GHS. Never invent values.",
+  ].join("\n");
+  try {
+    const result = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
+      messages: [
+        { role: "system", content: "Extract inventory fields accurately from images. Return JSON only." },
+        { role: "user", content: [{ type: "text", text: prompt }, ...imageParts] },
+      ], max_tokens: 900, temperature: 0.1,
+    });
+    const modelText = typeof result === "string" ? result : (result?.response || result?.result || result?.generated_text || "");
+    const extracted = parseModelJson(modelText);
+    const allowed = ["name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "purchasePriceCurrency", "condition", "supplier", "warrantyExpiry", "description", "confidence", "notes"];
+    const clean = {};
+    for (const key of allowed) if (extracted[key] !== undefined) clean[key] = extracted[key];
+    if (clean.purchasePriceCurrency && String(clean.purchasePriceCurrency).toUpperCase() !== "USD") {
+      clean.purchasePriceOriginal = clean.purchasePrice;
+      clean.notes = [...(Array.isArray(clean.notes) ? clean.notes : []),
+        `Receipt amount is in ${clean.purchasePriceCurrency}. TraceHub stores values in USD, so this amount was not copied into the USD purchase-price field.`];
+      clean.purchasePrice = null;
+    }
+    return json({ extracted: clean, filesAnalyzed: files.length });
+  } catch (error) {
+    console.error("Asset image extraction failed", error?.message || "unknown error");
+    return json({ error: "Images could not be read clearly. Try sharper photos with the asset label and receipt total visible." }, 502);
+  }
+}
+export async function handleAssetsApi(request, env, url, user) {
+  if (url.pathname === "/api/assets/extract" && request.method === "POST") return extractFromImages(request, env);
+  if (url.pathname === "/api/categories" && request.method === "GET") return listCategories(env, user);
+  if (url.pathname === "/api/locations" && request.method === "GET") return listLocations(env, user);
+  if (url.pathname === "/api/assets" && request.method === "GET") return listAssets(env, url, user);
+  if (url.pathname === "/api/assets" && request.method === "POST") return createAsset(request, env, user);
+
+  const historyMatch = url.pathname.match(/^\/api\/locations\/history\/([^/]+)$/);
+  if (historyMatch && request.method === "GET") {
+    const asset = await env.DB.prepare("SELECT id FROM assets WHERE id=? AND companyId=?").bind(historyMatch[1], user.companyId).first();
+    if (!asset) return json({ error: "Asset not found" }, 404);
+    const { results = [] } = await env.DB.prepare(`SELECT e.*,l.name AS locationName,u.firstName,u.lastName
+      FROM asset_location_events e LEFT JOIN locations l ON l.id=e.locationId
+      LEFT JOIN users u ON u.id=e.scannedByUserId WHERE e.assetId=? ORDER BY e.createdAt DESC LIMIT 100`).bind(historyMatch[1]).all();
+    return json({ events: results.map(e => ({ ...e, Location: e.locationId ? { id: e.locationId, name: e.locationName } : null,
+      scannedBy: e.scannedByUserId ? { firstName: e.firstName, lastName: e.lastName } : null })) });
+  }
+  const qrMatch = url.pathname.match(/^\/api\/assets\/([^/]+)\/qr$/);
+  if (qrMatch && request.method === "GET") {
+    const asset = await env.DB.prepare("SELECT id,assetTag,qrToken FROM assets WHERE id=? AND companyId=?").bind(qrMatch[1], user.companyId).first();
+    return asset ? json({ qrDataUrl: null, assetTag: asset.assetTag, qrToken: asset.qrToken }) : json({ error: "Asset not found" }, 404);
+  }
+  const inspectionMatch = url.pathname.match(/^\/api\/assets\/([^/]+)\/inspections$/);
+  if (inspectionMatch && request.method === "GET") {
+    const asset = await env.DB.prepare("SELECT id FROM assets WHERE id=? AND companyId=?").bind(inspectionMatch[1], user.companyId).first();
+    if (!asset) return json({ error: "Asset not found" }, 404);
+    const { results = [] } = await env.DB.prepare("SELECT * FROM asset_inspections WHERE assetId=? ORDER BY inspectedAt DESC,createdAt DESC").bind(inspectionMatch[1]).all();
+    return json({ inspections: results });
+  }
+  if (inspectionMatch && request.method === "POST") {
+    const asset = await env.DB.prepare("SELECT id FROM assets WHERE id=? AND companyId=?").bind(inspectionMatch[1], user.companyId).first();
+    if (!asset) return json({ error: "Asset not found" }, 404);
+    let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+    const score = Number(body?.score);
+    if (!Number.isFinite(score) || score < 0 || score > 100) return json({ error: "Inspection score must be between 0 and 100" }, 400);
+    const now = new Date().toISOString();
+    await env.DB.prepare(`INSERT INTO asset_inspections (id,assetId,inspectedByUserId,score,condition,notes,inspectedAt,createdAt,updatedAt)
+      VALUES (?,?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), inspectionMatch[1], user.id, score, body.condition || null, body.notes || null, now, now, now).run();
+    await env.DB.prepare("UPDATE assets SET inspectionScore=?,condition=COALESCE(?,condition),intelligenceLastCalculatedAt=?,updatedAt=? WHERE id=? AND companyId=?")
+      .bind(score, body.condition || null, now, now, inspectionMatch[1], user.companyId).run();
+    return json({ success: true }, 201);
+  }
+  const timelineMatch = url.pathname.match(/^\/api\/assets\/([^/]+)\/timeline$/);
+  if (timelineMatch && request.method === "GET") {
+    const row = await env.DB.prepare("SELECT id,name,status,purchaseDate,purchasePrice,currency,warrantyExpiry,createdAt FROM assets WHERE id=? AND companyId=?").bind(timelineMatch[1], user.companyId).first();
+    if (!row) return json({ error: "Asset not found" }, 404);
+    const events = [];
+    if (row.purchaseDate) events.push({ date: row.purchaseDate, type: "purchased", title: "Purchased", detail: `${row.currency || "USD"} ${Number(row.purchasePrice || 0).toLocaleString()}` });
+    if (row.warrantyExpiry) events.push({ date: row.warrantyExpiry, type: "warranty", title: "Warranty expiry", detail: "Recorded warranty expiry date" });
+    events.push({ date: row.createdAt || new Date().toISOString(), type: "current", title: "Asset registered", detail: row.status || "available" });
+    return json({ events: events.sort((a,b) => new Date(b.date) - new Date(a.date)) });
+  }
+  const match = url.pathname.match(/^\/api\/assets\/([^/]+)$/);
+  if (match && request.method === "GET") {
+    const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? AND COALESCE(a.isArchived,0)=0 LIMIT 1`).bind(match[1], user.companyId).first();
+    return row ? json({ asset: presentAsset(row) }) : json({ error: "Asset not found" }, 404);
+  }
+  return null;
+}

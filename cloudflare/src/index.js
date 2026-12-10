@@ -237,7 +237,7 @@ export default {
     let response;
     if (url.pathname === "/health" || url.pathname === "/api/health") {
       response = json({ status: "ok", service: "tracehub-inventory-api-staging" });
-    } else if (url.pathname.startsWith("/api/reports/") || url.pathname.startsWith("/api/notifications") || url.pathname === "/api/faqs") {
+    } else if (url.pathname.startsWith("/api/reports/") || url.pathname.startsWith("/api/notifications") || url.pathname === "/api/faqs" || url.pathname.startsWith("/api/assets") || url.pathname === "/api/categories" || url.pathname.startsWith("/api/locations")) {
       try { response = await handleCompanyApi(request, env, url); }
       catch (error) {
         console.error("Company API request failed", url.pathname, error?.message || "unknown error");

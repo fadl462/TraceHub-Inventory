@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { Sparkles, ChevronDown, ChevronUp, ImagePlus, X, LoaderCircle, CheckCircle2 } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Select } from '../../components/ui';
 import { COLOR_NAMES } from '../../utils/colorList';
@@ -14,6 +14,11 @@ export default function AssetCreate() {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [imageFiles, setImageFiles] = useState([]);
+  const [scanningImages, setScanningImages] = useState(false);
+  const [scanNotes, setScanNotes] = useState([]);
+  const [scanConfidence, setScanConfidence] = useState(null);
+  const [scanCurrencyNotice, setScanCurrencyNotice] = useState('');
   const [form, setForm] = useState({
     name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
     manufactureYear: '', purchaseDate: '', purchasePrice: '', condition: 'good',
@@ -32,6 +37,87 @@ export default function AssetCreate() {
     client.get('/categories').then(({ data }) => setCategories(data.categories));
     client.get('/locations').then(({ data }) => setLocations(data.locations));
   }, []);
+
+  useEffect(() => () => imageFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [imageFiles]);
+
+  const onImageSelection = (event) => {
+    const incoming = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!incoming.length) return;
+    const combined = [...imageFiles.map((item) => item.file), ...incoming];
+    if (combined.length > 5) {
+      toast.error('You can scan up to 5 images at a time.');
+      return;
+    }
+    if (incoming.some((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) {
+      toast.error('Use JPG, PNG or WebP images.');
+      return;
+    }
+    if (incoming.some((file) => file.size > 4 * 1024 * 1024) || combined.reduce((sum, file) => sum + file.size, 0) > 15 * 1024 * 1024) {
+      toast.error('Each image must be 4 MB or smaller and all images together must not exceed 15 MB.');
+      return;
+    }
+    setImageFiles((current) => [...current, ...incoming.map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
+    setScanNotes([]);
+    setScanConfidence(null);
+    setScanCurrencyNotice('');
+  };
+
+  const removeImage = (index) => {
+    setImageFiles((current) => current.filter((_, i) => i !== index));
+    setScanNotes([]);
+    setScanConfidence(null);
+  };
+
+  const scanAssetImages = async () => {
+    if (!imageFiles.length || scanningImages) return;
+    setScanningImages(true);
+    try {
+      const payload = new FormData();
+      imageFiles.forEach(({ file }) => payload.append('images', file));
+      const { data } = await client.post('/assets/extract', payload, { timeout: 90000 });
+      const extracted = data.extracted || {};
+      const matchedCategory = extracted.categoryName
+        ? categories.find((category) => category.name.toLowerCase() === String(extracted.categoryName).toLowerCase())
+        : null;
+      const updates = {
+        name: extracted.name,
+        brand: extracted.brand,
+        model: extracted.model,
+        color: extracted.color,
+        serialNumber: extracted.serialNumber,
+        manufactureYear: extracted.manufactureYear,
+        purchaseDate: extracted.purchaseDate,
+        condition: extracted.condition,
+        supplier: extracted.supplier,
+        warrantyExpiry: extracted.warrantyExpiry,
+        description: extracted.description,
+      };
+      if (matchedCategory) updates.categoryId = matchedCategory.id;
+      if (String(extracted.purchasePriceCurrency || '').toUpperCase() === 'USD' && extracted.purchasePrice != null) {
+        updates.purchasePrice = String(extracted.purchasePrice);
+      }
+      setForm((current) => {
+        const next = { ...current };
+        Object.entries(updates).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== '') next[key] = String(value);
+        });
+        return next;
+      });
+      const notes = Array.isArray(extracted.notes) ? extracted.notes : [];
+      if (extracted.categoryName && !matchedCategory) notes.push(`Detected category “${extracted.categoryName}”, but it is not in your category list. Please select one manually.`);
+      setScanNotes(notes);
+      setScanConfidence(Number.isFinite(Number(extracted.confidence)) ? Number(extracted.confidence) : null);
+      setScanCurrencyNotice(extracted.purchasePriceCurrency && String(extracted.purchasePriceCurrency).toUpperCase() !== 'USD'
+        ? `The receipt shows ${extracted.purchasePriceCurrency} ${extracted.purchasePriceOriginal ?? extracted.purchasePrice ?? ''}. The purchase price was left blank because this workspace records values in USD. Convert it to USD before entering it.`
+        : '');
+      toast.success('Image scan complete. Review the suggested details before registering.');
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Could not scan these images. Please try clearer photos.');
+    } finally {
+      setScanningImages(false);
+    }
+  };
 
   const selectedCategory = categories.find((c) => c.id === form.categoryId);
   const profile = selectedCategory?.DepreciationProfile;
@@ -58,6 +144,48 @@ export default function AssetCreate() {
         <h1 className="text-xl font-bold text-ink">{t('assetCreate.title')}</h1>
         <p className="text-sm text-ink/60 mt-0.5">A QR code and AI-estimated disposal timeline will be generated automatically.</p>
       </div>
+
+      <Card className="p-5 space-y-4 border border-primary-100">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl bg-accent/10 p-2.5 text-accent-dark"><ImagePlus size={21} /></div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold text-ink">Register from images with AI</h2>
+            <p className="mt-1 text-sm text-ink/60">Upload photos of the asset, its nameplate or serial label, and the purchase receipt. TraceHub will read the images together and suggest the form details.</p>
+          </div>
+        </div>
+        <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary-200 bg-primary-50/40 px-4 py-5 text-center hover:border-secondary hover:bg-primary-50">
+          <ImagePlus size={22} className="mb-2 text-link" />
+          <span className="text-sm font-semibold text-ink">Choose asset and receipt images</span>
+          <span className="mt-1 text-xs text-ink/50">JPG, PNG or WebP · Up to 5 images · 4 MB each</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={onImageSelection} />
+        </label>
+        {imageFiles.length > 0 && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {imageFiles.map((item, index) => (
+                <div key={`${item.file.name}-${index}`} className="relative overflow-hidden rounded-lg border border-primary-100 bg-white">
+                  <img src={item.preview} alt={`Selected asset image ${index + 1}`} className="h-24 w-full object-cover" />
+                  <button type="button" onClick={() => removeImage(index)} aria-label={`Remove ${item.file.name}`} className="absolute right-1 top-1 rounded-full bg-white/95 p-1 text-ink shadow"><X size={14} /></button>
+                  <p className="truncate px-2 py-1.5 text-[11px] text-ink/60">{item.file.name}</p>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-ink/50">Include a clear photo of the receipt total or amount paid.</p>
+              <Button type="button" onClick={scanAssetImages} disabled={scanningImages}>
+                {scanningImages ? <><LoaderCircle size={15} className="mr-2 animate-spin" />Scanning images…</> : <><Sparkles size={15} className="mr-2" />Scan and fill fields</>}
+              </Button>
+            </div>
+          </div>
+        )}
+        {scanConfidence !== null && (
+          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <CheckCircle2 size={16} /> Scan complete · AI-reported confidence {Math.round(scanConfidence)}% · Check every field before saving.
+          </div>
+        )}
+        {scanCurrencyNotice && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{scanCurrencyNotice}</p>}
+        {scanNotes.length > 0 && <ul className="list-disc space-y-1 pl-5 text-xs text-ink/65">{scanNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
+      </Card>
 
       <form onSubmit={onSubmit}>
         <Card className="p-6 space-y-5">
