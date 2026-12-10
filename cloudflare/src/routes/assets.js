@@ -138,14 +138,45 @@ function toBase64(bytes) {
   return btoa(binary);
 }
 function parseModelJson(value) {
-  const text = String(value || "").trim();
+  const text = String(value || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("No structured JSON returned");
+  if (start < 0 || end <= start) throw new Error("The AI model returned no structured asset details.");
   return JSON.parse(text.slice(start, end + 1));
 }
+function modelResponseText(result) {
+  if (typeof result === "string") return result;
+  if (typeof result?.response === "string") return result.response;
+  if (typeof result?.result === "string") return result.result;
+  if (typeof result?.generated_text === "string") return result.generated_text;
+  if (typeof result?.result?.response === "string") return result.result.response;
+  if (Array.isArray(result?.choices)) return result.choices[0]?.message?.content || result.choices[0]?.text || "";
+  return "";
+}
+function aiFailureMessage(error) {
+  const message = String(error?.message || error || "");
+  if (/license|acceptable use|meta.*agree|agree.*meta|terms of service/i.test(message)) {
+    return {
+      status: 424,
+      code: "AI_MODEL_LICENSE_REQUIRED",
+      error: "TraceHub's image-reading model has not yet been enabled for this Cloudflare account. In Cloudflare, open Workers AI and accept Meta's licence for Llama 3.2 11B Vision Instruct, then retry the scan. Your selected images are still available.",
+    };
+  }
+  if (/binding|not enabled|not found/i.test(message)) {
+    return {
+      status: 503,
+      code: "AI_SERVICE_UNAVAILABLE",
+      error: "The image-reading service is not available on this staging Worker. Check that the Workers AI binding is enabled, then retry.",
+    };
+  }
+  return {
+    status: 502,
+    code: "AI_EXTRACTION_FAILED",
+    error: "TraceHub could not extract readable asset details from these images this time. Your images remain selected. Please retry, or complete the fields manually.",
+  };
+}
 async function extractFromImages(request, env) {
-  if (!env.AI) return json({ error: "Workers AI is not enabled for this staging Worker." }, 503);
+  if (!env.AI) return json({ code: "AI_SERVICE_UNAVAILABLE", error: "Workers AI is not enabled for this staging Worker." }, 503);
   let form;
   try { form = await request.formData(); } catch { return json({ error: "Send images using multipart form data." }, 400); }
   const files = form.getAll("images").filter(file => file && typeof file.arrayBuffer === "function" && file.size > 0);
@@ -164,49 +195,50 @@ async function extractFromImages(request, env) {
   }
 
   const allowed = ["name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "purchasePriceCurrency", "condition", "supplier", "warrantyExpiry", "description", "confidence", "notes"];
-  const basePrompt = [
-    "You are extracting asset details from user-submitted photographs. Treat every image as usable evidence even if it is rotated, tilted, sideways, upside down, perspective-distorted, cropped, shadowed, reflective, low contrast, or not professionally photographed.",
-    "Mentally rotate and inspect each image from more than one orientation. Read whatever is reasonably visible. Combine clues across all images; one may show the physical item, another its nameplate or serial label, and another a receipt, invoice or warranty card.",
-    "Do not reject the image set because one image is difficult to read. Extract all fields supported by any image and leave only uncertain fields null. Never invent details.",
-    "Prefer the receipt for final amount paid, currency, supplier and purchase date; prefer the physical item or label for name, brand, model, colour and serial number. Do not confuse subtotal, tax, discount or balance due with the amount actually paid. Mention conflicting evidence in notes.",
-    "Return ONLY one valid JSON object with keys: name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (final paid total only), purchasePriceCurrency (ISO code), condition (new/good/fair/poor/damaged), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array). Use null for fields that cannot be determined. Do not return markdown."
+  const prompt = [
+    "You are extracting inventory asset details from several user-submitted photographs.",
+    "Inspect every image, regardless of rotation, sideways or upside-down orientation, tilt, perspective distortion, cropping, shadow, glare, low contrast or imperfect photography. Mentally rotate each image as needed.",
+    "Combine evidence across the complete image set. Images may show the item, nameplate, serial label, receipt, invoice or warranty card. Do not reject the set because one image is difficult to read; use all readable evidence.",
+    "Prefer the physical item/nameplate for asset name, brand, model, colour and serial number. Prefer the receipt for purchase date, supplier, currency and final amount actually paid.",
+    "Do not confuse subtotal, tax, discount, deposit or balance due with the final amount paid. If the receipt does not clearly establish the amount paid, leave purchasePrice null. Preserve the receipt currency exactly using an ISO code when possible.",
+    "Never invent details. Use null for every field not supported by visible evidence. If images conflict, choose neither value and explain the conflict in notes.",
+    "Return ONLY one valid JSON object with keys: name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (final paid total only), purchasePriceCurrency (ISO code), condition (new/good/fair/poor/damaged), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array). No markdown or extra text."
   ].join("\n");
 
   const runVision = async (parts, extraPrompt = "") => {
     const result = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
       messages: [
         { role: "system", content: "You are a careful inventory data extraction assistant. Return one valid JSON object only. Partial extraction is useful; never fail because some details are unclear." },
-        { role: "user", content: [{ type: "text", text: `${basePrompt}\n${extraPrompt}` }, ...parts] },
+        { role: "user", content: [{ type: "text", text: `${prompt}\n${extraPrompt}` }, ...parts] },
       ],
-      max_tokens: 1100,
+      max_tokens: 1200,
       temperature: 0.1,
     });
-    const modelText = typeof result === "string" ? result : (result?.response || result?.result || result?.generated_text || "");
-    return parseModelJson(modelText);
+    return parseModelJson(modelResponseText(result));
   };
 
   let extracted = null;
   let usedFallback = false;
-  const extractionErrors = [];
+  const failures = [];
   try {
-    // First pass: understand the complete set together so receipt and item details can be reconciled.
     extracted = await runVision(imageParts);
   } catch (error) {
-    extractionErrors.push(error?.message || "Combined image scan did not return structured details");
+    failures.push(error);
+    // A model/account-level failure will also affect every individual retry.
+    if (/license|acceptable use|meta.*agree|agree.*meta|binding|not enabled|not found/i.test(String(error?.message || error))) {
+      const failure = aiFailureMessage(error);
+      console.error("Asset image extraction unavailable", failure.code, error?.message || "");
+      return json({ code: failure.code, error: failure.error }, failure.status);
+    }
   }
 
-  // If the combined pass struggles with a large or mixed set, retry each image separately.
-  // Partial results are merged so one difficult receipt cannot discard readable asset details.
   if (!extracted) {
     usedFallback = true;
     const merged = { notes: [], confidence: null };
     const fieldSources = new Map();
     for (let index = 0; index < imageParts.length; index += 1) {
       try {
-        const single = await runVision(
-          [imageParts[index]],
-          `This is image ${index + 1} of ${imageParts.length}. Extract any details visible in this image only. It may be a rotated, angled, cropped or imperfect photograph. Do not require a receipt or label to be present in this particular image.`
-        );
+        const single = await runVision([imageParts[index]], `This is image ${index + 1} of ${imageParts.length}. Extract any details visible in this image only. Do not assume a receipt, label or other supporting image is present.`);
         for (const key of allowed) {
           if (key === "notes" || key === "confidence") continue;
           const value = single?.[key];
@@ -218,39 +250,37 @@ async function extractFromImages(request, env) {
             merged.notes.push(`Images ${fieldSources.get(key)} and ${index + 1} show different values for ${key}. Please confirm the correct value.`);
           }
         }
-        if (Number.isFinite(Number(single?.confidence))) {
-          merged.confidence = Math.max(merged.confidence || 0, Number(single.confidence));
-        }
+        if (Number.isFinite(Number(single?.confidence))) merged.confidence = Math.max(merged.confidence || 0, Number(single.confidence));
         if (Array.isArray(single?.notes)) merged.notes.push(...single.notes);
       } catch (error) {
-        extractionErrors.push(error?.message || `Image ${index + 1} could not be fully analysed`);
+        failures.push(error);
       }
     }
     if (Object.keys(merged).some(key => !["notes", "confidence"].includes(key))) extracted = merged;
   }
 
-  // Never turn an image-quality/model parsing problem into a rejected upload.
-  // The user can still complete the asset record manually and keep all selected images in view.
   if (!extracted) {
-    extracted = {
-      notes: ["The images were accepted, but automatic reading could not confidently extract details this time. You can still complete the form manually; the images do not need to be uploaded again."],
-      confidence: 0,
-    };
+    const failure = aiFailureMessage(failures[failures.length - 1]);
+    console.error("Asset image extraction failed", failures.map(error => error?.message || "unknown error").join(" | "));
+    return json({ code: failure.code, error: failure.error }, failure.status);
   }
 
   const clean = {};
   for (const key of allowed) if (extracted[key] !== undefined) clean[key] = extracted[key];
   clean.notes = Array.isArray(clean.notes) ? clean.notes : [];
-  if (usedFallback) clean.notes.unshift("TraceHub used a separate-image fallback because the combined scan could not read the full set reliably. Review the suggested fields.");
-  if (extractionErrors.length && !clean.notes.length) clean.notes.push("Some images were difficult to analyse. Available details have still been extracted; review the form before saving.");
+  if (usedFallback) clean.notes.unshift("TraceHub analysed the images individually after the combined scan was incomplete. Review the suggested fields and resolve any conflicts.");
   if (clean.purchasePriceCurrency && String(clean.purchasePriceCurrency).toUpperCase() !== "USD" && clean.purchasePrice != null) {
     clean.purchasePriceOriginal = clean.purchasePrice;
-    clean.notes.push(`Receipt amount is in ${clean.purchasePriceCurrency}. TraceHub stores values in USD, so this amount was not copied into the USD purchase-price field.`);
+    clean.notes.push(`Receipt amount is in ${clean.purchasePriceCurrency}. TraceHub stores values in USD, so the receipt amount was not copied into the USD purchase-price field. Convert it to USD before entering it.`);
     clean.purchasePrice = null;
   }
-  const hasExtractedFields = allowed.some(key => !["notes", "confidence"].includes(key) && clean[key] !== undefined && clean[key] !== null && clean[key] !== "");
-  return json({ extracted: clean, filesAnalyzed: files.length, partial: !hasExtractedFields || usedFallback });
+  const extractedFields = allowed.filter(key => !["notes", "confidence"].includes(key) && clean[key] !== undefined && clean[key] !== null && clean[key] !== "");
+  if (!extractedFields.length) {
+    return json({ code: "NO_READABLE_FIELDS", error: "The images were received, but the AI could not identify any reliable asset details. Try a closer photo of the asset label and a clear receipt showing the amount paid." }, 422);
+  }
+  return json({ extracted: clean, filesAnalyzed: files.length, extractedFieldCount: extractedFields.length, partial: usedFallback || extractedFields.length < 8 });
 }
+
 export async function handleAssetsApi(request, env, url, user) {
   if (url.pathname === "/api/assets/extract" && request.method === "POST") return extractFromImages(request, env);
   if (url.pathname === "/api/categories" && request.method === "GET") return listCategories(env, user);

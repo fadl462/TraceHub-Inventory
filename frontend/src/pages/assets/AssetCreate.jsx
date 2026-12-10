@@ -19,6 +19,8 @@ export default function AssetCreate() {
   const [isDraggingImages, setIsDraggingImages] = useState(false);
   const imageInputRef = useRef(null);
   const [scanningImages, setScanningImages] = useState(false);
+  const [scanStage, setScanStage] = useState('');
+  const [scanFilledCount, setScanFilledCount] = useState(0);
   const [scanNotes, setScanNotes] = useState([]);
   const [scanConfidence, setScanConfidence] = useState(null);
   const [scanPartial, setScanPartial] = useState(false);
@@ -26,7 +28,7 @@ export default function AssetCreate() {
   const [form, setForm] = useState({
     name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
     manufactureYear: '', purchaseDate: '', purchasePrice: '', condition: 'good',
-    currentLocationId: '', freeTextLocation: '', description: '',
+    currentLocationId: '', freeTextLocation: '', description: '', supplier: '',
     // Intelligence Engine inputs - all optional, drive the health/failure/disposal scores
     depreciationMethod: 'straight_line', warrantyExpiry: '', currentMarketValue: '', currentReplacementCost: '',
     unitsProductionCapacity: '', customDepreciationFormula: '',
@@ -65,6 +67,7 @@ export default function AssetCreate() {
     setScanNotes([]);
     setScanConfidence(null);
     setScanPartial(false);
+    setScanFilledCount(0);
     setScanCurrencyNotice('');
   };
 
@@ -90,10 +93,15 @@ export default function AssetCreate() {
   const scanAssetImages = async () => {
     if (!imageFiles.length || scanningImages) return;
     setScanningImages(true);
+    setScanStage('Preparing your images for analysis…');
+    setScanConfidence(null);
+    setScanFilledCount(0);
     try {
       const payload = new FormData();
       imageFiles.forEach(({ file }) => payload.append('images', file));
-      const { data } = await client.post('/assets/extract', payload, { timeout: 90000 });
+      setScanStage('Reading asset labels, serial numbers and purchase receipt…');
+      const { data } = await client.post('/assets/extract', payload, { timeout: 180000 });
+      setScanStage('Matching the extracted details to the registration form…');
       const extracted = data.extracted || {};
       const matchedCategory = extracted.categoryName
         ? categories.find((category) => category.name.toLowerCase() === String(extracted.categoryName).toLowerCase())
@@ -115,6 +123,7 @@ export default function AssetCreate() {
       if (String(extracted.purchasePriceCurrency || '').toUpperCase() === 'USD' && extracted.purchasePrice != null) {
         updates.purchasePrice = String(extracted.purchasePrice);
       }
+      const filledCount = Object.values(updates).filter((value) => value !== undefined && value !== null && value !== '').length;
       setForm((current) => {
         const next = { ...current };
         Object.entries(updates).forEach(([key, value]) => {
@@ -122,21 +131,21 @@ export default function AssetCreate() {
         });
         return next;
       });
+      setScanFilledCount(filledCount);
       const notes = Array.isArray(extracted.notes) ? extracted.notes : [];
       if (extracted.categoryName && !matchedCategory) notes.push(`Detected category “${extracted.categoryName}”, but it is not in your category list. Please select one manually.`);
       setScanNotes(notes);
-      setScanConfidence(Number.isFinite(Number(extracted.confidence)) ? Number(extracted.confidence) : null);
+      const confidenceValue = Number(extracted.confidence);
+      setScanConfidence(Number.isFinite(confidenceValue) ? confidenceValue : 0);
       setScanPartial(Boolean(data.partial));
       setScanCurrencyNotice(extracted.purchasePriceCurrency && String(extracted.purchasePriceCurrency).toUpperCase() !== 'USD'
         ? `The receipt shows ${extracted.purchasePriceCurrency} ${extracted.purchasePriceOriginal ?? extracted.purchasePrice ?? ''}. The purchase price was left blank because this workspace records values in USD. Convert it to USD before entering it.`
         : '');
-      if (data.partial) {
-        toast('Images accepted. TraceHub extracted what it could; review the suggested details and complete any remaining fields.', { icon: 'ℹ️' });
-      } else {
-        toast.success('Image scan complete. Review the suggested details before registering.');
-      }
+      setScanStage('');
+      toast.success(`${filledCount} field${filledCount === 1 ? '' : 's'} prepared. Please verify every suggested detail before saving.`);
     } catch (error) {
-      toast.error(error.response?.data?.error || 'The images remain selected, but automatic scanning could not complete. You can retry or continue entering the details manually.');
+      toast.error(error.response?.data?.error || 'The images remain selected, but automatic scanning could not complete. You can retry or continue entering the details manually.', { duration: 7000 });
+      setScanStage('');
     } finally {
       setScanningImages(false);
     }
@@ -279,9 +288,23 @@ export default function AssetCreate() {
             </div>
           </div>
         )}
+        {scanningImages && (
+          <div role="status" aria-live="polite" className="overflow-hidden rounded-xl border border-primary-200 bg-primary-50/70 p-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-link shadow-sm"><LoaderCircle size={21} className="animate-spin" /></span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-ink">TraceHub AI is analysing your images</p>
+                <p className="mt-1 text-xs text-ink/65">{scanStage || 'Please keep this page open while the scan is running.'}</p>
+              </div>
+            </div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-100"><div className="h-full w-2/5 animate-pulse rounded-full bg-secondary" /></div>
+            <p className="mt-2 text-[11px] text-ink/50">Checking the asset, nameplate, serial label and receipt together. This can take a little while.</p>
+          </div>
+        )}
         {scanConfidence !== null && (
-          <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${scanPartial ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
-            <CheckCircle2 size={16} /> {scanPartial ? 'Images accepted · Partial extraction' : 'Scan complete'} · AI-reported confidence {Math.round(scanConfidence)}% · Check every field before saving.
+          <div role="status" className={`flex items-start gap-2 rounded-lg px-3 py-3 text-sm ${scanPartial ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+            <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
+            <div><p className="font-semibold">AI scan finished — {scanFilledCount} field{scanFilledCount === 1 ? '' : 's'} populated.</p><p className="mt-0.5 text-xs">Please verify every suggested value, especially the serial number, purchase date and receipt amount, and complete any blank fields before registering.</p>{scanConfidence > 0 && <p className="mt-1 text-xs">AI-reported confidence: {Math.round(scanConfidence)}%.</p>}</div>
           </div>
         )}
         {scanCurrencyNotice && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{scanCurrencyNotice}</p>}
@@ -327,6 +350,8 @@ export default function AssetCreate() {
           </div>
 
           <p className="text-xs text-ink/50 -mt-2">All asset values are recorded and reported in USD ($).</p>
+
+          <Input label="Supplier / Vendor" value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} />
 
           {profile && form.purchasePrice && (
             <div className="rounded-lg bg-accent/10 border border-accent/30 p-4 flex gap-3">
