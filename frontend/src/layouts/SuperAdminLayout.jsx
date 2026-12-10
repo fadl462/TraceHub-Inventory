@@ -111,13 +111,14 @@ export default function SuperAdminLayout() {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium text-ink/75 hover:text-link hover:border-link/40 transition-colors whitespace-nowrap"
-              style={{ borderColor: 'rgb(var(--th-border))' }}
+              className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-primary-700 text-white border border-primary-700 hover:bg-primary-800 hover:border-primary-800 transition-colors whitespace-nowrap shadow-sm"
               title="Open the public TraceHub website in a new tab"
             >
-              <ExternalLink size={16} />
-              <span className="hidden sm:inline">Visit Public Website</span>
-              <span className="sm:hidden">Website</span>
+              <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 bg-white/15">
+                <ExternalLink size={13} />
+              </span>
+              <span className="hidden sm:inline text-xs font-semibold">Visit Public Website</span>
+              <span className="sm:hidden text-xs font-semibold">Website</span>
             </a>
           </div>
           <button onClick={logout} title="Log out" aria-label="Log out" className="text-ink/60 hover:text-red-600 p-2 rounded-full hover:bg-red-50 transition-colors">
