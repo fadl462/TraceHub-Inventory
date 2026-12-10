@@ -53,7 +53,7 @@ function WelcomeInsightBanner({ overview }) {
           <Sparkles size={20} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white/70">{greeting}, {user?.firstName} \u2014 {t('dashboard.hereIsWhatsHappening', { company: company?.name })}</p>
+          <p className="text-sm font-semibold text-white/70">{greeting}, {user?.firstName} — {t('dashboard.hereIsWhatsHappening', { company: company?.name })}</p>
           {loading ? (
             <div className="h-6 w-3/4 bg-white/10 rounded animate-pulse mt-2" />
           ) : (
