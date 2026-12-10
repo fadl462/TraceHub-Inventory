@@ -7,25 +7,39 @@ import client from '../../api/client';
 import { Card, Button, Input, Select } from '../../components/ui';
 import { COLOR_NAMES } from '../../utils/colorList';
 
+const ASSET_CREATE_DRAFT_KEY = 'tracehub:asset-create:draft:v1';
+
+function readAssetCreateDraft() {
+  try {
+    const raw = window.sessionStorage.getItem(ASSET_CREATE_DRAFT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function AssetCreate() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [registrationMode, setRegistrationMode] = useState(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  // Restore the active registration method before the first render so a refresh
+  // never flashes or falls back to the method-selection screen.
+  const [initialDraft] = useState(readAssetCreateDraft);
+  const [registrationMode, setRegistrationMode] = useState(() => initialDraft?.registrationMode || null);
+  const [showAdvanced, setShowAdvanced] = useState(() => Boolean(initialDraft?.showAdvanced));
   const [imageFiles, setImageFiles] = useState([]);
   const [isDraggingImages, setIsDraggingImages] = useState(false);
   const imageInputRef = useRef(null);
   const [scanningImages, setScanningImages] = useState(false);
   const [scanStage, setScanStage] = useState('');
   const [scanFilledCount, setScanFilledCount] = useState(0);
-  const [scanNotes, setScanNotes] = useState([]);
-  const [scanConfidence, setScanConfidence] = useState(null);
-  const [scanPartial, setScanPartial] = useState(false);
-  const [scanCurrencyNotice, setScanCurrencyNotice] = useState('');
-  const [form, setForm] = useState({
+  const [scanNotes, setScanNotes] = useState(() => Array.isArray(initialDraft?.scanNotes) ? initialDraft.scanNotes : []);
+  const [scanConfidence, setScanConfidence] = useState(() => initialDraft?.scanConfidence ?? null);
+  const [scanPartial, setScanPartial] = useState(() => Boolean(initialDraft?.scanPartial));
+  const [scanCurrencyNotice, setScanCurrencyNotice] = useState(() => initialDraft?.scanCurrencyNotice || '');
+  const [form, setForm] = useState(() => ({
     name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
     manufactureYear: '', purchaseDate: '', purchasePrice: '', condition: 'good',
     currentLocationId: '', freeTextLocation: '', description: '', supplier: '',
@@ -37,7 +51,25 @@ export default function AssetCreate() {
     maintenanceCostTotal: '', repairCostTotal: '',
     usageIntensity: 'normal', assetReliability: '', maintenanceCompliance: '', criticalityScore: '',
     corrosionRisk: 'low', dustExposure: 'low', resaleDemand: 'moderate',
-  });
+    ...(initialDraft?.form && typeof initialDraft.form === 'object' ? initialDraft.form : {}),
+  }));
+
+  // Keep the current method and form values in this tab's session. This restores
+  // the same registration screen and entered details after a browser refresh.
+  useEffect(() => {
+    try {
+      if (!registrationMode) {
+        window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY);
+        return;
+      }
+      window.sessionStorage.setItem(ASSET_CREATE_DRAFT_KEY, JSON.stringify({
+        registrationMode, form, showAdvanced, scanNotes, scanConfidence, scanPartial, scanCurrencyNotice,
+        savedAt: Date.now(),
+      }));
+    } catch {
+      // Storage may be unavailable or full; registration must remain usable.
+    }
+  }, [registrationMode, form, showAdvanced, scanNotes, scanConfidence, scanPartial, scanCurrencyNotice]);
 
   useEffect(() => {
     client.get('/categories').then(({ data }) => setCategories(data.categories));
@@ -162,6 +194,7 @@ export default function AssetCreate() {
       Object.keys(payload).forEach((k) => { if (payload[k] === '') delete payload[k]; });
       const { data } = await client.post('/assets', payload);
       toast.success(t('assetCreate.assetRegisteredSuccess'));
+      try { window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY); } catch { /* ignore storage errors */ }
       navigate(`/assets/${data.asset.id}`);
     } catch (err) {
       toast.error(err.response?.data?.error || t('assetCreate.failedToRegister'));
