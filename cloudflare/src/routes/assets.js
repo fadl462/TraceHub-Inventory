@@ -191,7 +191,7 @@ async function extractFromImages(request, env) {
     totalBytes += file.size;
     if (totalBytes > 15 * 1024 * 1024) return json({ error: "Combined image size must not exceed 15 MB." }, 413);
     const base64 = toBase64(new Uint8Array(await file.arrayBuffer()));
-    imageParts.push({ type: "image_url", image_url: { url: `data:${file.type};base64,${base64}` } });
+    imageParts.push({ dataUri: `data:${file.type};base64,${base64}` });
   }
 
   const allowed = ["imageAssessment", "name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "purchasePriceCurrency", "condition", "supplier", "warrantyExpiry", "description", "confidence", "notes"];
@@ -215,12 +215,16 @@ async function extractFromImages(request, env) {
     "Return ONLY one valid JSON object with exactly these keys: imageAssessment, name, categoryName, brand, model, color, serialNumber, manufactureYear, purchaseDate (YYYY-MM-DD), purchasePrice (number or null), purchasePriceCurrency (ISO code or null), condition (new/good/fair/poor/damaged or null), supplier, warrantyExpiry (YYYY-MM-DD), description, confidence (0-100), notes (array of strings). No markdown, no code fences, and no text outside the JSON object."
   ].join("\n");
 
-  const runVision = async (parts, extraPrompt = "") => {
+  // Cloudflare's documented Llama Vision binding accepts the image as the
+  // top-level `image` input. Send one image per inference for predictable
+  // compatibility; do not depend on multi-image chat content parts.
+  const runVision = async (imagePart, extraPrompt = "") => {
     const result = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
       messages: [
         { role: "system", content: "You are TraceHub Inventory’s evidence-based physical asset identification assistant. Follow the user instructions exactly. Screenshots are not physical assets. Never invent details. Return exactly one valid JSON object and no markdown." },
-        { role: "user", content: [{ type: "text", text: `${prompt}\n${extraPrompt}` }, ...parts] },
+        { role: "user", content: `${prompt}\n${extraPrompt}` },
       ],
+      image: imagePart.dataUri,
       max_tokens: 1200,
       temperature: 0.1,
     });
@@ -228,59 +232,58 @@ async function extractFromImages(request, env) {
   };
 
   let extracted = null;
-  let usedFallback = false;
+  let usedFallback = true;
   const failures = [];
-  const hasUsefulFields = value => Boolean(value && ["name", "categoryName", "brand", "model", "color", "serialNumber", "manufactureYear", "purchaseDate", "purchasePrice", "condition", "supplier", "description"].some(key => value[key] !== undefined && value[key] !== null && String(value[key]).trim() !== ""));
-  try {
-    extracted = await runVision(imageParts);
-  } catch (error) {
-    failures.push(error);
-    // A model/account-level failure will also affect every individual retry.
-    if (/license|acceptable use|meta.*agree|agree.*meta|binding|not enabled|not found/i.test(String(error?.message || error))) {
-      const failure = aiFailureMessage(error);
-      console.error("Asset image extraction unavailable", failure.code, error?.message || "");
-      return json({ code: failure.code, error: failure.error }, failure.status);
+  const merged = { notes: [], confidence: null };
+  const fieldSources = new Map();
+  const assessments = new Set();
+  let successfulImages = 0;
+
+  // Analyse every photograph independently. This prevents a receipt, blurry
+  // close-up, or unsupported second image from invalidating readable evidence
+  // in another photograph. White Label is applied only after all evidence is
+  // merged, so a generic view cannot override a clearly visible manufacturer.
+  for (let index = 0; index < imageParts.length; index += 1) {
+    try {
+      const single = await runVision(
+        imageParts[index],
+        `Analyse ONLY this individual image (${index + 1} of ${imageParts.length}). It may be rotated, a close-up, product packaging, a receipt or a label. Extract only details genuinely readable in this image. Return partial results when some fields are unavailable. For brand, return null unless a manufacturer name or logo is clearly identifiable in this image.`
+      );
+      successfulImages += 1;
+      const assessment = String(single?.imageAssessment || "").trim().toLowerCase();
+      if (assessment) assessments.add(assessment);
+      for (const key of allowed) {
+        if (["imageAssessment", "notes", "confidence", "brand"].includes(key)) continue;
+        const value = single?.[key];
+        if (value === undefined || value === null || value === "") continue;
+        if (merged[key] === undefined || merged[key] === null || merged[key] === "") {
+          merged[key] = value;
+          fieldSources.set(key, index + 1);
+        } else if (String(merged[key]).trim().toLowerCase() !== String(value).trim().toLowerCase()) {
+          merged.notes.push(`Images ${fieldSources.get(key)} and ${index + 1} show different values for ${key}. Please confirm the correct value.`);
+        }
+      }
+      const candidateBrand = String(single?.brand || "").trim();
+      const genericBrandTerms = /^(?:white label|type[- ]?c|usb[- ]?c|usb|hdmi|displayport|bluetooth|wi[- ]?fi|8[- ]in[- ]1|adapter|hub|charger|connector|unbranded|generic)$/i;
+      if (candidateBrand && !genericBrandTerms.test(candidateBrand)) {
+        if (!merged.brand) merged.brand = candidateBrand;
+        else if (merged.brand.toLowerCase() !== candidateBrand.toLowerCase()) {
+          merged.notes.push(`Images show different possible manufacturers: ${merged.brand} and ${candidateBrand}. Please verify the brand.`);
+        }
+      }
+      if (Number.isFinite(Number(single?.confidence))) merged.confidence = merged.confidence == null ? Number(single.confidence) : Math.min(merged.confidence, Number(single.confidence));
+      if (Array.isArray(single?.notes)) merged.notes.push(...single.notes);
+    } catch (error) {
+      failures.push(error);
+      console.warn(`Asset image ${index + 1} analysis failed`, error?.message || "unknown error");
     }
   }
 
-  // A syntactically valid but empty model response is not a successful scan.
-  // Retry each image independently so one blurred/rotated view cannot discard
-  // readable information in the remaining photos or receipt.
-  if (!hasUsefulFields(extracted)) {
-    usedFallback = true;
-    const merged = { notes: [], confidence: null };
-    const fieldSources = new Map();
-    const assessments = new Set();
-    let successfulImages = 0;
-    for (let index = 0; index < imageParts.length; index += 1) {
-      try {
-        const single = await runVision([imageParts[index]], `Analyse ONLY this individual image (${index + 1} of ${imageParts.length}). This may be a rotated photograph, close-up, product package, receipt or label. Read whatever is genuinely legible. Return partial results instead of failing because some fields are unavailable. Do not assume other supporting images are present.`);
-        successfulImages += 1;
-        const assessment = String(single?.imageAssessment || "").trim().toLowerCase();
-        if (assessment) assessments.add(assessment);
-        for (const key of allowed) {
-          if (["imageAssessment", "notes", "confidence"].includes(key)) continue;
-          const value = single?.[key];
-          if (value === undefined || value === null || value === "") continue;
-          if (merged[key] === undefined || merged[key] === null || merged[key] === "") {
-            merged[key] = value;
-            fieldSources.set(key, index + 1);
-          } else if (String(merged[key]).trim().toLowerCase() !== String(value).trim().toLowerCase()) {
-            merged.notes.push(`Images ${fieldSources.get(key)} and ${index + 1} show different values for ${key}. Please confirm the correct value.`);
-          }
-        }
-        if (Number.isFinite(Number(single?.confidence))) merged.confidence = merged.confidence == null ? Number(single.confidence) : Math.min(merged.confidence, Number(single.confidence));
-        if (Array.isArray(single?.notes)) merged.notes.push(...single.notes);
-      } catch (error) {
-        failures.push(error);
-      }
-    }
-    if (successfulImages > 0) {
-      const hasAssetEvidence = [...assessments].some(value => ["physical_asset", "packaging", "label", "mixed"].includes(value));
-      const hasSupportingEvidence = [...assessments].some(value => ["receipt", "document"].includes(value));
-      merged.imageAssessment = hasAssetEvidence && hasSupportingEvidence ? "mixed" : hasAssetEvidence ? "physical_asset" : assessments.has("screenshot") ? "screenshot" : assessments.has("document") ? "document" : assessments.has("unrelated") ? "unrelated" : "mixed";
-      extracted = merged;
-    }
+  if (successfulImages > 0) {
+    const hasAssetEvidence = [...assessments].some(value => ["physical_asset", "packaging", "label", "mixed"].includes(value));
+    const hasSupportingEvidence = [...assessments].some(value => ["receipt", "document"].includes(value));
+    merged.imageAssessment = hasAssetEvidence && hasSupportingEvidence ? "mixed" : hasAssetEvidence ? "physical_asset" : assessments.has("screenshot") ? "screenshot" : assessments.has("document") ? "document" : assessments.has("unrelated") ? "unrelated" : "mixed";
+    extracted = merged;
   }
 
   if (!extracted) {
