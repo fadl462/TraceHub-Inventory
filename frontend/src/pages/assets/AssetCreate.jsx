@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -16,6 +16,8 @@ export default function AssetCreate() {
   const [registrationMode, setRegistrationMode] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [imageFiles, setImageFiles] = useState([]);
+  const [isDraggingImages, setIsDraggingImages] = useState(false);
+  const imageInputRef = useRef(null);
   const [scanningImages, setScanningImages] = useState(false);
   const [scanNotes, setScanNotes] = useState([]);
   const [scanConfidence, setScanConfidence] = useState(null);
@@ -42,10 +44,10 @@ export default function AssetCreate() {
 
   useEffect(() => () => imageFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [imageFiles]);
 
-  const onImageSelection = (event) => {
-    const incoming = Array.from(event.target.files || []);
-    event.target.value = '';
+  const addImageFiles = (fileList) => {
+    const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
+
     const combined = [...imageFiles.map((item) => item.file), ...incoming];
     if (combined.length > 5) {
       toast.error('You can scan up to 5 images at a time.');
@@ -64,6 +66,18 @@ export default function AssetCreate() {
     setScanConfidence(null);
     setScanPartial(false);
     setScanCurrencyNotice('');
+  };
+
+  const onImageSelection = (event) => {
+    addImageFiles(event.target.files);
+    // Clear the input so the same image can be selected again after removal.
+    event.target.value = '';
+  };
+
+  const onImageDrop = (event) => {
+    event.preventDefault();
+    setIsDraggingImages(false);
+    addImageFiles(event.dataTransfer?.files);
   };
 
   const removeImage = (index) => {
@@ -200,12 +214,52 @@ export default function AssetCreate() {
             <p className="mt-1 text-sm text-ink/60">Upload photos of the asset, its nameplate or serial label, and the purchase receipt. TraceHub will read the images together and suggest the form details.</p>
           </div>
         </div>
-        <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary-200 bg-primary-50/40 px-4 py-5 text-center hover:border-secondary hover:bg-primary-50">
-          <ImagePlus size={22} className="mb-2 text-link" />
-          <span className="text-sm font-semibold text-ink">Choose asset and receipt images</span>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Choose or drop asset and receipt images"
+          onClick={() => imageInputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              imageInputRef.current?.click();
+            }
+          }}
+          onDragEnter={(event) => {
+            event.preventDefault();
+            setIsDraggingImages(true);
+          }}
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+            setIsDraggingImages(true);
+          }}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setIsDraggingImages(false);
+          }}
+          onDrop={onImageDrop}
+          className={`flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 ${
+            isDraggingImages
+              ? 'border-secondary bg-primary-100'
+              : 'border-primary-200 bg-primary-50/40 hover:border-secondary hover:bg-primary-50'
+          }`}
+        >
+          <ImagePlus size={24} className="mb-2 text-link" />
+          <span className="text-sm font-semibold text-ink">
+            {isDraggingImages ? 'Drop your images here' : 'Click to choose images or drag and drop them here'}
+          </span>
+          <span className="mt-1 text-xs text-ink/50">Asset photos, nameplates, serial labels and purchase receipts</span>
           <span className="mt-1 text-xs text-ink/50">JPG, PNG or WebP · Up to 5 images · 4 MB each</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={onImageSelection} />
-        </label>
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="sr-only"
+            onClick={(event) => event.stopPropagation()}
+            onChange={onImageSelection}
+          />
+        </div>
         {imageFiles.length > 0 && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
