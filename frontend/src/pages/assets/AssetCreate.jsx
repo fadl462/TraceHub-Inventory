@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
@@ -16,11 +16,10 @@ export default function AssetCreate() {
   const [registrationMode, setRegistrationMode] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [imageFiles, setImageFiles] = useState([]);
-  const [isDraggingImages, setIsDraggingImages] = useState(false);
-  const imageInputRef = useRef(null);
   const [scanningImages, setScanningImages] = useState(false);
   const [scanNotes, setScanNotes] = useState([]);
   const [scanConfidence, setScanConfidence] = useState(null);
+  const [scanPartial, setScanPartial] = useState(false);
   const [scanCurrencyNotice, setScanCurrencyNotice] = useState('');
   const [form, setForm] = useState({
     name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
@@ -43,10 +42,10 @@ export default function AssetCreate() {
 
   useEffect(() => () => imageFiles.forEach((item) => URL.revokeObjectURL(item.preview)), [imageFiles]);
 
-  const addImageFiles = (fileList) => {
-    const incoming = Array.from(fileList || []);
+  const onImageSelection = (event) => {
+    const incoming = Array.from(event.target.files || []);
+    event.target.value = '';
     if (!incoming.length) return;
-
     const combined = [...imageFiles.map((item) => item.file), ...incoming];
     if (combined.length > 5) {
       toast.error('You can scan up to 5 images at a time.');
@@ -60,29 +59,18 @@ export default function AssetCreate() {
       toast.error('Each image must be 4 MB or smaller and all images together must not exceed 15 MB.');
       return;
     }
-
     setImageFiles((current) => [...current, ...incoming.map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
     setScanNotes([]);
     setScanConfidence(null);
+    setScanPartial(false);
     setScanCurrencyNotice('');
-  };
-
-  const onImageSelection = (event) => {
-    addImageFiles(event.target.files);
-    // Clear the input so the same image can be selected again after removal.
-    event.target.value = '';
-  };
-
-  const onImageDrop = (event) => {
-    event.preventDefault();
-    setIsDraggingImages(false);
-    addImageFiles(event.dataTransfer?.files);
   };
 
   const removeImage = (index) => {
     setImageFiles((current) => current.filter((_, i) => i !== index));
     setScanNotes([]);
     setScanConfidence(null);
+    setScanPartial(false);
   };
 
   const scanAssetImages = async () => {
@@ -124,12 +112,17 @@ export default function AssetCreate() {
       if (extracted.categoryName && !matchedCategory) notes.push(`Detected category “${extracted.categoryName}”, but it is not in your category list. Please select one manually.`);
       setScanNotes(notes);
       setScanConfidence(Number.isFinite(Number(extracted.confidence)) ? Number(extracted.confidence) : null);
+      setScanPartial(Boolean(data.partial));
       setScanCurrencyNotice(extracted.purchasePriceCurrency && String(extracted.purchasePriceCurrency).toUpperCase() !== 'USD'
         ? `The receipt shows ${extracted.purchasePriceCurrency} ${extracted.purchasePriceOriginal ?? extracted.purchasePrice ?? ''}. The purchase price was left blank because this workspace records values in USD. Convert it to USD before entering it.`
         : '');
-      toast.success('Image scan complete. Review the suggested details before registering.');
+      if (data.partial) {
+        toast('Images accepted. TraceHub extracted what it could; review the suggested details and complete any remaining fields.', { icon: 'ℹ️' });
+      } else {
+        toast.success('Image scan complete. Review the suggested details before registering.');
+      }
     } catch (error) {
-      toast.error(error.response?.data?.error || 'Could not scan these images. Please try clearer photos.');
+      toast.error(error.response?.data?.error || 'The images remain selected, but automatic scanning could not complete. You can retry or continue entering the details manually.');
     } finally {
       setScanningImages(false);
     }
@@ -207,51 +200,12 @@ export default function AssetCreate() {
             <p className="mt-1 text-sm text-ink/60">Upload photos of the asset, its nameplate or serial label, and the purchase receipt. TraceHub will read the images together and suggest the form details.</p>
           </div>
         </div>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Choose or drop asset and receipt images"
-          onClick={() => imageInputRef.current?.click()}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              imageInputRef.current?.click();
-            }
-          }}
-          onDragEnter={(event) => {
-            event.preventDefault();
-            setIsDraggingImages(true);
-          }}
-          onDragOver={(event) => {
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'copy';
-            setIsDraggingImages(true);
-          }}
-          onDragLeave={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setIsDraggingImages(false);
-          }}
-          onDrop={onImageDrop}
-          className={`flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 ${
-            isDraggingImages
-              ? 'border-secondary bg-primary-100'
-              : 'border-primary-200 bg-primary-50/40 hover:border-secondary hover:bg-primary-50'
-          }`}
-        >
-          <ImagePlus size={24} className="mb-2 text-link" />
-          <span className="text-sm font-semibold text-ink">
-            {isDraggingImages ? 'Drop your images here' : 'Click to choose images or drag and drop them here'}
-          </span>
-          <span className="mt-1 text-xs text-ink/50">Asset photos, nameplates, serial labels and purchase receipts</span>
+        <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary-200 bg-primary-50/40 px-4 py-5 text-center hover:border-secondary hover:bg-primary-50">
+          <ImagePlus size={22} className="mb-2 text-link" />
+          <span className="text-sm font-semibold text-ink">Choose asset and receipt images</span>
           <span className="mt-1 text-xs text-ink/50">JPG, PNG or WebP · Up to 5 images · 4 MB each</span>
-          <input
-            ref={imageInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            className="sr-only"
-            onChange={onImageSelection}
-          />
-        </div>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={onImageSelection} />
+        </label>
         {imageFiles.length > 0 && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -272,8 +226,8 @@ export default function AssetCreate() {
           </div>
         )}
         {scanConfidence !== null && (
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            <CheckCircle2 size={16} /> Scan complete · AI-reported confidence {Math.round(scanConfidence)}% · Check every field before saving.
+          <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${scanPartial ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+            <CheckCircle2 size={16} /> {scanPartial ? 'Images accepted · Partial extraction' : 'Scan complete'} · AI-reported confidence {Math.round(scanConfidence)}% · Check every field before saving.
           </div>
         )}
         {scanCurrencyNotice && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{scanCurrencyNotice}</p>}
