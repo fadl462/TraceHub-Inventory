@@ -601,3 +601,25 @@ This document is a migration guide, not a claim that the API has already been po
 
 ---
 
+---
+
+## Staging Worker import-path correction — 10 December 2026
+
+The staging Worker deployment failed during Wrangler bundling because
+`cloudflare/src/routes/company-api.js` imported the authentication helpers from
+the wrong relative directory.
+
+Corrected imports:
+
+- `./auth/jwt.js` → `../auth/jwt.js`
+- `./auth/session-tokens.js` → `../auth/session-tokens.js`
+
+The existing helper modules already exist at `cloudflare/src/auth/jwt.js` and
+`cloudflare/src/auth/session-tokens.js`. No authentication implementation,
+database schema, migration, secret, or Wrangler configuration was changed.
+
+A static scan of relative imports in `cloudflare/src/` found these two unresolved
+paths in `company-api.js` and no other unresolved relative imports in the scanned
+Worker source files. This is a source-level check; the fix still requires a
+successful Cloudflare staging build and deployment to confirm.
+

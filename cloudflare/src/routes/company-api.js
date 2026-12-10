@@ -1,5 +1,5 @@
-import { verifyJwt } from "./auth/jwt.js";
-import { accessSessionIsActive } from "./auth/session-tokens.js";
+import { verifyJwt } from "../auth/jwt.js";
+import { accessSessionIsActive } from "../auth/session-tokens.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,

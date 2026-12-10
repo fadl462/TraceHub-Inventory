@@ -527,3 +527,34 @@ async function handleAdminBlogComments(request, env, url) {
   return json({ error: "Method not allowed" }, 405);
 }
 
+========================================================================
+STAGING WORKER IMPORT-PATH CORRECTION — 10 DECEMBER 2026
+========================================================================
+
+Deployment failure:
+Wrangler could not resolve two imports in cloudflare/src/routes/company-api.js:
+- ./auth/jwt.js
+- ./auth/session-tokens.js
+
+Root cause:
+The authentication modules already exist under cloudflare/src/auth/, one level
+above the routes directory. The imports incorrectly pointed to
+cloudflare/src/routes/auth/.
+
+Correction:
+- Change the JWT import to ../auth/jwt.js.
+- Change the session-token import to ../auth/session-tokens.js.
+
+No authentication logic, D1 migration, database data, Worker secret, or
+wrangler.toml setting was changed.
+
+Validation:
+A static relative-import scan of cloudflare/src/ found no other unresolved
+relative imports after accounting for the corrected paths. This does not replace
+the required Cloudflare build/deployment verification.
+
+Next step:
+Upload the three files in the accompanying patch ZIP to the repository root
+on the cloudflare-deployment branch, preserving their folder paths, and commit.
+Cloudflare Builds should then run again automatically.
+========================================================================
