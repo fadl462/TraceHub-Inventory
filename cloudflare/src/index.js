@@ -2,6 +2,8 @@ import { handleAuth } from "./routes/auth.js";
 import { verifyJwt } from "./auth/jwt.js";
 import { accessSessionIsActive } from "./auth/session-tokens.js";
 import { handleSiteContent, handlePlatformSettings, handlePublicPlans } from "./platform-settings.js";
+import { handleSuperAdminDashboard, handleSuperAdminAiInsights } from "./superadmin-dashboard.js";
+import { handleSuperAdminCompanies } from "./superadmin-companies.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -234,6 +236,12 @@ export default {
     let response;
     if (url.pathname === "/health" || url.pathname === "/api/health") {
       response = json({ status: "ok", service: "tracehub-inventory-api-staging" });
+    } else if (url.pathname === "/api/super-admin/dashboard" && request.method === "GET") {
+      response = await handleSuperAdminDashboard(request, env, url);
+    } else if (url.pathname === "/api/super-admin/ai-insights" && request.method === "GET") {
+      response = await handleSuperAdminAiInsights(request, env);
+    } else if (url.pathname === "/api/super-admin/companies" || url.pathname.startsWith("/api/super-admin/companies/")) {
+      response = await handleSuperAdminCompanies(request, env, url);
     } else if (url.pathname === "/api/admin/blog-comments" || url.pathname.startsWith("/api/admin/blog-comments/")) {
       try { response = await handleAdminBlogComments(request, env, url); }
       catch { response = json({ error: "Unable to process moderation request" }, 500); }

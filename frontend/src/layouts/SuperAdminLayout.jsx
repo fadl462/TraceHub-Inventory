@@ -85,19 +85,6 @@ export default function SuperAdminLayout() {
             </div>
           ))}
         </nav>
-        <div className="px-3 pb-3 shrink-0">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#D1E1F3]/85 hover:bg-white/10 hover:text-white transition-colors"
-            title="Open the public TraceHub website in a new tab"
-          >
-            <ExternalLink size={17} />
-            Visit Public Website
-          </a>
-        </div>
         <div className="p-3 border-t border-white/10 shrink-0">
           <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm">
             <div className="min-w-0 flex-1">
@@ -117,7 +104,22 @@ export default function SuperAdminLayout() {
         >
           <button className="lg:hidden text-ink/70 shrink-0" onClick={() => setMobileOpen(true)}><Menu size={22} /></button>
           <GlobalSearchBar />
-          <div className="ml-auto flex items-center gap-2"><LanguageSwitcher /><ThemeSwitcher /></div>
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium text-ink/75 hover:text-link hover:border-link/40 transition-colors whitespace-nowrap"
+              style={{ borderColor: 'rgb(var(--th-border))' }}
+              title="Open the public TraceHub website in a new tab"
+            >
+              <ExternalLink size={16} />
+              <span className="hidden sm:inline">Visit Public Website</span>
+              <span className="sm:hidden">Website</span>
+            </a>
+          </div>
           <button onClick={logout} title="Log out" aria-label="Log out" className="text-ink/60 hover:text-red-600 p-2 rounded-full hover:bg-red-50 transition-colors">
             <LogOut size={19} />
           </button>

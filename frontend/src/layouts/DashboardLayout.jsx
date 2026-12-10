@@ -78,19 +78,6 @@ export default function DashboardLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="px-3 pb-3 shrink-0">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#D1E1F3]/85 hover:bg-white/10 hover:text-white transition-colors"
-            title="Open the public TraceHub website in a new tab"
-          >
-            <ExternalLink size={18} />
-            Visit Public Website
-          </a>
-        </div>
         <div className="p-3 border-t border-white/10">
           <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm">
             <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center font-semibold text-primary-800 text-xs shrink-0">
@@ -119,6 +106,18 @@ export default function DashboardLayout() {
           </div>
           <LanguageSwitcher />
           <ThemeSwitcher />
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium text-ink/75 hover:text-link hover:border-link/40 transition-colors whitespace-nowrap"
+            style={{ borderColor: 'rgb(var(--th-border))' }}
+            title="Open the public TraceHub website in a new tab"
+          >
+            <ExternalLink size={16} />
+            <span className="hidden sm:inline">Visit Public Website</span>
+            <span className="sm:hidden">Website</span>
+          </a>
           <div className="relative">
             <button onClick={() => setNotifOpen((o) => !o)} className="relative text-ink/60 hover:text-ink p-2 rounded-full hover:bg-primary-50">
               <Bell size={20} />
