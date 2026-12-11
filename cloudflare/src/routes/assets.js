@@ -4,13 +4,13 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 const makeTag = () => `TH-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 // D1 limits a result set to 100 columns. The assets table currently has
 // more than 100 columns, so never select a.* together with joined metadata.
-// Fetch at most 96 asset columns alongside the four category/location fields,
+// Fetch at most 90 asset columns alongside the four category/location fields,
 // then fetch any remaining asset columns in a second, bounded query.
 async function selectAssetRows(env, whereSql, binds = [], suffix = "") {
   const schema = await env.DB.prepare("PRAGMA table_info(assets)").all();
   const assetColumns = (schema.results || []).map(column => column.name);
   if (!assetColumns.length) return [];
-  const primaryColumns = assetColumns.slice(0, 96);
+  const primaryColumns = assetColumns.slice(0, 90);
   const extraColumns = assetColumns.slice(96);
   const selectList = primaryColumns.map(column => `a."${column.replace(/"/g, '""')}"`).join(", ");
   const query = `SELECT ${selectList},
@@ -332,6 +332,123 @@ async function createAsset(request, env, user) {
   const [row] = await selectAssetRows(env, "a.id=? AND a.companyId=?", [id, user.companyId], "LIMIT 1");
   return json({ asset: presentAsset(row || fields) }, 201);
 }
+
+async function importAssetsBulk(request, env, user) {
+  if (!user.companyId) return json({ error: "Company context required" }, 403);
+  if (!["company_admin", "manager", "staff", "super_admin"].includes(user.role)) return json({ error: "Not authorized" }, 403);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
+  const rows = Array.isArray(body?.rows) ? body.rows : [];
+  if (!rows.length) return json({ error: "Upload a completed template containing at least one asset row." }, 400);
+  if (rows.length > 100) return json({ error: "A maximum of 100 assets can be imported in one batch. Split larger files into separate uploads." }, 400);
+
+  const serialsInFile = new Set();
+  const results = [];
+  let imported = 0;
+  for (let index = 0; index < rows.length; index += 1) {
+    const rowNumber = Number(rows[index]?.rowNumber) || index + 2;
+    const row = rows[index]?.data || {};
+    const name = String(row.name || "").trim();
+    if (!name) {
+      results.push({ row: rowNumber, status: "rejected", error: "Asset name is required." });
+      continue;
+    }
+    const purchasePriceText = String(row.purchasePrice || "").trim();
+    if (purchasePriceText && (!Number.isFinite(Number(purchasePriceText)) || Number(purchasePriceText) < 0)) {
+      results.push({ row: rowNumber, status: "rejected", error: "Purchase price must be a non-negative number in USD." });
+      continue;
+    }
+    const yearText = String(row.manufactureYear || "").trim();
+    if (yearText && (!/^\d{4}$/.test(yearText) || Number(yearText) < 1800 || Number(yearText) > new Date().getUTCFullYear() + 1)) {
+      results.push({ row: rowNumber, status: "rejected", error: "Manufacture year must be a valid four-digit year." });
+      continue;
+    }
+    const dateFields = ["purchaseDate", "warrantyExpiry"];
+    const invalidDate = dateFields.find(key => {
+      if (!row[key]) return false;
+      const value = String(row[key]).trim();
+      const parsed = new Date(`${value}T00:00:00.000Z`);
+      return !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value;
+    });
+    if (invalidDate) {
+      results.push({ row: rowNumber, status: "rejected", error: `${invalidDate} must use YYYY-MM-DD format.` });
+      continue;
+    }
+    const serialNumber = String(row.serialNumber || "").trim();
+    if (serialNumber) {
+      const key = serialNumber.toLowerCase();
+      if (serialsInFile.has(key)) {
+        results.push({ row: rowNumber, status: "rejected", error: "Duplicate serial number in this upload." });
+        continue;
+      }
+      serialsInFile.add(key);
+      const existing = await env.DB.prepare(
+        "SELECT id FROM assets WHERE companyId=? AND lower(trim(serialNumber))=lower(trim(?)) AND COALESCE(isArchived,0)=0 LIMIT 1"
+      ).bind(user.companyId, serialNumber).first();
+      if (existing) {
+        results.push({ row: rowNumber, status: "rejected", error: "This serial number is already registered for your organisation." });
+        continue;
+      }
+    }
+
+    const categoryName = String(row.category || "").trim();
+    let categoryId = null;
+    if (categoryName) {
+      const category = await env.DB.prepare(
+        "SELECT id FROM asset_categories WHERE (companyId=? OR isGlobal=1) AND lower(trim(name))=lower(trim(?)) AND COALESCE(isActive,1)=1 LIMIT 1"
+      ).bind(user.companyId, categoryName).first();
+      if (!category) {
+        results.push({ row: rowNumber, status: "rejected", error: `Category "${categoryName}" was not found. Use an existing category name or leave it blank.` });
+        continue;
+      }
+      categoryId = category.id;
+    }
+
+    const locationName = String(row.currentLocation || "").trim();
+    let currentLocationId = null;
+    if (locationName) {
+      const location = await env.DB.prepare(
+        "SELECT id FROM locations WHERE companyId=? AND lower(trim(name))=lower(trim(?)) AND COALESCE(isActive,1)=1 LIMIT 1"
+      ).bind(user.companyId, locationName).first();
+      if (!location) {
+        results.push({ row: rowNumber, status: "rejected", error: `Location "${locationName}" was not found. Use an existing location name or leave it blank.` });
+        continue;
+      }
+      currentLocationId = location.id;
+    }
+
+    const payload = {
+      name, categoryId, brand: row.brand || "", model: row.model || "",
+      color: row.color || "", serialNumber, manufactureYear: row.manufactureYear || "",
+      purchaseDate: row.purchaseDate || "", purchasePrice: row.purchasePrice || "",
+      condition: row.condition || "good", currentLocationId,
+      freeTextLocation: row.freeTextLocation || "", supplier: row.supplier || "",
+      warrantyExpiry: row.warrantyExpiry || "", description: row.description || "",
+    };
+    try {
+      const response = await createAsset(new Request("https://tracehub.internal/api/assets", {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload),
+      }), env, user);
+      let responseBody = {};
+      try { responseBody = await response.json(); } catch { /* handled below */ }
+      if (response.status >= 200 && response.status < 300) {
+        imported += 1;
+        results.push({ row: rowNumber, status: "imported", assetTag: responseBody.asset?.assetTag || "" });
+      } else {
+        results.push({ row: rowNumber, status: "rejected", error: responseBody.error || `Registration failed (${response.status}).` });
+      }
+    } catch (error) {
+      console.error("Bulk asset row failed", { companyId: user.companyId, row: rowNumber, message: error?.message || "unknown error" });
+      results.push({ row: rowNumber, status: "rejected", error: "The system could not process this row. Please retry after checking the other reported errors." });
+    }
+  }
+  return json({
+    success: true, total: rows.length, imported,
+    rejected: results.filter(item => item.status === "rejected").length,
+    results,
+  }, 200);
+}
+
 function toBase64(bytes) {
   let binary = "";
   for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
@@ -538,6 +655,7 @@ export async function handleAssetsApi(request, env, url, user) {
   if (url.pathname === "/api/locations" || /^\/api\/locations\/[^/]+$/.test(url.pathname)) return manageLocations(request, env, user, url);
   if (url.pathname === "/api/assets" && request.method === "GET") return listAssets(env, url, user);
   if (url.pathname === "/api/assets" && request.method === "POST") return createAsset(request, env, user);
+  if (url.pathname === "/api/assets/bulk" && request.method === "POST") return importAssetsBulk(request, env, user);
 
   const historyMatch = url.pathname.match(/^\/api\/locations\/history\/([^/]+)$/);
   if (historyMatch && request.method === "GET") {

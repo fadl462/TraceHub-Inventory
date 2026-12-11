@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { Sparkles, ChevronDown, ChevronUp, ImagePlus, X, LoaderCircle, CheckCircle2, ClipboardList, ArrowLeft } from 'lucide-react';
+import { Sparkles, ChevronDown, ChevronUp, ImagePlus, X, LoaderCircle, CheckCircle2, ClipboardList, ArrowLeft, FileSpreadsheet, Download, Upload } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Select } from '../../components/ui';
 import { COLOR_NAMES } from '../../utils/colorList';
@@ -49,12 +49,57 @@ async function prepareImageForAI(file) {
   }
 }
 
+
+const BULK_HEADERS = [
+  'name', 'category', 'brand', 'model', 'color', 'serialNumber',
+  'manufactureYear', 'purchaseDate', 'purchasePrice', 'condition',
+  'currentLocation', 'freeTextLocation', 'supplier', 'warrantyExpiry', 'description',
+];
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i], next = text[i + 1];
+    if (char === '"' && quoted && next === '"') { cell += '"'; i += 1; }
+    else if (char === '"') quoted = !quoted;
+    else if (char === ',' && !quoted) { row.push(cell); cell = ''; }
+    else if ((char === '\n' || char === '\r') && !quoted) {
+      if (char === '\r' && next === '\n') i += 1;
+      row.push(cell); if (row.some(value => value.trim())) rows.push(row);
+      row = []; cell = '';
+    } else cell += char;
+  }
+  row.push(cell); if (row.some(value => value.trim())) rows.push(row);
+  if (quoted) throw new Error('The CSV file contains an unfinished quoted field.');
+  if (!rows.length) throw new Error('The CSV file is empty.');
+  const headers = rows[0].map(value => value.trim().replace(/^\uFEFF/, ''));
+  const missing = BULK_HEADERS.filter(header => !headers.includes(header));
+  if (missing.length) throw new Error(`This is not the TraceHub template. Missing columns: ${missing.join(', ')}.`);
+  return rows.slice(1).map((values, index) => ({
+    rowNumber: index + 2,
+    data: Object.fromEntries(BULK_HEADERS.map(header => [header, String(values[headers.indexOf(header)] || '').trim()])),
+  })).filter(item => Object.values(item.data).some(Boolean));
+}
+function downloadBulkTemplate() {
+  const csv = `${BULK_HEADERS.join(',')}\r\n`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url; anchor.download = 'TraceHub-Asset-Import-Template.csv';
+  document.body.appendChild(anchor); anchor.click(); anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function AssetCreate() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [bulkRows, setBulkRows] = useState([]);
+  const [bulkFileName, setBulkFileName] = useState('');
+  const [bulkImporting, setBulkImporting] = useState(false);
+  const [bulkResult, setBulkResult] = useState(null);
   // Restore the active registration method before the first render so a refresh
   // never flashes or falls back to the method-selection screen.
   const [initialDraft] = useState(readAssetCreateDraft);
@@ -90,7 +135,43 @@ export default function AssetCreate() {
   // the same registration screen and entered details after a browser refresh.
   useEffect(() => {
     try {
-      if (!registrationMode) {
+    
+  const onBulkFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/\.csv$/i.test(file.name)) {
+      toast.error('Please upload the TraceHub CSV template. Open it in Excel and save it as CSV before uploading.');
+      return;
+    }
+    try {
+      const parsed = parseCsv(await file.text());
+      if (!parsed.length) throw new Error('No asset rows were found. Complete at least one row in the template.');
+      if (parsed.length > 100) throw new Error('This upload contains more than 100 asset rows. Split it into smaller files.');
+      setBulkRows(parsed);
+      setBulkFileName(file.name);
+      setBulkResult(null);
+      toast.success(`${parsed.length} asset row${parsed.length === 1 ? '' : 's'} ready for validation.`);
+    } catch (error) {
+      setBulkRows([]); setBulkFileName(''); setBulkResult(null);
+      toast.error(error.message || 'The CSV file could not be read.');
+    }
+  };
+
+  const runBulkImport = async () => {
+    if (!bulkRows.length || bulkImporting) return;
+    setBulkImporting(true); setBulkResult(null);
+    try {
+      const { data } = await client.post('/assets/bulk', { rows: bulkRows }, { timeout: 120000 });
+      setBulkResult(data);
+      if (data.imported > 0) toast.success(`${data.imported} asset${data.imported === 1 ? '' : 's'} imported successfully.`);
+      if (data.rejected > 0) toast.error(`${data.rejected} row${data.rejected === 1 ? '' : 's'} need correction. See the import report.`);
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Bulk import could not be completed.');
+    } finally { setBulkImporting(false); }
+  };
+
+  if (!registrationMode) {
         window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY);
         return;
       }
@@ -335,7 +416,7 @@ export default function AssetCreate() {
           <p className="text-sm text-ink/60 mt-0.5">Choose how you want to register your asset.</p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <button
             type="button"
             onClick={() => setRegistrationMode('ai')}
@@ -357,7 +438,80 @@ export default function AssetCreate() {
             <span className="mt-2 text-sm leading-6 text-ink/60">Complete the existing asset registration form yourself, entering the asset details directly.</span>
             <span className="mt-auto pt-4"><span className="inline-flex rounded-full bg-primary-100 px-2.5 py-1 text-xs font-medium text-ink/70">Existing method</span></span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setRegistrationMode('bulk')}
+            className="group flex min-h-52 flex-col items-start rounded-2xl border border-primary-100 bg-white p-5 text-left transition hover:border-secondary hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
+          >
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-50 text-secondary"><FileSpreadsheet size={22} /></span>
+            <span className="text-base font-semibold text-ink">Bulk asset registration</span>
+            <span className="mt-2 text-sm leading-6 text-ink/60">Download the official TraceHub template, complete it in Excel and upload it to register multiple assets together.</span>
+            <span className="mt-auto pt-4"><span className="inline-flex rounded-full bg-primary-100 px-2.5 py-1 text-xs font-medium text-ink/70">Up to 100 rows per upload</span></span>
+          </button>
         </div>
+      </div>
+    );
+  }
+
+  if (registrationMode === 'bulk') {
+    return (
+      <div className="max-w-4xl mx-auto space-y-5">
+        <button type="button" onClick={() => setRegistrationMode(null)} className="inline-flex items-center gap-2 text-sm font-medium text-secondary hover:underline"><ArrowLeft size={16} /> Change registration method</button>
+        <div>
+          <h1 className="text-xl font-bold text-ink">Bulk asset registration</h1>
+          <p className="mt-1 text-sm text-ink/60">Use the official template so TraceHub can read and validate your asset records consistently.</p>
+        </div>
+        <Card className="space-y-4 p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div><h2 className="font-semibold text-ink">1. Download the TraceHub template</h2><p className="text-sm text-ink/60">The CSV template opens in Microsoft Excel and other spreadsheet applications.</p></div>
+            <Button variant="outline" onClick={downloadBulkTemplate}><Download size={16} /> Download template</Button>
+          </div>
+          <div className="rounded-lg bg-primary-50 p-4 text-sm text-ink/70 space-y-1">
+            <p className="font-semibold text-ink">Important completion rules</p>
+            <p>• Asset name is required for every row.</p>
+            <p>• Category and current location must exactly match existing names in your TraceHub workspace. Leave blank if not applicable.</p>
+            <p>• Purchase price must be a number in USD. Dates must use YYYY-MM-DD.</p>
+            <p>• Serial numbers must be unique within this upload and your organisation.</p>
+            <p>• Maximum 100 asset rows per upload. Your subscription's asset limit still applies.</p>
+            <p>• Do not rename or remove the template column headings.</p>
+          </div>
+        </Card>
+        <Card className="space-y-4 p-5">
+          <div><h2 className="font-semibold text-ink">2. Upload your completed template</h2><p className="text-sm text-ink/60">Upload the completed CSV file. You can open the downloaded template in Excel, fill it in, then save it as CSV.</p></div>
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary-200 bg-primary-50/40 p-8 text-center hover:border-secondary">
+            <Upload size={25} className="mb-2 text-secondary"/>
+            <span className="font-medium text-ink">Choose completed CSV file</span>
+            <span className="mt-1 text-xs text-ink/50">CSV only · Maximum 100 asset rows</span>
+            <input type="file" accept=".csv,text/csv" className="sr-only" onChange={onBulkFile}/>
+          </label>
+          {bulkFileName && <p className="text-sm text-ink/70"><FileSpreadsheet size={15} className="mr-2 inline"/> {bulkFileName} · {bulkRows.length} rows</p>}
+          {bulkRows.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="font-semibold text-ink">3. Review before importing</h3>
+              <div className="overflow-x-auto rounded-lg border border-primary-100">
+                <table className="w-full text-xs">
+                  <thead className="bg-primary-50 text-left"><tr><th className="p-2">CSV row</th><th className="p-2">Asset name</th><th className="p-2">Category</th><th className="p-2">Serial number</th><th className="p-2">Purchase price</th></tr></thead>
+                  <tbody>{bulkRows.slice(0, 10).map(item => <tr key={item.rowNumber} className="border-t border-primary-50"><td className="p-2">{item.rowNumber}</td><td className="p-2">{item.data.name || <span className="text-red-600">Missing</span>}</td><td className="p-2">{item.data.category || '—'}</td><td className="p-2">{item.data.serialNumber || '—'}</td><td className="p-2">{item.data.purchasePrice || '—'}</td></tr>)}</tbody>
+                </table>
+              </div>
+              {bulkRows.length > 10 && <p className="text-xs text-ink/50">Showing first 10 of {bulkRows.length} rows. All rows will be validated during import.</p>}
+              <Button onClick={runBulkImport} disabled={bulkImporting}>{bulkImporting ? 'Importing assets…' : `Validate and import ${bulkRows.length} assets`}</Button>
+            </div>
+          )}
+          {bulkResult && (
+            <div className="space-y-3 rounded-lg border border-primary-100 p-4">
+              <h3 className="font-semibold text-ink">Import report</h3>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded bg-primary-50 p-3"><strong className="block text-lg">{bulkResult.total}</strong><span className="text-xs text-ink/60">Submitted</span></div>
+                <div className="rounded bg-emerald-50 p-3"><strong className="block text-lg text-emerald-700">{bulkResult.imported}</strong><span className="text-xs text-ink/60">Imported</span></div>
+                <div className="rounded bg-red-50 p-3"><strong className="block text-lg text-red-700">{bulkResult.rejected}</strong><span className="text-xs text-ink/60">Rejected</span></div>
+              </div>
+              {bulkResult.results?.filter(item => item.status === 'rejected').map(item => <p key={item.row} className="text-sm text-red-700">Row {item.row}: {item.error}</p>)}
+              <Button variant="outline" onClick={() => navigate('/assets')}>View assets</Button>
+            </div>
+          )}
+        </Card>
       </div>
     );
   }
