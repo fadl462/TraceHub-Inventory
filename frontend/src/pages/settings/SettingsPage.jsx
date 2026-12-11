@@ -162,12 +162,21 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <nav aria-label="Settings sections" className="sticky top-[72px] z-20 -mx-1 flex gap-2 overflow-x-auto rounded-xl border p-2 backdrop-blur-xl sm:mx-0" style={{ background: 'rgb(var(--th-surface) / 0.94)', borderColor: 'rgb(var(--th-border))' }}>
+      <nav
+        aria-label="Settings sections"
+        className="sticky top-[72px] z-30 -mx-1 flex gap-2 overflow-x-auto rounded-xl border p-2 backdrop-blur-xl sm:mx-0"
+        style={{
+          background: 'linear-gradient(110deg, rgb(var(--th-sidebar-bg) / 0.16), rgb(var(--th-link) / 0.12)), rgb(var(--th-surface) / 0.97)',
+          borderColor: 'rgb(var(--th-link) / 0.28)',
+          boxShadow: '0 8px 24px rgb(15 23 42 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.08)',
+          WebkitBackdropFilter: 'blur(16px)',
+        }}
+      >
         {[
           ...(isAdmin ? [{ id: 'company-settings', label: 'Company', icon: Building2 }, { id: 'category-settings', label: 'Categories', icon: FolderTree }, { id: 'field-settings', label: 'Custom fields', icon: SlidersHorizontal }] : []),
           { id: 'password-settings', label: 'Password', icon: LockKeyhole },
           { id: 'security-settings', label: 'Security', icon: ShieldCheck },
-        ].map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition hover:bg-primary-50" style={{ color: 'rgb(var(--th-text-muted))' }}><Icon size={14}/>{label}<ChevronRight size={12} className="opacity-40"/></a>)}
+        ].map(({ id, label, icon: Icon }) => <a key={id} href={`#${id}`} className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-xs font-semibold transition hover:border-[rgb(var(--th-link)/0.18)] hover:bg-[rgb(var(--th-link)/0.12)]" style={{ color: 'rgb(var(--th-text))' }}><Icon size={14} style={{ color: 'rgb(var(--th-link))' }}/>{label}<ChevronRight size={12} className="opacity-40"/></a>)}
       </nav>
 
       {isAdmin && (
