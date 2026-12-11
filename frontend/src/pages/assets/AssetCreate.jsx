@@ -298,7 +298,10 @@ export default function AssetCreate() {
       try { window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY); } catch { /* ignore storage errors */ }
       navigate(`/assets/${data.asset.id}`);
     } catch (err) {
-      toast.error(err.response?.data?.error || t('assetCreate.failedToRegister'));
+      const serverMessage = err.response?.data?.error;
+      const requestId = err.response?.data?.requestId;
+      const message = serverMessage || err.message || t('assetCreate.failedToRegister');
+      toast.error(requestId ? `${message} (Reference: ${requestId})` : message, { duration: 9000 });
     } finally {
       setLoading(false);
     }

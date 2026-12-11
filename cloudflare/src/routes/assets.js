@@ -213,10 +213,13 @@ async function createAsset(request, env, user) {
   const plan = await env.DB.prepare(`SELECT p.assetLimit FROM subscriptions s
     JOIN subscription_plans p ON p.id=s.planId WHERE s.companyId=?
     AND s.status IN ('trialing','active') ORDER BY s.createdAt DESC LIMIT 1`).bind(user.companyId).first();
-  const limit = Math.max(1, Number(plan?.assetLimit ?? env.TRIAL_ASSET_LIMIT ?? 10));
-  const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM assets WHERE companyId=? AND COALESCE(isArchived,0)=0")
-    .bind(user.companyId).first();
-  if (Number(count?.total || 0) >= limit) return json({ error: `Your current plan allows ${limit} assets. Upgrade your plan to register more.` }, 403);
+  // A negative plan limit means unlimited. Do not clamp -1 to one asset.
+  const limit = Number(plan?.assetLimit ?? env.TRIAL_ASSET_LIMIT ?? 10);
+  if (Number.isFinite(limit) && limit >= 0) {
+    const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM assets WHERE companyId=? AND COALESCE(isArchived,0)=0")
+      .bind(user.companyId).first();
+    if (Number(count?.total || 0) >= limit) return json({ error: `Your current plan allows ${limit} assets. Upgrade your plan to register more.` }, 403);
+  }
   let profile = null;
   if (body.categoryId) {
     const category = await env.DB.prepare("SELECT id FROM asset_categories WHERE id=? AND (companyId=? OR isGlobal=1) LIMIT 1")
@@ -264,13 +267,31 @@ async function createAsset(request, env, user) {
     aiSuggestedDisposalDate: disposalDate, aiLastCalculatedAt: now,
     status: "available", isArchived: 0, createdAt: now, updatedAt: now,
   };
-  const columns = Object.keys(fields);
+  // Staging and production databases may be on different migration levels.
+  // Introspect the live D1 table and include only columns that actually exist,
+  // while refusing to proceed if any essential registration column is absent.
+  const schema = await env.DB.prepare("PRAGMA table_info(assets)").all();
+  const availableColumns = new Set((schema.results || []).map(column => column.name));
+  const requiredColumns = ["id", "companyId", "assetTag", "qrToken", "name", "createdAt", "updatedAt"];
+  const missingRequired = requiredColumns.filter(column => !availableColumns.has(column));
+  if (missingRequired.length) {
+    console.error("Asset registration schema mismatch", { missingRequired });
+    return json({ code: "ASSET_SCHEMA_MISMATCH", error: "The asset database is missing required fields. Please contact the system administrator." }, 503);
+  }
+  const columns = Object.keys(fields).filter(column => availableColumns.has(column));
   await env.DB.prepare(`INSERT INTO assets (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`)
     .bind(...columns.map(key => fields[key])).run();
+
+  // The asset record is the primary operation. A missing or outdated location
+  // history table must never turn a successful asset insert into a false failure.
   if (fields.currentLocationId) {
-    await env.DB.prepare(`INSERT INTO asset_location_events
-      (id,assetId,locationId,scannedByUserId,eventType,note,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?)`)
-      .bind(crypto.randomUUID(), id, fields.currentLocationId, user.id, "manual_update", "Initial registration location", now, now).run();
+    try {
+      await env.DB.prepare(`INSERT INTO asset_location_events
+        (id,assetId,locationId,scannedByUserId,eventType,note,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?)`)
+        .bind(crypto.randomUUID(), id, fields.currentLocationId, user.id, "manual_update", "Initial registration location", now, now).run();
+    } catch (error) {
+      console.error("Initial asset location history could not be recorded", { assetId: id, message: error?.message || "unknown error" });
+    }
   }
   try {
     await env.DB.prepare(`INSERT INTO audit_logs (id,companyId,userId,action,entityType,entityId,after,createdAt)

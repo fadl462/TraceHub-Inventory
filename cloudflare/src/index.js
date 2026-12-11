@@ -240,8 +240,9 @@ export default {
     } else if (url.pathname.startsWith("/api/reports/") || url.pathname.startsWith("/api/notifications") || url.pathname === "/api/faqs" || url.pathname.startsWith("/api/assets") || url.pathname.startsWith("/api/categories") || url.pathname.startsWith("/api/locations")) {
       try { response = await handleCompanyApi(request, env, url); }
       catch (error) {
-        console.error("Company API request failed", url.pathname, error?.message || "unknown error");
-        response = json({ error: "Unable to process request" }, 500);
+        const requestId = crypto.randomUUID();
+        console.error("Company API request failed", JSON.stringify({ requestId, path: url.pathname, method: request.method, message: error?.message || "unknown error", stack: error?.stack || null }));
+        response = json({ error: "Unable to process request. Please retry. If the problem continues, share the reference code with the administrator.", code: "COMPANY_API_ERROR", requestId }, 500);
       }
     } else if (url.pathname === "/api/super-admin/dashboard" && request.method === "GET") {
       response = await handleSuperAdminDashboard(request, env, url);
