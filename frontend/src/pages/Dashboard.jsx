@@ -15,7 +15,7 @@ function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
     warning: 'bg-amber-50 text-amber-600', danger: 'bg-red-50 text-red-600',
   };
   const content = (
-    <Card className="p-5 flex items-center gap-4 h-full hover:shadow-card hover:-translate-y-0.5 transition-all duration-150">
+    <Card className="th-dashboard-stat p-4 flex items-center gap-3 h-full hover:shadow-card hover:-translate-y-0.5 transition-all duration-200">
       <div className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${tones[tone]}`}>
         <Icon size={20} />
       </div>
@@ -43,7 +43,7 @@ function WelcomeInsightBanner({ overview }) {
   const hasUrgent = (overview?.overdueAssignments || 0) > 0 || (overview?.upcomingDisposals || 0) > 0;
 
   return (
-    <Card noThemeBg className="p-6 bg-gradient-to-br from-primary-800 via-primary-800 to-primary-900 text-white relative overflow-hidden">
+    <Card noThemeBg className="th-dashboard-hero p-5 sm:p-6 bg-gradient-to-br from-primary-800 via-primary-800 to-primary-900 text-white relative overflow-hidden">
       <div className="absolute inset-0 opacity-[0.06]" style={{
         backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 1px)', backgroundSize: '28px 28px',
       }}
@@ -145,7 +145,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="th-dashboard space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-ink">Dashboard</h1>
@@ -172,7 +172,7 @@ export default function Dashboard() {
         <Stat icon={TrendingDown} label={t('dashboard.dueForDisposal')} value={overview?.upcomingDisposals ?? 0} tone="warning" to="/assets" />
       </div>
 
-      <Card className="p-5">
+      <Card className="th-dashboard-panel p-5">
         <h3 className="font-semibold text-ink mb-4">{t('dashboard.assetStatusBreakdown')}</h3>
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
           {Object.entries(overview?.assetCounts || {}).filter(([k]) => k !== 'total').map(([status, count]) => {
@@ -198,7 +198,7 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      <Card className="p-5">
+      <Card className="th-dashboard-panel th-dashboard-value p-5">
         <h3 className="font-semibold text-ink mb-4">{t('dashboard.fleetValue')}</h3>
         <div className="grid sm:grid-cols-2 gap-6">
           <div>
@@ -268,7 +268,7 @@ function IntelligenceKpiSection({ currency }) {
     <>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {chips.map((c) => (
-          <div key={c.label} className={`rounded-xl p-4 ${chipTones[c.tone]}`}>
+          <div key={c.label} className={`th-dashboard-health-chip rounded-xl p-3 ${chipTones[c.tone]}`}>
             <p className="text-2xl font-bold">{c.value}</p>
             <p className="text-xs mt-0.5 opacity-80">{c.label}</p>
           </div>
