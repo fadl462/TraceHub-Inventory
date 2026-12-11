@@ -81,13 +81,19 @@ function parseCsv(text) {
   })).filter(item => Object.values(item.data).some(Boolean));
 }
 function downloadBulkTemplate() {
-  const csv = `${BULK_HEADERS.join(',')}\r\n`;
+  // Generate the template locally; no API request or server round-trip is needed.
+  // Keep the object URL alive briefly so Chrome has time to start the download.
+  const csv = `\uFEFF${BULK_HEADERS.join(',')}\r\n`;
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
-  anchor.href = url; anchor.download = 'TraceHub-Asset-Import-Template.csv';
-  document.body.appendChild(anchor); anchor.click(); anchor.remove();
-  URL.revokeObjectURL(url);
+  anchor.href = url;
+  anchor.download = 'TraceHub-Asset-Import-Template.csv';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 export default function AssetCreate() {
