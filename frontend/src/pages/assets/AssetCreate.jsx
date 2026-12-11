@@ -294,14 +294,34 @@ export default function AssetCreate() {
       const payload = { ...form };
       Object.keys(payload).forEach((k) => { if (payload[k] === '') delete payload[k]; });
       const { data } = await client.post('/assets', payload);
-      toast.success(t('assetCreate.assetRegisteredSuccess'));
+      toast.success(`${t('assetCreate.assetRegisteredSuccess')} ${data.asset?.assetTag ? `(${data.asset.assetTag})` : ''}`.trim());
+      // Reset only after the API confirms persistence. Failed requests retain
+      // the user's draft so they can correct the issue without re-entering data.
       try { window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY); } catch { /* ignore storage errors */ }
-      navigate(`/assets/${data.asset.id}`);
+      setForm({
+        name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
+        manufactureYear: '', purchaseDate: '', purchasePrice: '', condition: 'good',
+        currentLocationId: '', freeTextLocation: '', description: '', supplier: '',
+        depreciationMethod: 'straight_line', warrantyExpiry: '', currentMarketValue: '', currentReplacementCost: '',
+        unitsProductionCapacity: '', customDepreciationFormula: '', hoursUsed: '', maintenanceCount: '',
+        repairCount: '', failureCount: '', inspectionScore: '', lastMaintenanceDate: '',
+        maintenanceIntervalDaysOverride: '', maintenanceCostTotal: '', repairCostTotal: '',
+        usageIntensity: 'normal', assetReliability: '', maintenanceCompliance: '', criticalityScore: '',
+        corrosionRisk: 'low', dustExposure: 'low', resaleDemand: 'moderate',
+      });
+      setImageFiles([]);
+      if (imageInputRef.current) imageInputRef.current.value = '';
+      setScanNotes([]); setScanConfidence(null); setScanPartial(false);
+      setScanCurrencyNotice(''); setScanFilledCount(0); setScanProgress(0); setScanStage('');
+      setShowAdvanced(false);
+      // Stay on the registration screen, ready for the next asset.
     } catch (err) {
       const serverMessage = err.response?.data?.error;
+      const requestCode = err.response?.data?.code;
       const requestId = err.response?.data?.requestId;
       const message = serverMessage || err.message || t('assetCreate.failedToRegister');
-      toast.error(requestId ? `${message} (Reference: ${requestId})` : message, { duration: 9000 });
+      const diagnostic = [requestCode, requestId].filter(Boolean).join(' / ');
+      toast.error(diagnostic ? `${message} (${diagnostic})` : message, { duration: 10000 });
     } finally {
       setLoading(false);
     }
