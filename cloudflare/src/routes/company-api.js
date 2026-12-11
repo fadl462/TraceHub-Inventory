@@ -61,10 +61,12 @@ async function reportOverview(env, companyId) {
 
 async function reportIntelligence(env, companyId) {
   const t = today();
-  const [counts, flagged, upcoming, depreciation] = await Promise.all([
+  const [counts, flagged, upcoming, depreciation, rankings] = await Promise.all([
     env.DB.prepare(`SELECT
       SUM(CASE WHEN healthScore >= 75 THEN 1 ELSE 0 END) AS healthyCount,
+      SUM(CASE WHEN healthScore >= 40 AND healthScore < 75 THEN 1 ELSE 0 END) AS needsAttentionCount,
       SUM(CASE WHEN healthScore < 40 AND healthScore IS NOT NULL THEN 1 ELSE 0 END) AS criticalCount,
+      SUM(CASE WHEN healthScore IS NULL THEN 1 ELSE 0 END) AS unassessedCount,
       SUM(CASE WHEN disposalReadinessScore >= 65 THEN 1 ELSE 0 END) AS nearDisposalCount,
       SUM(CASE WHEN calibrationStatus IN ('due_soon','overdue') OR nextServiceDate <= ? THEN 1 ELSE 0 END) AS dueMaintenanceCount,
       SUM(CASE WHEN warrantyExpiry BETWEEN ? AND ? THEN 1 ELSE 0 END) AS warrantyExpiringCount,
@@ -81,17 +83,35 @@ async function reportIntelligence(env, companyId) {
       .bind(companyId, dateInDays(365)).first(),
     env.DB.prepare(`SELECT purchasePrice, aiScrapValue, aiUsefulLifeYears FROM assets
       WHERE companyId = ? AND COALESCE(isArchived,0) = 0`).bind(companyId).all(),
+    env.DB.prepare(`SELECT id, name, assetTag, aiEstimatedCurrentValue, repairCount,
+      maintenanceCostTotal, repairCostTotal
+      FROM assets WHERE companyId = ? AND COALESCE(isArchived,0) = 0`).bind(companyId).all(),
   ]);
   const annual = (depreciation.results || []).reduce((sum, a) => {
     const life = asNumber(a.aiUsefulLifeYears);
     return life > 0 ? sum + Math.max(0, (asNumber(a.purchasePrice) - asNumber(a.aiScrapValue)) / life) : sum;
   }, 0);
   const replacementBudget = Math.round(asNumber(flagged?.amount));
+  const assets = rankings.results || [];
+  const mostValuable = assets
+    .filter(a => a.aiEstimatedCurrentValue !== null && a.aiEstimatedCurrentValue !== undefined && asNumber(a.aiEstimatedCurrentValue) > 0)
+    .sort((a, b) => asNumber(b.aiEstimatedCurrentValue) - asNumber(a.aiEstimatedCurrentValue))
+    .slice(0, 5);
+  const mostRepaired = assets
+    .filter(a => asNumber(a.repairCount) > 0)
+    .sort((a, b) => asNumber(b.repairCount) - asNumber(a.repairCount))
+    .slice(0, 5);
+  const mostExpensiveToMaintain = assets
+    .map(a => ({ ...a, maintenanceCostTotal: asNumber(a.maintenanceCostTotal), repairCostTotal: asNumber(a.repairCostTotal) }))
+    .filter(a => a.maintenanceCostTotal + a.repairCostTotal > 0)
+    .sort((a, b) => (b.maintenanceCostTotal + b.repairCostTotal) - (a.maintenanceCostTotal + a.repairCostTotal))
+    .slice(0, 5);
   return {
-    healthyCount: asNumber(counts?.healthyCount), criticalCount: asNumber(counts?.criticalCount),
+    healthyCount: asNumber(counts?.healthyCount), needsAttentionCount: asNumber(counts?.needsAttentionCount),
+    criticalCount: asNumber(counts?.criticalCount), unassessedCount: asNumber(counts?.unassessedCount),
     nearDisposalCount: asNumber(counts?.nearDisposalCount), dueMaintenanceCount: asNumber(counts?.dueMaintenanceCount),
     warrantyExpiringCount: asNumber(counts?.warrantyExpiringCount), idleCount: asNumber(counts?.idleCount),
-    mostValuable: [], mostRepaired: [], mostExpensiveToMaintain: [],
+    mostValuable, mostRepaired, mostExpensiveToMaintain,
     replacementBudget, projectedDisposalCost: Math.round(replacementBudget * 0.05),
     projectedReplacementCost: Math.round(asNumber(upcoming?.amount)),
     depreciationToday: Math.round((annual / 365) * 100) / 100,
