@@ -135,7 +135,19 @@ export default function AssetCreate() {
   // the same registration screen and entered details after a browser refresh.
   useEffect(() => {
     try {
-    
+      if (!registrationMode) {
+        window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY);
+        return;
+      }
+      window.sessionStorage.setItem(ASSET_CREATE_DRAFT_KEY, JSON.stringify({
+        registrationMode, form, showAdvanced, scanNotes, scanConfidence, scanPartial, scanCurrencyNotice,
+        savedAt: Date.now(),
+      }));
+    } catch {
+      // Storage may be unavailable or full; registration must remain usable.
+    }
+  }, [registrationMode, form, showAdvanced, scanNotes, scanConfidence, scanPartial, scanCurrencyNotice]);
+
   const onBulkFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -170,19 +182,6 @@ export default function AssetCreate() {
       toast.error(error.response?.data?.error || 'Bulk import could not be completed.');
     } finally { setBulkImporting(false); }
   };
-
-  if (!registrationMode) {
-        window.sessionStorage.removeItem(ASSET_CREATE_DRAFT_KEY);
-        return;
-      }
-      window.sessionStorage.setItem(ASSET_CREATE_DRAFT_KEY, JSON.stringify({
-        registrationMode, form, showAdvanced, scanNotes, scanConfidence, scanPartial, scanCurrencyNotice,
-        savedAt: Date.now(),
-      }));
-    } catch {
-      // Storage may be unavailable or full; registration must remain usable.
-    }
-  }, [registrationMode, form, showAdvanced, scanNotes, scanConfidence, scanPartial, scanCurrencyNotice]);
 
   useEffect(() => {
     client.get('/categories').then(({ data }) => setCategories(data.categories));

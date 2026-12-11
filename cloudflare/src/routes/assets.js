@@ -11,7 +11,7 @@ async function selectAssetRows(env, whereSql, binds = [], suffix = "") {
   const assetColumns = (schema.results || []).map(column => column.name);
   if (!assetColumns.length) return [];
   const primaryColumns = assetColumns.slice(0, 90);
-  const extraColumns = assetColumns.slice(96);
+  const extraColumns = assetColumns.slice(90);
   const selectList = primaryColumns.map(column => `a."${column.replace(/"/g, '""')}"`).join(", ");
   const query = `SELECT ${selectList},
       c.name AS categoryName, c.description AS categoryDescription,
