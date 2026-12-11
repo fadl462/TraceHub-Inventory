@@ -532,13 +532,6 @@ export default function AssetCreate() {
       </div>
 
       {registrationMode === 'ai' && <Card className="p-5 space-y-4 border border-primary-100">
-        <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-accent/10 p-2.5 text-accent-dark"><ImagePlus size={21} /></div>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-semibold text-ink">Register from images with AI</h2>
-            <p className="mt-1 text-sm text-ink/60">Upload photos of the asset, its nameplate or serial label, and the purchase receipt. TraceHub will read the images together and suggest the form details.</p>
-          </div>
-        </div>
         <div
           role="button"
           tabIndex={0}
