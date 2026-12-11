@@ -1,0 +1,29 @@
+import { useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Plus, Pencil, Archive, Layers3, RefreshCw } from 'lucide-react';
+import client from '../../api/client';
+import { Card, Button, Input, Spinner } from '../../components/ui';
+
+const EMPTY = { name: '', description: '', parentId: '' };
+function categoryTree(items, parentId = null, depth = 0) {
+  return items.filter((item) => (item.parentId || null) === parentId)
+    .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0) || a.name.localeCompare(b.name))
+    .flatMap((item) => [{ ...item, depth }, ...categoryTree(items, item.id, depth + 1)]);
+}
+export default function CategoriesPage() {
+  const [items, setItems] = useState([]); const [loading, setLoading] = useState(true);
+  const [formOpen, setFormOpen] = useState(false); const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(EMPTY); const [saving, setSaving] = useState(false);
+  const tree = useMemo(() => categoryTree(items), [items]);
+  const load = async () => { setLoading(true); try { const { data } = await client.get('/categories'); setItems(data.categories || []); } catch (e) { toast.error(e.response?.data?.error || 'Could not load categories'); } finally { setLoading(false); } };
+  useEffect(() => { load(); }, []);
+  const startEdit = (item) => { setEditing(item.id); setForm({ name: item.name, description: item.description || '', parentId: item.parentId || '' }); setFormOpen(true); };
+  const submit = async (e) => { e.preventDefault(); setSaving(true); try { const payload = { ...form, parentId: form.parentId || null }; if (editing) await client.patch(`/categories/${editing}`, payload); else await client.post('/categories', payload); toast.success(editing ? 'Category updated' : 'Category created'); setFormOpen(false); setEditing(null); setForm(EMPTY); await load(); } catch (e) { toast.error(e.response?.data?.error || 'Could not save category'); } finally { setSaving(false); } };
+  const seed = async () => { if (!confirm('Add TraceHub’s recommended inventory category library? Existing categories will be preserved.')) return; try { const { data } = await client.post('/categories/seed-defaults'); toast.success(data.message || 'Recommended categories added'); await load(); } catch (e) { toast.error(e.response?.data?.error || 'Could not add recommended categories'); } };
+  const archive = async (item) => { if (!confirm(`Deactivate “${item.name}”? Existing assets will be preserved.`)) return; try { const { data } = await client.delete(`/categories/${item.id}`); toast.success(data.message || 'Category removed'); await load(); } catch (e) { toast.error(e.response?.data?.error || 'Could not remove category'); } };
+  return <div className="space-y-5">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 className="text-xl font-bold text-ink">Asset categories</h1><p className="text-sm text-ink/60 mt-1">Organise inventory into parent categories and subcategories.</p></div><div className="flex gap-2"><Button variant="outline" onClick={seed}><RefreshCw size={15}/> Add recommended categories</Button><Button onClick={() => { setEditing(null); setForm(EMPTY); setFormOpen(true); }}><Plus size={16}/> New category</Button></div></div>
+    {formOpen && <Card className="p-5"><h2 className="font-semibold mb-4">{editing ? 'Edit category' : 'Create category'}</h2><form onSubmit={submit} className="grid md:grid-cols-2 gap-4"><Input label="Category name" required value={form.name} onChange={e => setForm({ ...form, name:e.target.value })}/><label className="block"><span className="mb-1.5 block text-sm font-medium text-ink/70">Parent category</span><select className="w-full rounded-lg border border-primary-200 bg-white px-3 py-2.5 text-sm" value={form.parentId} onChange={e => setForm({ ...form, parentId:e.target.value })}><option value="">None — top-level category</option>{tree.filter(x => x.id !== editing).map(x => <option key={x.id} value={x.id}>{'— '.repeat(x.depth)}{x.name}</option>)}</select></label><div className="md:col-span-2"><Input label="Description (optional)" value={form.description} onChange={e => setForm({ ...form, description:e.target.value })}/></div><div className="md:col-span-2 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save category'}</Button></div></form></Card>}
+    <Card className="overflow-hidden"><div className="flex items-center justify-between border-b border-primary-100 px-5 py-4"><div className="font-semibold">Category structure</div><span className="text-xs text-ink/50">{items.length} active categories</span></div>{loading ? <div className="flex justify-center p-12"><Spinner size={28}/></div> : !tree.length ? <div className="p-10 text-center text-sm text-ink/60">No categories yet. Add your own or load the recommended library.</div> : <div className="divide-y divide-primary-50">{tree.map(item => <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3"><div className="flex min-w-0 items-center gap-3" style={{ paddingLeft: `${item.depth * 22}px` }}><Layers3 size={16} className="shrink-0 text-link"/><div className="min-w-0"><p className="font-medium text-sm text-ink">{item.name}</p>{item.description && <p className="text-xs text-ink/50 truncate">{item.description}</p>}</div></div><div className="flex shrink-0 gap-1"><button title="Edit" onClick={() => startEdit(item)} className="rounded-md p-2 text-ink/50 hover:bg-primary-50 hover:text-link"><Pencil size={15}/></button><button title="Deactivate" onClick={() => archive(item)} className="rounded-md p-2 text-ink/50 hover:bg-red-50 hover:text-red-600"><Archive size={15}/></button></div></div>)}</div>}</Card>
+  </div>;
+}

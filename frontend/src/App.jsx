@@ -33,6 +33,7 @@ const BlogPostView = lazy(() => import('./pages/BlogPostView'));
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AssetsList = lazy(() => import('./pages/assets/AssetsList'));
+const CategoriesPage = lazy(() => import('./pages/assets/CategoriesPage'));
 const AssetCreate = lazy(() => import('./pages/assets/AssetCreate'));
 const AssetDetail = lazy(() => import('./pages/assets/AssetDetail'));
 const ScanPage = lazy(() => import('./pages/assets/ScanPage'));
@@ -114,6 +115,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={COMPANY_ROLES}><DashboardLayout /></ProtectedRoute>}>
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="assets" element={<AssetsList />} />
+            <Route path="categories" element={<CategoriesPage />} />
             <Route path="assets/new" element={<AssetCreate />} />
             <Route path="assets/:id" element={<AssetDetail />} />
             <Route path="scan" element={<ScanPage />} />

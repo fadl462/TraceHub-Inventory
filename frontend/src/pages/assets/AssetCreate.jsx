@@ -283,6 +283,7 @@ export default function AssetCreate() {
       setScanningImages(false);
     }
   };
+  const getHierarchyLabel = (item, all) => { const names = [item.name]; let parent = all.find((x) => x.id === item.parentId); let guard = 0; while (parent && guard++ < 10) { names.unshift(parent.name); parent = all.find((x) => x.id === parent.parentId); } return names.join(' / '); };
   const selectedCategory = categories.find((c) => c.id === form.categoryId);
   const profile = selectedCategory?.DepreciationProfile;
 
@@ -452,7 +453,7 @@ export default function AssetCreate() {
           <div className="grid sm:grid-cols-2 gap-4">
             <Select label={t('assetCreate.categoryLabel')} value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
               <option value="">{t('assetCreate.selectCategory')}</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.parentId ? `${categories.find((parent) => parent.id === c.parentId)?.name || 'Category'} / ` : ''}{c.name}</option>)}
+              {categories.map((c) => <option key={c.id} value={c.id}>{getHierarchyLabel(c, categories)}</option>)}
             </Select>
             <Select label={t('assetCreate.conditionLabel')} value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })}>
               <option value="new">{t('assetCreate.conditionNew')}</option>
@@ -502,7 +503,7 @@ export default function AssetCreate() {
 
           <Select label={t('assetCreate.currentLocationLabel')} value={form.currentLocationId} onChange={(e) => setForm({ ...form, currentLocationId: e.target.value })}>
             <option value="">{t('assetCreate.noFixedCheckpoint')}</option>
-            {locations.map((l) => <option key={l.id} value={l.id}>{l.parentId ? `${locations.find((parent) => parent.id === l.parentId)?.name || 'Location'} / ` : ''}{l.name}</option>)}
+            {locations.map((l) => <option key={l.id} value={l.id}>{getHierarchyLabel(l, locations)}</option>)}
           </Select>
 
           {locations.length === 0 && (
