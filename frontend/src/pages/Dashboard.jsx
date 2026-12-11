@@ -628,10 +628,18 @@ function LearningLoopPanel() {
 
 function RankedList({ title, items, currency, valueKey, suffix = '' }) {
   const { t } = useTranslation();
+  // The API returns one row per asset ID. Keep distinct physical assets even
+  // when they share a model/name, while protecting the UI from repeated IDs.
+  const uniqueItems = items ? [...new Map(items.filter((a) => a?.id).map((a) => [a.id, a])).values()] : [];
+  const formatMoney = (value) => new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
+
   return (
     <Card className="p-5">
       <h3 className="font-semibold text-ink mb-3 text-sm">{title}</h3>
-      {!items || items.length === 0 ? (
+      {uniqueItems.length === 0 ? (
         <div className="py-5 px-3 text-center rounded-xl bg-primary-50/35 border border-dashed border-primary-100">
           <p className="text-sm font-medium text-ink/70">No qualifying records yet</p>
           <p className="text-xs text-ink/45 mt-1">
@@ -644,14 +652,17 @@ function RankedList({ title, items, currency, valueKey, suffix = '' }) {
         </div>
       ) : (
         <ul className="space-y-2.5">
-          {items.map((a) => {
+          {uniqueItems.map((a) => {
             const value = typeof valueKey === 'function' ? valueKey(a) : a[valueKey];
             return (
               <li key={a.id}>
-                <Link to={`/assets/${a.id}`} className="flex items-center justify-between text-sm group">
-                  <span className="text-ink/80 group-hover:text-link transition-colors truncate pr-2">{a.name}</span>
-                  <span className="font-medium text-ink shrink-0">
-                    {suffix ? `${value}${suffix}` : `${currency} ${Number(value).toLocaleString()}`}
+                <Link to={`/assets/${a.id}`} className="flex items-center justify-between gap-3 text-sm group">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-ink/80 group-hover:text-link transition-colors truncate">{a.name || 'Unnamed asset'}</span>
+                    {a.assetTag && <span className="block text-[11px] text-ink/45 mt-0.5">{a.assetTag}</span>}
+                  </span>
+                  <span className="font-medium text-ink shrink-0 tabular-nums">
+                    {suffix ? `${value}${suffix}` : `${currency} ${formatMoney(value)}`}
                   </span>
                 </Link>
               </li>
