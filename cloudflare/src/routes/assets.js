@@ -212,6 +212,7 @@ async function manageLocations(request, env, user, url) {
   return json({ error:"Not found" },404);
 }
 async function listAssets(env, url, user) {
+  if (!user?.companyId) return json({ error: "Company context required" }, 403);
   const clauses = ["a.companyId=?", "COALESCE(a.isArchived,0)=0"];
   const values = [user.companyId];
   for (const [key, column] of [["status", "a.status"], ["categoryId", "a.categoryId"], ["locationId", "a.currentLocationId"]]) {
@@ -226,14 +227,41 @@ async function listAssets(env, url, user) {
   }
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
   const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize")) || 25));
+  const offset = (page - 1) * pageSize;
   const where = clauses.join(" AND ");
+
+  // Keep the listing query deliberately narrow. The assets table contains well
+  // over 100 intelligence/telemetry columns; selecting the whole record can hit
+  // D1's result-column limit and make the UI look like there are no assets.
+  // Detail pages can still use selectAssetRows for the full asset record.
   const [rows, count] = await Promise.all([
-    selectAssetRows(env, where, values, "ORDER BY a.createdAt DESC LIMIT ? OFFSET ?")
-      .then(results => ({ results })),
+    env.DB.prepare(`SELECT a.id,a.name,a.brand,a.model,a.assetTag,a.categoryId,
+      a.currentLocationId,a.freeTextLocation,a.status,a.healthScore,
+      a.failureProbability180d,a.disposalRecommendation,a.aiEstimatedCurrentValue,
+      a.currency,a.createdAt,a.updatedAt,
+      c.name AS categoryName,c.description AS categoryDescription,
+      l.name AS locationName,l.address AS locationAddress
+      FROM assets a
+      LEFT JOIN asset_categories c ON c.id=a.categoryId
+      LEFT JOIN locations l ON l.id=a.currentLocationId
+      WHERE ${where} ORDER BY a.createdAt DESC LIMIT ? OFFSET ?`)
+      .bind(...values, pageSize, offset).all(),
     env.DB.prepare(`SELECT COUNT(*) AS total FROM assets a WHERE ${where}`).bind(...values).first(),
   ]);
   const total = Number(count?.total || 0);
-  return json({ assets: rows.results.map(presentAsset), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+  const assets = (rows.results || []).map(row => ({
+    id: row.id, name: row.name, brand: row.brand, model: row.model,
+    assetTag: row.assetTag, categoryId: row.categoryId,
+    currentLocationId: row.currentLocationId, freeTextLocation: row.freeTextLocation,
+    status: row.status || "available", healthScore: row.healthScore,
+    failureProbability180d: row.failureProbability180d,
+    disposalRecommendation: row.disposalRecommendation,
+    aiEstimatedCurrentValue: row.aiEstimatedCurrentValue,
+    currency: row.currency || "USD", createdAt: row.createdAt, updatedAt: row.updatedAt,
+    AssetCategory: row.categoryId ? { id: row.categoryId, name: row.categoryName, description: row.categoryDescription } : null,
+    Location: row.currentLocationId ? { id: row.currentLocationId, name: row.locationName, address: row.locationAddress } : null,
+  }));
+  return json({ assets, total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
 }
 async function createAsset(request, env, user) {
   if (!user.companyId) return json({ error: "Company context required" }, 403);

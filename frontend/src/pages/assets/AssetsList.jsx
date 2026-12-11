@@ -41,6 +41,7 @@ export default function AssetsList() {
   const [assets, setAssets] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState(searchParams.get('status') || '');
   const [health] = useState(searchParams.get('health') || '');
@@ -53,9 +54,14 @@ export default function AssetsList() {
   const load = async () => {
     setLoading(true);
     try {
+      setLoadError('');
       const { data } = await client.get('/assets', { params: { search, status, categoryId, locationId, health, page, pageSize: 20 } });
-      setAssets(data.assets);
-      setTotal(data.total);
+      setAssets(Array.isArray(data.assets) ? data.assets : []);
+      setTotal(Number(data.total || 0));
+    } catch (error) {
+      setAssets([]);
+      setTotal(0);
+      setLoadError(error.response?.data?.error || error.message || 'Unable to load assets. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -116,6 +122,12 @@ export default function AssetsList() {
       <Card className="overflow-hidden">
         {loading ? (
           <div className="flex justify-center py-16"><Spinner size={28} /></div>
+        ) : loadError ? (
+          <div className="py-14 px-6 text-center">
+            <div className="text-sm font-semibold text-red-600">We couldn't load your assets</div>
+            <p className="mt-2 text-sm text-ink/60">{loadError}</p>
+            <Button className="mt-4" onClick={load}>Try again</Button>
+          </div>
         ) : assets.length === 0 ? (
           <EmptyState
             icon={Boxes} title={t('assets.noAssetsYet')}
