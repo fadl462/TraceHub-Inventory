@@ -57,8 +57,8 @@ export default function SuperAdminLayout() {
   const mainRef = useScrollToTop();
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
-    <div className="th-app-shell h-screen flex" data-theme={theme}>
-      <aside className={`fixed lg:static z-30 inset-y-0 left-0 w-64 bg-primary-900 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+    <div className="th-app-shell th-portal-shell flex" data-theme={theme}>
+      <aside className={`th-portal-sidebar fixed z-30 inset-y-0 left-0 w-64 bg-primary-900 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-16 flex items-center px-5 border-b border-white/10 shrink-0">
           <Link to="/admin" title="Platform overview">
             <TraceHubMark size={36} withWordmark tone="white" />
@@ -97,9 +97,9 @@ export default function SuperAdminLayout() {
 
       {mobileOpen && <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
-      <main ref={mainRef} className="flex-1 flex flex-col overflow-y-auto min-w-0">
+      <main ref={mainRef} className="th-portal-main flex-1 flex flex-col overflow-y-auto min-w-0 min-h-0">
         <div
-          className="sticky top-0 z-30 backdrop-blur border-b px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-4"
+          className="th-portal-header sticky top-0 z-30 backdrop-blur border-b px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-4 shrink-0"
           style={{ background: 'rgb(var(--th-page-bg) / 0.9)', borderColor: 'rgb(var(--th-border) / 0.5)' }}
         >
           <button className="lg:hidden text-ink/70 shrink-0" onClick={() => setMobileOpen(true)}><Menu size={22} /></button>
@@ -122,7 +122,7 @@ export default function SuperAdminLayout() {
             <LogOut size={19} />
           </button>
         </div>
-        <div className="flex-1 p-4 sm:p-6 max-w-[1400px] mx-auto w-full">
+        <div className="th-portal-content flex-1 min-h-0 p-3 sm:p-5 lg:p-6 max-w-[1400px] mx-auto w-full">
           <Outlet />
         </div>
       </main>

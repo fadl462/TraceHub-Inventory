@@ -250,3 +250,100 @@ select:not([class*="appearance-none"]) {
   background-size: 1rem;
 }
 
+
+
+/* Authenticated portal frame: keep navigation and header stationary while
+   the content pane scrolls. The shell fills the viewport in every theme. */
+html, body, #root { min-height: 100%; }
+body { min-height: 100dvh; }
+.th-portal-shell {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: rgb(var(--th-page-bg));
+  color: rgb(var(--th-text));
+}
+.th-portal-sidebar {
+  top: 0;
+  bottom: 0;
+  height: 100dvh;
+  flex: 0 0 16rem;
+  overflow: hidden;
+}
+.th-portal-main {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: rgb(var(--th-page-bg));
+}
+.th-portal-header {
+  flex: 0 0 4rem;
+  min-height: 4rem;
+  width: 100%;
+  background: rgb(var(--th-surface));
+  border-color: rgb(var(--th-border));
+}
+.th-portal-content {
+  min-height: 0;
+  background: rgb(var(--th-page-bg));
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Adapt the most common Tailwind surface/text utilities used by legacy
+   portal pages so cards and labels remain legible outside Light mode. */
+.th-app-shell .bg-white { background-color: rgb(var(--th-surface)) !important; }
+.th-app-shell .bg-gray-50,
+.th-app-shell .bg-slate-50 { background-color: rgb(var(--th-page-bg)) !important; }
+.th-app-shell .bg-gray-100,
+.th-app-shell .bg-slate-100 { background-color: rgb(var(--th-surface-alt)) !important; }
+.th-app-shell .text-gray-900,
+.th-app-shell .text-gray-800,
+.th-app-shell .text-slate-900,
+.th-app-shell .text-slate-800 { color: rgb(var(--th-text)) !important; }
+.th-app-shell .text-gray-700,
+.th-app-shell .text-gray-600,
+.th-app-shell .text-slate-700,
+.th-app-shell .text-slate-600 { color: rgb(var(--th-text-muted)) !important; }
+.th-app-shell .border-gray-100,
+.th-app-shell .border-gray-200,
+.th-app-shell .border-slate-100,
+.th-app-shell .border-slate-200 { border-color: rgb(var(--th-border)) !important; }
+.th-app-shell .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.th-app-shell .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--th-border)) !important;
+}
+.th-app-shell table { color: rgb(var(--th-text)); }
+.th-app-shell .shadow,
+.th-app-shell .shadow-sm,
+.th-app-shell .shadow-md { --tw-shadow-color: rgb(0 0 0 / 0.16); }
+
+/* Mobile: compact header controls, full-width content, and no accidental
+   page-level horizontal scrolling. Sidebar remains an independent drawer. */
+@media (max-width: 640px) {
+  .th-portal-header { gap: 0.45rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+  .th-portal-header > * { min-width: 0; }
+  .th-portal-header a { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .th-portal-content { padding: 0.875rem; }
+  .th-app-shell { overflow-x: hidden; }
+  .th-app-shell .overflow-x-auto { max-width: 100%; }
+  .th-app-shell table { min-width: 640px; }
+  .th-app-shell input,
+  .th-app-shell select,
+  .th-app-shell textarea { max-width: 100%; }
+}
+@media (min-width: 1024px) {
+  .th-portal-sidebar { position: relative; }
+}
+
+.th-app-shell .bg-white .text-white,
+.th-app-shell .bg-gray-50 .text-white,
+.th-app-shell .bg-slate-50 .text-white {
+  color: rgb(var(--th-text)) !important;
+}
+.th-app-shell .bg-white.text-white,
+.th-app-shell .bg-gray-50.text-white,
+.th-app-shell .bg-slate-50.text-white {
+  color: rgb(var(--th-text)) !important;
+}

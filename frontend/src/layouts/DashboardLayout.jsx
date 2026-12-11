@@ -57,9 +57,9 @@ export default function DashboardLayout() {
   const items = NAV_ITEMS.filter((i) => !user || i.roles.includes(user.role));
 
   return (
-    <div className="th-app-shell h-screen flex" data-theme={theme}>
+    <div className="th-app-shell th-portal-shell flex" data-theme={theme}>
       {/* Sidebar */}
-      <aside className={`fixed lg:static z-30 inset-y-0 left-0 w-64 bg-primary-800 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`th-portal-sidebar fixed z-30 inset-y-0 left-0 w-64 bg-primary-800 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-16 flex items-center px-5 border-b border-white/10">
           <Link to="/dashboard" title="Company dashboard">
             <TraceHubMark size={36} withWordmark tone="white" />
@@ -95,9 +95,9 @@ export default function DashboardLayout() {
       {mobileOpen && <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
       {/* Main column */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="th-portal-main flex-1 flex flex-col min-w-0 min-h-0">
         <header
-          className="h-16 border-b flex items-center gap-4 px-4 sm:px-6 sticky top-0 z-10"
+          className="th-portal-header h-16 min-h-16 border-b flex items-center gap-3 sm:gap-4 px-3 sm:px-6 sticky top-0 z-10"
           style={{ background: 'rgb(var(--th-surface))', borderColor: 'rgb(var(--th-border))' }}
         >
           <button className="lg:hidden text-ink/70" onClick={() => setMobileOpen(true)}><Menu size={22} /></button>
@@ -143,7 +143,7 @@ export default function DashboardLayout() {
             <LogOut size={19} />
           </button>
         </header>
-        <main ref={mainRef} className="flex-1 p-4 sm:p-6 max-w-[1400px] w-full mx-auto">
+        <main ref={mainRef} className="th-portal-content flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6 max-w-[1400px] w-full mx-auto">
           <Outlet />
         </main>
       </div>
