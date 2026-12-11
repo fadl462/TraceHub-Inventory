@@ -8,8 +8,8 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
 import { exportToPptx } from '../../utils/exportPptx';
-
 import { formatMoney } from '../../utils/formatMoney';
+
 const COLORS = ['#3865B0', '#4792CF', '#6DC283', '#F4A261', '#94A3B8'];
 
 export default function ReportsPage() {
@@ -73,8 +73,8 @@ export default function ReportsPage() {
 
   const handleExportCsv = () => {
     exportToCsv('tracehub-depreciation-report', depreciation.map((a) => ({
-      asset: a.name, tag: a.assetTag, purchasePrice: a.purchasePrice,
-      currentValue: a.aiEstimatedCurrentValue || 0, disposalDate: a.aiSuggestedDisposalDate || '',
+      asset: a.name, tag: a.assetTag, purchasePrice: formatMoney(a.purchasePrice),
+      currentValue: formatMoney(a.aiEstimatedCurrentValue || 0), disposalDate: a.aiSuggestedDisposalDate || '',
     })));
   };
   const handleExportPdf = () => exportToPdf('tracehub-reports', 'Reports & Analytics', subtitle, reportSections());

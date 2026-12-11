@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Check, CreditCard } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Badge, Spinner } from '../../components/ui';
-
 import { formatMoney } from '../../utils/formatMoney';
+
 export default function BillingPage() {
   const { t } = useTranslation();
   const [plans, setPlans] = useState([]);

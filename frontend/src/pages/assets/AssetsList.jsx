@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Search, Boxes, QrCode } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Select, Badge, statusTone, EmptyState, Spinner } from '../../components/ui';
-
 import { formatMoney } from '../../utils/formatMoney';
+
 // Matches the exact tier bands used by the real Health Score engine
 // (assetIntelligence.js: Excellent >=90, Healthy >=75, Needs Attention >=60,
 // High Risk >=40, Critical <40) - not a separate UI-invented scale.

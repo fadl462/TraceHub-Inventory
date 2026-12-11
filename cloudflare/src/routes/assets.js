@@ -697,7 +697,7 @@ export async function handleAssetsApi(request, env, url, user) {
     const row = await env.DB.prepare("SELECT id,name,status,purchaseDate,purchasePrice,currency,warrantyExpiry,createdAt FROM assets WHERE id=? AND companyId=?").bind(timelineMatch[1], user.companyId).first();
     if (!row) return json({ error: "Asset not found" }, 404);
     const events = [];
-    if (row.purchaseDate) events.push({ date: row.purchaseDate, type: "purchased", title: "Purchased", detail: `${row.currency || "USD"} ${Number(row.purchasePrice || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` });
+    if (row.purchaseDate) events.push({ date: row.purchaseDate, type: "purchased", title: "Purchased", detail: `${row.currency || "USD"} ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(row.purchasePrice) || 0)}` });
     if (row.warrantyExpiry) events.push({ date: row.warrantyExpiry, type: "warranty", title: "Warranty expiry", detail: "Recorded warranty expiry date" });
     events.push({ date: row.createdAt || new Date().toISOString(), type: "current", title: "Asset registered", detail: row.status || "available" });
     return json({ events: events.sort((a,b) => new Date(b.date) - new Date(a.date)) });

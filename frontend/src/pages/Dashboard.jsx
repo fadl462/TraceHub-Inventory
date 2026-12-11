@@ -8,8 +8,8 @@ import { useAuth } from '../context/AuthContext';
 import { exportToCsv } from '../utils/exportCsv';
 import { exportToPdf } from '../utils/exportPdf';
 import { exportToPptx } from '../utils/exportPptx';
-
 import { formatMoney } from '../utils/formatMoney';
+
 function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
   const tones = {
     primary: 'bg-primary-50 text-link', accent: 'bg-green-50 text-accent-dark',

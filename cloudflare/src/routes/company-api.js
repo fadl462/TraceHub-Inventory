@@ -91,7 +91,8 @@ async function reportIntelligence(env, companyId) {
     const life = asNumber(a.aiUsefulLifeYears);
     return life > 0 ? sum + Math.max(0, (asNumber(a.purchasePrice) - asNumber(a.aiScrapValue)) / life) : sum;
   }, 0);
-  const replacementBudget = Math.round(asNumber(flagged?.amount));
+  const roundMoney = (value) => Math.round((asNumber(value) + Number.EPSILON) * 100) / 100;
+  const replacementBudget = roundMoney(flagged?.amount);
   const assets = rankings.results || [];
   const mostValuable = assets
     .filter(a => a.aiEstimatedCurrentValue !== null && a.aiEstimatedCurrentValue !== undefined && asNumber(a.aiEstimatedCurrentValue) > 0)
@@ -112,8 +113,8 @@ async function reportIntelligence(env, companyId) {
     nearDisposalCount: asNumber(counts?.nearDisposalCount), dueMaintenanceCount: asNumber(counts?.dueMaintenanceCount),
     warrantyExpiringCount: asNumber(counts?.warrantyExpiringCount), idleCount: asNumber(counts?.idleCount),
     mostValuable, mostRepaired, mostExpensiveToMaintain,
-    replacementBudget, projectedDisposalCost: Math.round(replacementBudget * 0.05),
-    projectedReplacementCost: Math.round(asNumber(upcoming?.amount)),
+    replacementBudget, projectedDisposalCost: roundMoney(replacementBudget * 0.05),
+    projectedReplacementCost: roundMoney(upcoming?.amount),
     depreciationToday: Math.round((annual / 365) * 100) / 100,
     monthlyAssetLoss: Math.round((annual / 12) * 100) / 100,
   };

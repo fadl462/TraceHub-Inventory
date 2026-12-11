@@ -144,7 +144,7 @@ async function handleSuperAdminAiInsights(request, env) {
   const insight=totalCompanies+" "+(totalCompanies===1?"company is":"companies are")+" tracking "+totalAssets+
     " assets across "+totalUsers+" users, with "+activeSubs+" active "+(activeSubs===1?"subscription":"subscriptions")+
     (pastDueSubs>0?" and "+pastDueSubs+" past due":"")+". Total successful subscription revenue is USD "+
-    Number(revenueTotal).toLocaleString()+"."+(disposalAlerts>0?" "+disposalAlerts+" assets are nearing their suggested disposal date within 30 days.":"");
+    new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(revenueTotal) || 0)+"."+(disposalAlerts>0?" "+disposalAlerts+" assets are nearing their suggested disposal date within 30 days.":"");
   return json({insight,configured:false,stats:{totalCompanies,totalAssets,totalUsers,activeSubs,pastDueSubs,revenueTotal,disposalAlerts}});
 }
 

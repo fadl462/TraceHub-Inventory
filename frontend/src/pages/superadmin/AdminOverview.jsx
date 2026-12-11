@@ -14,8 +14,8 @@ import { Card, Spinner, Button, EmptyState } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
-
 import { formatMoney } from '../../utils/formatMoney';
+
 const PLAN_COLORS = ['#3865B0', '#4792CF', '#6DC283', '#8CC2FF', '#4DAA70'];
 
 function TrendBadge({ value }) {

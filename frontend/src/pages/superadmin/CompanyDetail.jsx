@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Badge, statusTone, Spinner } from '../../components/ui';
-
 import { formatMoney } from '../../utils/formatMoney';
+
 function formatDate(d) {
   return d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
 }
@@ -188,7 +188,7 @@ export default function CompanyDetail() {
                   <tr key={p.id} className="border-b border-primary-50 last:border-0">
                     <td className="px-5 py-3 text-ink/70">{formatDate(p.paidAt || p.createdAt)}</td>
                     <td className="px-5 py-3 text-ink/70 font-mono text-xs">{p.invoiceNumber || p.txRef}</td>
-                    <td className="px-5 py-3 text-ink font-medium">{p.currency} {formatMoney(p.amount)}</td>
+                    <td className="px-5 py-3 text-ink font-medium">{p.currency} {Number(p.amount).toFixed(2)}</td>
                     <td className="px-5 py-3 text-ink/70 capitalize">{p.paymentMethod || '—'}</td>
                     <td className="px-5 py-3">
                       <Badge tone={p.status === 'successful' ? 'success' : p.status === 'failed' ? 'danger' : 'warning'}>{p.status}</Badge>
