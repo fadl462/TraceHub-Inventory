@@ -278,7 +278,7 @@ export async function handleSuperAdminAiInsights(request, env) {
       `${totalAssets} assets across ${totalUsers} users, with ${activeSubs} active ` +
       `${activeSubs === 1 ? "subscription" : "subscriptions"}` +
       `${pastDueSubs > 0 ? ` and ${pastDueSubs} past due` : ""}. ` +
-      `Total successful subscription revenue is USD ${Number(revenueTotal).toLocaleString()}.` +
+      `Total successful subscription revenue is USD ${Number(revenueTotal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.` +
       `${disposalAlerts > 0 ? ` ${disposalAlerts} assets are nearing their suggested disposal date within 30 days.` : ""}`;
 
     return json({

@@ -5,6 +5,7 @@ import { Plus, Search, Boxes, QrCode } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Select, Badge, statusTone, EmptyState, Spinner } from '../../components/ui';
 
+import { formatMoney } from '../../utils/formatMoney';
 // Matches the exact tier bands used by the real Health Score engine
 // (assetIntelligence.js: Excellent >=90, Healthy >=75, Needs Attention >=60,
 // High Risk >=40, Critical <40) - not a separate UI-invented scale.
@@ -167,7 +168,7 @@ export default function AssetsList() {
                         <Badge tone={recommendationTone(a.disposalRecommendation)}>{a.disposalRecommendation}</Badge>
                       ) : <span className="text-ink/30 text-xs">—</span>}
                     </td>
-                    <td className="px-5 py-3 text-ink/70">{a.aiEstimatedCurrentValue != null ? `${a.currency} ${Number(a.aiEstimatedCurrentValue).toLocaleString()}` : '—'}</td>
+                    <td className="px-5 py-3 text-ink/70">{a.aiEstimatedCurrentValue != null ? `${a.currency} ${formatMoney(a.aiEstimatedCurrentValue)}` : '—'}</td>
                     <td className="px-5 py-3 text-right">
                       <Link to={`/assets/${a.id}`} className="text-secondary hover:underline text-xs font-medium inline-flex items-center gap-1">
                         <QrCode size={13} /> View

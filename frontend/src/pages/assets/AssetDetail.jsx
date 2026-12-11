@@ -6,6 +6,7 @@ import { Download, Archive, UserPlus, MapPin, Sparkles, Clock, Activity, AlertTr
 import client from '../../api/client';
 import { Card, Button, Badge, statusTone, Spinner } from '../../components/ui';
 
+import { formatMoney } from '../../utils/formatMoney';
 const TIMELINE_ICONS = {
   purchased: ShoppingCart,
   assignment: UserCheck,
@@ -121,7 +122,7 @@ export default function AssetDetail() {
             <Detail label="Condition" value={asset.condition} />
             <Detail label="Manufacture year" value={asset.manufactureYear || '—'} />
             <Detail label="Purchase date" value={asset.purchaseDate || '—'} />
-            <Detail label="Purchase price" value={asset.purchasePrice ? `${asset.currency} ${Number(asset.purchasePrice).toLocaleString()}` : '—'} />
+            <Detail label="Purchase price" value={asset.purchasePrice ? `${asset.currency} ${formatMoney(asset.purchasePrice)}` : '—'} />
             <Detail label="Location" value={asset.Location?.name || asset.freeTextLocation || '—'} />
           </div>
           {asset.description && (
@@ -139,8 +140,8 @@ export default function AssetDetail() {
               </div>
               <div className="grid sm:grid-cols-2 gap-3 text-sm">
                 <Detail label="Useful life" value={`${asset.aiUsefulLifeYears} years`} />
-                <Detail label="Scrap value" value={`${asset.currency} ${Number(asset.aiScrapValue || 0).toLocaleString()}`} />
-                <Detail label="Current estimated value" value={`${asset.currency} ${Number(asset.aiEstimatedCurrentValue || 0).toLocaleString()}`} />
+                <Detail label="Scrap value" value={`${asset.currency} ${formatMoney(asset.aiScrapValue || 0)}`} />
+                <Detail label="Current estimated value" value={`${asset.currency} ${formatMoney(asset.aiEstimatedCurrentValue || 0)}`} />
                 <Detail label="Suggested disposal date" value={asset.aiSuggestedDisposalDate} />
               </div>
             </div>

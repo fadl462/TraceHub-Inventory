@@ -9,6 +9,7 @@ import { exportToCsv } from '../utils/exportCsv';
 import { exportToPdf } from '../utils/exportPdf';
 import { exportToPptx } from '../utils/exportPptx';
 
+import { formatMoney } from '../utils/formatMoney';
 function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
   const tones = {
     primary: 'bg-primary-50 text-link', accent: 'bg-green-50 text-accent-dark',
@@ -110,7 +111,7 @@ export default function Dashboard() {
           ['Overdue returns', overview?.overdueAssignments ?? 0],
           ['Healthy assets', intel.healthyCount], ['Critical assets', intel.criticalCount],
           ['Near disposal', intel.nearDisposalCount], ['Due maintenance', intel.dueMaintenanceCount],
-          ['Replacement budget needed', `${company?.currency || 'USD'} ${Number(intel.replacementBudget).toLocaleString()}`],
+          ['Replacement budget needed', `${company?.currency || 'USD'} ${formatMoney(intel.replacementBudget)}`],
         ],
       },
       {
@@ -203,11 +204,11 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-6">
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.totalPurchaseValue')}</p>
-            <p className="text-xl font-bold text-ink">{company?.currency || 'USD'} {Number(overview?.totalPurchaseValue || 0).toLocaleString()}</p>
+            <p className="text-xl font-bold text-ink">{company?.currency || 'USD'} {formatMoney(overview?.totalPurchaseValue || 0)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.currentEstimatedValueAI')}</p>
-            <p className="text-xl font-bold text-link">{company?.currency || 'USD'} {Number(overview?.totalCurrentValue || 0).toLocaleString()}</p>
+            <p className="text-xl font-bold text-link">{company?.currency || 'USD'} {formatMoney(overview?.totalCurrentValue || 0)}</p>
           </div>
         </div>
       </Card>
@@ -288,23 +289,23 @@ function IntelligenceKpiSection({ currency }) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-6">
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.depreciationToday')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.depreciationToday).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.depreciationToday)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.monthlyAssetLoss')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.monthlyAssetLoss).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.monthlyAssetLoss)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.replacementBudgetNeeded')}</p>
-            <p className="text-lg font-bold text-link">{currency} {Number(data.replacementBudget).toLocaleString()}</p>
+            <p className="text-lg font-bold text-link">{currency} {formatMoney(data.replacementBudget)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.projectedDisposalCost')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.projectedDisposalCost).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.projectedDisposalCost)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50" title="Assets not yet flagged today, but whose engine-suggested disposal date falls within the next 12 months.">{t('dashboard.projectedReplacementCost12mo')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.projectedReplacementCost).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.projectedReplacementCost)}</p>
           </div>
         </div>
       </Card>
@@ -538,7 +539,7 @@ function FleetIntelligencePanel() {
       {data.projectedSavings > 0 && (
         <div className="mt-4 bg-primary-800 text-white rounded-lg p-3.5 flex items-center justify-between flex-wrap gap-2">
           <p className="text-sm">
-            {t('dashboard.moneySpentMaintaining', { amount: `${company?.currency || 'USD'} ${data.projectedSavings.toLocaleString()}` })}
+            {t('dashboard.moneySpentMaintaining', { amount: `${company?.currency || 'USD'} ${formatMoney(data.projectedSavings)}` })}
           </p>
         </div>
       )}
@@ -631,11 +632,6 @@ function RankedList({ title, items, currency, valueKey, suffix = '' }) {
   // The API returns one row per asset ID. Keep distinct physical assets even
   // when they share a model/name, while protecting the UI from repeated IDs.
   const uniqueItems = items ? [...new Map(items.filter((a) => a?.id).map((a) => [a.id, a])).values()] : [];
-  const formatMoney = (value) => new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
-
   return (
     <Card className="p-5">
       <h3 className="font-semibold text-ink mb-3 text-sm">{title}</h3>

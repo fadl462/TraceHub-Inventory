@@ -322,7 +322,7 @@ async function getAssetTimeline(req, res, next) {
     const events = [];
 
     if (asset.purchaseDate) {
-      events.push({ date: asset.purchaseDate, type: 'purchased', title: 'Purchased', detail: `${asset.currency} ${Number(asset.purchasePrice || 0).toLocaleString()}` });
+      events.push({ date: asset.purchaseDate, type: 'purchased', title: 'Purchased', detail: `${asset.currency} ${Number(asset.purchasePrice || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` });
     }
 
     const assignments = await Assignment.findAll({

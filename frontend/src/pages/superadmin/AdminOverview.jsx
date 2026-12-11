@@ -15,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
 
+import { formatMoney } from '../../utils/formatMoney';
 const PLAN_COLORS = ['#3865B0', '#4792CF', '#6DC283', '#8CC2FF', '#4DAA70'];
 
 function TrendBadge({ value }) {
@@ -123,7 +124,7 @@ export default function AdminOverview() {
     { icon: Building2, label: 'Total companies', value: stats.totalCompanies, sub: `${stats.activeCompanies} active · ${stats.trialCompanies} trialing`, to: '/admin/companies', trend: stats.trends.companies },
     { icon: Boxes, label: 'Total assets tracked', value: stats.totalAssets, sub: `${stats.assignedCount} assigned · ${stats.availableCount} available`, to: '/admin/companies', trend: stats.trends.assets },
     { icon: Users, label: 'Total users', value: stats.totalUsers, to: '/admin/companies', trend: stats.trends.users },
-    { icon: DollarSign, label: 'Total revenue', value: `USD ${Number(stats.revenueTotal).toLocaleString()}`, sub: `${stats.activeSubs} active subs · ${stats.pastDueSubs} past due`, to: '/admin/plans', trend: stats.trends.revenue },
+    { icon: DollarSign, label: 'Total revenue', value: `USD ${formatMoney(stats.revenueTotal)}`, sub: `${stats.activeSubs} active subs · ${stats.pastDueSubs} past due`, to: '/admin/plans', trend: stats.trends.revenue },
   ];
 
   const exportAuditLog = () => {
@@ -235,7 +236,7 @@ export default function AdminOverview() {
                   <Pie data={stats.revenueByPlan} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={2}>
                     {stats.revenueByPlan.map((entry, i) => <Cell key={entry.name} fill={PLAN_COLORS[i % PLAN_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(v) => `$${Number(v).toLocaleString()}`} contentStyle={{ borderRadius: 10, border: '1px solid #EAF1FA', fontSize: 13 }} />
+                  <Tooltip formatter={(v) => `$${formatMoney(v)}`} contentStyle={{ borderRadius: 10, border: '1px solid #EAF1FA', fontSize: 13 }} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2 justify-center">

@@ -6,6 +6,7 @@ import { Trash2, ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Badge, Spinner, EmptyState, Select, Button } from '../../components/ui';
 
+import { formatMoney } from '../../utils/formatMoney';
 const STAGE_KEYS = {
   flagged: 'stageFlagged', manager_review: 'stageManagerReview', finance_review: 'stageFinanceReview',
   approved: 'stageApproved', auctioning: 'stageAuctioning', selling: 'stageSelling', donating: 'stageDonating',
@@ -145,7 +146,7 @@ export default function DisposalCases() {
                   {c.status === 'disposed' && (
                     <p className="mt-2 text-xs text-accent-dark flex items-center gap-1">
                       <CheckCircle2 size={13} /> {t('disposal.disposedOn')} {new Date(c.disposedAt).toLocaleDateString()}
-                      {c.finalSaleAmount != null && ` \u2014 ${c.finalSaleCurrency || ''} ${Number(c.finalSaleAmount).toLocaleString()}`}
+                      {c.finalSaleAmount != null && ` \u2014 ${c.finalSaleCurrency || ''} ${formatMoney(c.finalSaleAmount)}`}
                     </p>
                   )}
                   {c.status === 'rejected' && c.rejectionReason && (

@@ -5,6 +5,7 @@ import { Check, CreditCard } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Badge, Spinner } from '../../components/ui';
 
+import { formatMoney } from '../../utils/formatMoney';
 export default function BillingPage() {
   const { t } = useTranslation();
   const [plans, setPlans] = useState([]);
@@ -67,7 +68,7 @@ export default function BillingPage() {
         {plans.map((p) => (
           <Card key={p.id} className={`p-5 flex flex-col ${subscription?.planId === p.id ? 'ring-2 ring-primary' : ''}`}>
             <p className="font-semibold text-ink">{p.name}</p>
-            <p className="text-2xl font-bold text-link mt-2">{p.currency} {Number(p.priceMonthly).toLocaleString()}<span className="text-sm font-normal text-ink/50">/mo</span></p>
+            <p className="text-2xl font-bold text-link mt-2">{p.currency} {formatMoney(p.priceMonthly)}<span className="text-sm font-normal text-ink/50">/mo</span></p>
             <p className="text-xs text-ink/50 mt-1">{p.assetLimit === -1 ? 'Unlimited assets' : `${p.assetLimit} assets`} · {p.userLimit === -1 ? 'Unlimited users' : `${p.userLimit} users`}</p>
             <ul className="mt-4 space-y-1.5 flex-1">
               {p.features.map((f) => (
@@ -94,7 +95,7 @@ export default function BillingPage() {
             {invoices.map((inv) => (
               <div key={inv.id} className="flex items-center justify-between py-3 text-sm">
                 <span className="text-ink/70">{inv.invoiceNumber || inv.txRef}</span>
-                <span className="text-ink/70">{inv.currency} {Number(inv.amount).toLocaleString()}</span>
+                <span className="text-ink/70">{inv.currency} {formatMoney(inv.amount)}</span>
                 <Badge tone={inv.status === 'successful' ? 'success' : inv.status === 'pending' ? 'warning' : 'danger'}>{inv.status}</Badge>
               </div>
             ))}
