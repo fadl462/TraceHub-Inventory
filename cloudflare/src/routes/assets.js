@@ -2,10 +2,41 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
 });
 const makeTag = () => `TH-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-const assetSelect = `SELECT a.*, c.name AS categoryName, c.description AS categoryDescription,
-  l.name AS locationName, l.address AS locationAddress
-  FROM assets a LEFT JOIN asset_categories c ON c.id = a.categoryId
-  LEFT JOIN locations l ON l.id = a.currentLocationId`;
+// D1 limits a result set to 100 columns. The assets table currently has
+// more than 100 columns, so never select a.* together with joined metadata.
+// Fetch at most 96 asset columns alongside the four category/location fields,
+// then fetch any remaining asset columns in a second, bounded query.
+async function selectAssetRows(env, whereSql, binds = [], suffix = "") {
+  const schema = await env.DB.prepare("PRAGMA table_info(assets)").all();
+  const assetColumns = (schema.results || []).map(column => column.name);
+  if (!assetColumns.length) return [];
+  const primaryColumns = assetColumns.slice(0, 96);
+  const extraColumns = assetColumns.slice(96);
+  const selectList = primaryColumns.map(column => `a."${column.replace(/"/g, '""')}"`).join(", ");
+  const query = `SELECT ${selectList},
+      c.name AS categoryName, c.description AS categoryDescription,
+      l.name AS locationName, l.address AS locationAddress
+    FROM assets a
+    LEFT JOIN asset_categories c ON c.id = a.categoryId
+    LEFT JOIN locations l ON l.id = a.currentLocationId
+    WHERE ${whereSql} ${suffix}`;
+  const result = await env.DB.prepare(query).bind(...binds).all();
+  const rows = result.results || [];
+  if (rows.length && extraColumns.length) {
+    const ids = rows.map(row => row.id);
+    const placeholders = ids.map(() => "?").join(",");
+    const extras = await env.DB.prepare(
+      `SELECT id, ${extraColumns.map(column => `"${column.replace(/"/g, '""')}"`).join(", ")}
+       FROM assets WHERE id IN (${placeholders})`
+    ).bind(...ids).all();
+    const byId = new Map((extras.results || []).map(row => [row.id, row]));
+    for (const row of rows) {
+      const extra = byId.get(row.id);
+      if (extra) for (const column of extraColumns) row[column] = extra[column];
+    }
+  }
+  return rows;
+}
 function presentAsset(row) {
   if (!row) return null;
   const { categoryName, categoryDescription, locationName, locationAddress, ...asset } = row;
@@ -197,12 +228,12 @@ async function listAssets(env, url, user) {
   const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize")) || 25));
   const where = clauses.join(" AND ");
   const [rows, count] = await Promise.all([
-    env.DB.prepare(`${assetSelect} WHERE ${where} ORDER BY a.createdAt DESC LIMIT ? OFFSET ?`)
-      .bind(...values, pageSize, (page - 1) * pageSize).all(),
+    selectAssetRows(env, where, values, "ORDER BY a.createdAt DESC LIMIT ? OFFSET ?")
+      .then(results => ({ results })),
     env.DB.prepare(`SELECT COUNT(*) AS total FROM assets a WHERE ${where}`).bind(...values).first(),
   ]);
   const total = Number(count?.total || 0);
-  return json({ assets: (rows.results || []).map(presentAsset), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+  return json({ assets: rows.results.map(presentAsset), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
 }
 async function createAsset(request, env, user) {
   if (!user.companyId) return json({ error: "Company context required" }, 403);
@@ -298,8 +329,8 @@ async function createAsset(request, env, user) {
       VALUES (?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), user.companyId, user.id, "asset.create", "Asset", id,
       JSON.stringify({ name: fields.name, assetTag: fields.assetTag }), now).run();
   } catch (error) { console.warn("Asset audit log skipped", error?.message || ""); }
-  const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? LIMIT 1`).bind(id, user.companyId).first();
-  return json({ asset: presentAsset(row) }, 201);
+  const [row] = await selectAssetRows(env, "a.id=? AND a.companyId=?", [id, user.companyId], "LIMIT 1");
+  return json({ asset: presentAsset(row || fields) }, 201);
 }
 function toBase64(bytes) {
   let binary = "";
@@ -555,7 +586,7 @@ export async function handleAssetsApi(request, env, url, user) {
   }
   const match = url.pathname.match(/^\/api\/assets\/([^/]+)$/);
   if (match && request.method === "GET") {
-    const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? AND COALESCE(a.isArchived,0)=0 LIMIT 1`).bind(match[1], user.companyId).first();
+    const [row] = await selectAssetRows(env, "a.id=? AND a.companyId=? AND COALESCE(a.isArchived,0)=0", [match[1], user.companyId], "LIMIT 1");
     return row ? json({ asset: presentAsset(row) }) : json({ error: "Asset not found" }, 404);
   }
   return null;
