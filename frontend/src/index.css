@@ -347,3 +347,32 @@ body { min-height: 100dvh; }
 .th-app-shell .bg-slate-50.text-white {
   color: rgb(var(--th-text)) !important;
 }
+
+/* ---------------------------------------------------------------------
+   Portal typography refinement
+   Keep the Company and Super Admin portals compact and consistent.
+   These scoped utility overrides intentionally leave the public website,
+   authentication pages and documentation typography unchanged.
+--------------------------------------------------------------------- */
+.th-app-shell .text-xs { font-size: 0.72rem; line-height: 1.35; }
+.th-app-shell .text-sm { font-size: 0.82rem; line-height: 1.45; }
+.th-app-shell .text-base { font-size: 0.9rem; line-height: 1.5; }
+.th-app-shell .text-lg { font-size: 0.98rem; line-height: 1.5; }
+.th-app-shell .text-xl { font-size: 1.08rem; line-height: 1.4; }
+.th-app-shell .text-2xl { font-size: 1.28rem; line-height: 1.35; }
+.th-app-shell .text-3xl { font-size: 1.55rem; line-height: 1.3; }
+.th-app-shell .text-4xl { font-size: 1.9rem; line-height: 1.2; }
+.th-app-shell .text-5xl { font-size: 2.25rem; line-height: 1.15; }
+
+/* Native headings used by a few portal pages should follow the same scale. */
+.th-app-shell h1 { font-size: 1.45rem; line-height: 1.3; }
+.th-app-shell h2 { font-size: 1.2rem; line-height: 1.35; }
+.th-app-shell h3 { font-size: 1.02rem; line-height: 1.4; }
+.th-app-shell h4 { font-size: 0.92rem; line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .th-app-shell .text-3xl { font-size: 1.4rem; }
+  .th-app-shell .text-4xl { font-size: 1.65rem; }
+  .th-app-shell .text-5xl { font-size: 1.9rem; }
+  .th-app-shell h1 { font-size: 1.3rem; }
+}
