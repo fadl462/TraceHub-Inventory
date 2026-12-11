@@ -57,7 +57,7 @@ function WelcomeInsightBanner({ overview }) {
           {loading ? (
             <div className="h-6 w-3/4 bg-white/10 rounded animate-pulse mt-2" />
           ) : (
-            <p className="mt-1.5 text-lg text-white leading-relaxed">{insight?.insight}</p>
+            <p className="mt-1.5 text-sm text-white leading-relaxed">{insight?.insight}</p>
           )}
           {hasUrgent && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -259,28 +259,18 @@ function IntelligenceKpiSection({ currency }) {
     { label: t('dashboard.warrantyExpiring60d'), value: data.warrantyExpiringCount, tone: 'primary' },
     { label: t('dashboard.idleAssets'), value: data.idleCount, tone: 'primary' },
   ];
-  const chipValueColors = {
-    accent: 'rgb(126 217 87)',
-    danger: 'rgb(248 113 113)',
-    warning: 'rgb(251 191 36)',
-    primary: 'rgb(var(--th-text))',
+  const chipTones = {
+    accent: 'bg-green-50 text-accent-dark', danger: 'bg-red-50 text-red-600',
+    warning: 'bg-amber-50 text-amber-600', primary: 'bg-primary-50 text-ink',
   };
 
   return (
     <>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {chips.map((c) => (
-          <div
-            key={c.label}
-            className="rounded-xl p-4 border min-w-0"
-            style={{
-              backgroundColor: 'rgb(var(--th-surface-alt))',
-              borderColor: 'rgb(var(--th-border))',
-              color: 'rgb(var(--th-text))',
-            }}
-          >
-            <p className="text-2xl font-bold leading-none" style={{ color: chipValueColors[c.tone] }}>{c.value}</p>
-            <p className="text-xs mt-1" style={{ color: 'rgb(var(--th-text-muted))' }}>{c.label}</p>
+          <div key={c.label} className={`rounded-xl p-4 ${chipTones[c.tone]}`}>
+            <p className="text-2xl font-bold">{c.value}</p>
+            <p className="text-xs mt-0.5 opacity-80">{c.label}</p>
           </div>
         ))}
       </div>
