@@ -2,41 +2,10 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
 });
 const makeTag = () => `TH-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-// D1 limits a result set to 100 columns. The assets table currently has
-// more than 100 columns, so never select a.* together with joined metadata.
-// Fetch at most 90 asset columns alongside the four category/location fields,
-// then fetch any remaining asset columns in a second, bounded query.
-async function selectAssetRows(env, whereSql, binds = [], suffix = "") {
-  const schema = await env.DB.prepare("PRAGMA table_info(assets)").all();
-  const assetColumns = (schema.results || []).map(column => column.name);
-  if (!assetColumns.length) return [];
-  const primaryColumns = assetColumns.slice(0, 90);
-  const extraColumns = assetColumns.slice(90);
-  const selectList = primaryColumns.map(column => `a."${column.replace(/"/g, '""')}"`).join(", ");
-  const query = `SELECT ${selectList},
-      c.name AS categoryName, c.description AS categoryDescription,
-      l.name AS locationName, l.address AS locationAddress
-    FROM assets a
-    LEFT JOIN asset_categories c ON c.id = a.categoryId
-    LEFT JOIN locations l ON l.id = a.currentLocationId
-    WHERE ${whereSql} ${suffix}`;
-  const result = await env.DB.prepare(query).bind(...binds).all();
-  const rows = result.results || [];
-  if (rows.length && extraColumns.length) {
-    const ids = rows.map(row => row.id);
-    const placeholders = ids.map(() => "?").join(",");
-    const extras = await env.DB.prepare(
-      `SELECT id, ${extraColumns.map(column => `"${column.replace(/"/g, '""')}"`).join(", ")}
-       FROM assets WHERE id IN (${placeholders})`
-    ).bind(...ids).all();
-    const byId = new Map((extras.results || []).map(row => [row.id, row]));
-    for (const row of rows) {
-      const extra = byId.get(row.id);
-      if (extra) for (const column of extraColumns) row[column] = extra[column];
-    }
-  }
-  return rows;
-}
+const assetSelect = `SELECT a.*, c.name AS categoryName, c.description AS categoryDescription,
+  l.name AS locationName, l.address AS locationAddress
+  FROM assets a LEFT JOIN asset_categories c ON c.id = a.categoryId
+  LEFT JOIN locations l ON l.id = a.currentLocationId`;
 function presentAsset(row) {
   if (!row) return null;
   const { categoryName, categoryDescription, locationName, locationAddress, ...asset } = row;
@@ -212,7 +181,6 @@ async function manageLocations(request, env, user, url) {
   return json({ error:"Not found" },404);
 }
 async function listAssets(env, url, user) {
-  if (!user?.companyId) return json({ error: "Company context required" }, 403);
   const clauses = ["a.companyId=?", "COALESCE(a.isArchived,0)=0"];
   const values = [user.companyId];
   for (const [key, column] of [["status", "a.status"], ["categoryId", "a.categoryId"], ["locationId", "a.currentLocationId"]]) {
@@ -227,41 +195,14 @@ async function listAssets(env, url, user) {
   }
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
   const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize")) || 25));
-  const offset = (page - 1) * pageSize;
   const where = clauses.join(" AND ");
-
-  // Keep the listing query deliberately narrow. The assets table contains well
-  // over 100 intelligence/telemetry columns; selecting the whole record can hit
-  // D1's result-column limit and make the UI look like there are no assets.
-  // Detail pages can still use selectAssetRows for the full asset record.
   const [rows, count] = await Promise.all([
-    env.DB.prepare(`SELECT a.id,a.name,a.brand,a.model,a.assetTag,a.categoryId,
-      a.currentLocationId,a.freeTextLocation,a.status,a.healthScore,
-      a.failureProbability180d,a.disposalRecommendation,a.aiEstimatedCurrentValue,
-      a.currency,a.createdAt,a.updatedAt,
-      c.name AS categoryName,c.description AS categoryDescription,
-      l.name AS locationName,l.address AS locationAddress
-      FROM assets a
-      LEFT JOIN asset_categories c ON c.id=a.categoryId
-      LEFT JOIN locations l ON l.id=a.currentLocationId
-      WHERE ${where} ORDER BY a.createdAt DESC LIMIT ? OFFSET ?`)
-      .bind(...values, pageSize, offset).all(),
+    env.DB.prepare(`${assetSelect} WHERE ${where} ORDER BY a.createdAt DESC LIMIT ? OFFSET ?`)
+      .bind(...values, pageSize, (page - 1) * pageSize).all(),
     env.DB.prepare(`SELECT COUNT(*) AS total FROM assets a WHERE ${where}`).bind(...values).first(),
   ]);
   const total = Number(count?.total || 0);
-  const assets = (rows.results || []).map(row => ({
-    id: row.id, name: row.name, brand: row.brand, model: row.model,
-    assetTag: row.assetTag, categoryId: row.categoryId,
-    currentLocationId: row.currentLocationId, freeTextLocation: row.freeTextLocation,
-    status: row.status || "available", healthScore: row.healthScore,
-    failureProbability180d: row.failureProbability180d,
-    disposalRecommendation: row.disposalRecommendation,
-    aiEstimatedCurrentValue: row.aiEstimatedCurrentValue,
-    currency: row.currency || "USD", createdAt: row.createdAt, updatedAt: row.updatedAt,
-    AssetCategory: row.categoryId ? { id: row.categoryId, name: row.categoryName, description: row.categoryDescription } : null,
-    Location: row.currentLocationId ? { id: row.currentLocationId, name: row.locationName, address: row.locationAddress } : null,
-  }));
-  return json({ assets, total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+  return json({ assets: (rows.results || []).map(presentAsset), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
 }
 async function createAsset(request, env, user) {
   if (!user.companyId) return json({ error: "Company context required" }, 403);
@@ -357,126 +298,9 @@ async function createAsset(request, env, user) {
       VALUES (?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), user.companyId, user.id, "asset.create", "Asset", id,
       JSON.stringify({ name: fields.name, assetTag: fields.assetTag }), now).run();
   } catch (error) { console.warn("Asset audit log skipped", error?.message || ""); }
-  const [row] = await selectAssetRows(env, "a.id=? AND a.companyId=?", [id, user.companyId], "LIMIT 1");
-  return json({ asset: presentAsset(row || fields) }, 201);
+  const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? LIMIT 1`).bind(id, user.companyId).first();
+  return json({ asset: presentAsset(row) }, 201);
 }
-
-async function importAssetsBulk(request, env, user) {
-  if (!user.companyId) return json({ error: "Company context required" }, 403);
-  if (!["company_admin", "manager", "staff", "super_admin"].includes(user.role)) return json({ error: "Not authorized" }, 403);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
-  const rows = Array.isArray(body?.rows) ? body.rows : [];
-  if (!rows.length) return json({ error: "Upload a completed template containing at least one asset row." }, 400);
-  if (rows.length > 100) return json({ error: "A maximum of 100 assets can be imported in one batch. Split larger files into separate uploads." }, 400);
-
-  const serialsInFile = new Set();
-  const results = [];
-  let imported = 0;
-  for (let index = 0; index < rows.length; index += 1) {
-    const rowNumber = Number(rows[index]?.rowNumber) || index + 2;
-    const row = rows[index]?.data || {};
-    const name = String(row.name || "").trim();
-    if (!name) {
-      results.push({ row: rowNumber, status: "rejected", error: "Asset name is required." });
-      continue;
-    }
-    const purchasePriceText = String(row.purchasePrice || "").trim();
-    if (purchasePriceText && (!Number.isFinite(Number(purchasePriceText)) || Number(purchasePriceText) < 0)) {
-      results.push({ row: rowNumber, status: "rejected", error: "Purchase price must be a non-negative number in USD." });
-      continue;
-    }
-    const yearText = String(row.manufactureYear || "").trim();
-    if (yearText && (!/^\d{4}$/.test(yearText) || Number(yearText) < 1800 || Number(yearText) > new Date().getUTCFullYear() + 1)) {
-      results.push({ row: rowNumber, status: "rejected", error: "Manufacture year must be a valid four-digit year." });
-      continue;
-    }
-    const dateFields = ["purchaseDate", "warrantyExpiry"];
-    const invalidDate = dateFields.find(key => {
-      if (!row[key]) return false;
-      const value = String(row[key]).trim();
-      const parsed = new Date(`${value}T00:00:00.000Z`);
-      return !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value;
-    });
-    if (invalidDate) {
-      results.push({ row: rowNumber, status: "rejected", error: `${invalidDate} must use YYYY-MM-DD format.` });
-      continue;
-    }
-    const serialNumber = String(row.serialNumber || "").trim();
-    if (serialNumber) {
-      const key = serialNumber.toLowerCase();
-      if (serialsInFile.has(key)) {
-        results.push({ row: rowNumber, status: "rejected", error: "Duplicate serial number in this upload." });
-        continue;
-      }
-      serialsInFile.add(key);
-      const existing = await env.DB.prepare(
-        "SELECT id FROM assets WHERE companyId=? AND lower(trim(serialNumber))=lower(trim(?)) AND COALESCE(isArchived,0)=0 LIMIT 1"
-      ).bind(user.companyId, serialNumber).first();
-      if (existing) {
-        results.push({ row: rowNumber, status: "rejected", error: "This serial number is already registered for your organisation." });
-        continue;
-      }
-    }
-
-    const categoryName = String(row.category || "").trim();
-    let categoryId = null;
-    if (categoryName) {
-      const category = await env.DB.prepare(
-        "SELECT id FROM asset_categories WHERE (companyId=? OR isGlobal=1) AND lower(trim(name))=lower(trim(?)) AND COALESCE(isActive,1)=1 LIMIT 1"
-      ).bind(user.companyId, categoryName).first();
-      if (!category) {
-        results.push({ row: rowNumber, status: "rejected", error: `Category "${categoryName}" was not found. Use an existing category name or leave it blank.` });
-        continue;
-      }
-      categoryId = category.id;
-    }
-
-    const locationName = String(row.currentLocation || "").trim();
-    let currentLocationId = null;
-    if (locationName) {
-      const location = await env.DB.prepare(
-        "SELECT id FROM locations WHERE companyId=? AND lower(trim(name))=lower(trim(?)) AND COALESCE(isActive,1)=1 LIMIT 1"
-      ).bind(user.companyId, locationName).first();
-      if (!location) {
-        results.push({ row: rowNumber, status: "rejected", error: `Location "${locationName}" was not found. Use an existing location name or leave it blank.` });
-        continue;
-      }
-      currentLocationId = location.id;
-    }
-
-    const payload = {
-      name, categoryId, brand: row.brand || "", model: row.model || "",
-      color: row.color || "", serialNumber, manufactureYear: row.manufactureYear || "",
-      purchaseDate: row.purchaseDate || "", purchasePrice: row.purchasePrice || "",
-      condition: row.condition || "good", currentLocationId,
-      freeTextLocation: row.freeTextLocation || "", supplier: row.supplier || "",
-      warrantyExpiry: row.warrantyExpiry || "", description: row.description || "",
-    };
-    try {
-      const response = await createAsset(new Request("https://tracehub.internal/api/assets", {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload),
-      }), env, user);
-      let responseBody = {};
-      try { responseBody = await response.json(); } catch { /* handled below */ }
-      if (response.status >= 200 && response.status < 300) {
-        imported += 1;
-        results.push({ row: rowNumber, status: "imported", assetTag: responseBody.asset?.assetTag || "" });
-      } else {
-        results.push({ row: rowNumber, status: "rejected", error: responseBody.error || `Registration failed (${response.status}).` });
-      }
-    } catch (error) {
-      console.error("Bulk asset row failed", { companyId: user.companyId, row: rowNumber, message: error?.message || "unknown error" });
-      results.push({ row: rowNumber, status: "rejected", error: "The system could not process this row. Please retry after checking the other reported errors." });
-    }
-  }
-  return json({
-    success: true, total: rows.length, imported,
-    rejected: results.filter(item => item.status === "rejected").length,
-    results,
-  }, 200);
-}
-
 function toBase64(bytes) {
   let binary = "";
   for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
@@ -683,7 +507,6 @@ export async function handleAssetsApi(request, env, url, user) {
   if (url.pathname === "/api/locations" || /^\/api\/locations\/[^/]+$/.test(url.pathname)) return manageLocations(request, env, user, url);
   if (url.pathname === "/api/assets" && request.method === "GET") return listAssets(env, url, user);
   if (url.pathname === "/api/assets" && request.method === "POST") return createAsset(request, env, user);
-  if (url.pathname === "/api/assets/bulk" && request.method === "POST") return importAssetsBulk(request, env, user);
 
   const historyMatch = url.pathname.match(/^\/api\/locations\/history\/([^/]+)$/);
   if (historyMatch && request.method === "GET") {
@@ -716,8 +539,10 @@ export async function handleAssetsApi(request, env, url, user) {
     const now = new Date().toISOString();
     await env.DB.prepare(`INSERT INTO asset_inspections (id,assetId,inspectedByUserId,score,condition,notes,inspectedAt,createdAt,updatedAt)
       VALUES (?,?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), inspectionMatch[1], user.id, score, body.condition || null, body.notes || null, now, now, now).run();
-    await env.DB.prepare("UPDATE assets SET inspectionScore=?,condition=COALESCE(?,condition),intelligenceLastCalculatedAt=?,updatedAt=? WHERE id=? AND companyId=?")
-      .bind(score, body.condition || null, now, now, inspectionMatch[1], user.companyId).run();
+    // Keep inspection logging compatible with databases where the optional
+    // intelligence timestamp column has not been provisioned.
+    await env.DB.prepare("UPDATE assets SET inspectionScore=?,condition=COALESCE(?,condition),updatedAt=? WHERE id=? AND companyId=?")
+      .bind(score, body.condition || null, now, inspectionMatch[1], user.companyId).run();
     return json({ success: true }, 201);
   }
   const timelineMatch = url.pathname.match(/^\/api\/assets\/([^/]+)\/timeline$/);
@@ -725,14 +550,14 @@ export async function handleAssetsApi(request, env, url, user) {
     const row = await env.DB.prepare("SELECT id,name,status,purchaseDate,purchasePrice,currency,warrantyExpiry,createdAt FROM assets WHERE id=? AND companyId=?").bind(timelineMatch[1], user.companyId).first();
     if (!row) return json({ error: "Asset not found" }, 404);
     const events = [];
-    if (row.purchaseDate) events.push({ date: row.purchaseDate, type: "purchased", title: "Purchased", detail: `${row.currency || "USD"} ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(row.purchasePrice) || 0)}` });
+    if (row.purchaseDate) events.push({ date: row.purchaseDate, type: "purchased", title: "Purchased", detail: `${row.currency || "USD"} ${Number(row.purchasePrice || 0).toLocaleString()}` });
     if (row.warrantyExpiry) events.push({ date: row.warrantyExpiry, type: "warranty", title: "Warranty expiry", detail: "Recorded warranty expiry date" });
     events.push({ date: row.createdAt || new Date().toISOString(), type: "current", title: "Asset registered", detail: row.status || "available" });
     return json({ events: events.sort((a,b) => new Date(b.date) - new Date(a.date)) });
   }
   const match = url.pathname.match(/^\/api\/assets\/([^/]+)$/);
   if (match && request.method === "GET") {
-    const [row] = await selectAssetRows(env, "a.id=? AND a.companyId=? AND COALESCE(a.isArchived,0)=0", [match[1], user.companyId], "LIMIT 1");
+    const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? AND COALESCE(a.isArchived,0)=0 LIMIT 1`).bind(match[1], user.companyId).first();
     return row ? json({ asset: presentAsset(row) }) : json({ error: "Asset not found" }, 404);
   }
   return null;
