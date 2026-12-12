@@ -7,13 +7,22 @@ compatibility_flags = ["nodejs_compat"]
 TRIAL_DURATION_DAYS = "30"
 TRIAL_ASSET_LIMIT = "10"
 PASSWORD_RESET_EXPIRES_MIN = "60"
+CLIENT_URL = "https://tracehub-inventory.pages.dev"
+APP_URL = "https://tracehub-inventory.pages.dev"
+ALLOWED_ORIGIN = "https://tracehub-inventory.pages.dev"
+ALLOWED_ORIGINS = "https://tracehub-inventory.pages.dev,https://cloudflare-deployment.tracehub-inventory.pages.dev"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "tracehub-inventory-staging"
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_name = "tracehub-staging-db"
+database_id = "b8801a06-5414-4cee-97fe-4f9248c1f680"
 migrations_dir = "migrations"
 
-# Configure JWT_SECRET, RESEND_API_KEY, EMAIL_FROM, CLIENT_URL and
-# ALLOWED_ORIGINS as Worker secrets/vars after confirming the real frontend URL.
-# Never commit secret values to this file.
+[triggers]
+crons = ["0 2 * * *", "0 6 * * *"]
+
+[observability]
+enabled = true
+
+[ai]
+binding = "AI"

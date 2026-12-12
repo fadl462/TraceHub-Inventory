@@ -8,8 +8,9 @@ import { useAuth } from '../../context/AuthContext';
 import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
 import { exportToPptx } from '../../utils/exportPptx';
+import { formatMoney } from '../../utils/formatMoney';
 
-const COLORS = ['#1A4D8F', '#4DA3FF', '#7ED957', '#F4A261', '#94A3B8'];
+const COLORS = ['#3865B0', '#4792CF', '#6DC283', '#F4A261', '#94A3B8'];
 
 export default function ReportsPage() {
   const { company } = useAuth();
@@ -57,8 +58,8 @@ export default function ReportsPage() {
       heading: t('reports.depreciationReport'),
       columns: ['Asset', 'Tag', 'Purchased', 'Current value', 'Disposal date'],
       rows: depreciation.map((a) => [
-        a.name, a.assetTag, Number(a.purchasePrice).toLocaleString(),
-        Number(a.aiEstimatedCurrentValue || 0).toLocaleString(), a.aiSuggestedDisposalDate || '—',
+        a.name, a.assetTag, formatMoney(a.purchasePrice),
+        formatMoney(a.aiEstimatedCurrentValue || 0), a.aiSuggestedDisposalDate || '—',
       ]),
     },
     {
@@ -72,8 +73,8 @@ export default function ReportsPage() {
 
   const handleExportCsv = () => {
     exportToCsv('tracehub-depreciation-report', depreciation.map((a) => ({
-      asset: a.name, tag: a.assetTag, purchasePrice: a.purchasePrice,
-      currentValue: a.aiEstimatedCurrentValue || 0, disposalDate: a.aiSuggestedDisposalDate || '',
+      asset: a.name, tag: a.assetTag, purchasePrice: formatMoney(a.purchasePrice),
+      currentValue: formatMoney(a.aiEstimatedCurrentValue || 0), disposalDate: a.aiSuggestedDisposalDate || '',
     })));
   };
   const handleExportPdf = () => exportToPdf('tracehub-reports', 'Reports & Analytics', subtitle, reportSections());
@@ -152,8 +153,8 @@ export default function ReportsPage() {
                         <p className="font-medium text-ink">{a.name}</p>
                         <p className="text-sm text-ink/50">{a.assetTag}</p>
                       </td>
-                      <td className="py-3 text-ink/70">{Number(a.purchasePrice).toLocaleString()}</td>
-                      <td className="py-3 text-link font-semibold">{Number(a.aiEstimatedCurrentValue || 0).toLocaleString()}</td>
+                      <td className="py-3 text-ink/70">{formatMoney(a.purchasePrice)}</td>
+                      <td className="py-3 text-link font-semibold">{formatMoney(a.aiEstimatedCurrentValue || 0)}</td>
                       <td className="py-3 text-ink/70">{a.aiSuggestedDisposalDate || '—'}</td>
                     </tr>
                   ))}

@@ -8,7 +8,7 @@ async function createAssignment(req, res, next) {
     const {
       assetId, assignedToUserId, externalAssigneeName, externalAssigneeEmail,
       externalAssigneePhone, expectedReturnDate, purpose, notes,
-      hireFeeAmount, hireFeeCurrency,
+      hireFeeAmount,
     } = req.body;
 
     if (!assetId) return res.status(400).json({ error: 'assetId is required' });
@@ -33,7 +33,7 @@ async function createAssignment(req, res, next) {
       purpose,
       notes,
       hireFeeAmount: hireFeeAmount || null,
-      hireFeeCurrency: hireFeeAmount ? (hireFeeCurrency || asset.currency || 'USD') : null,
+      hireFeeCurrency: hireFeeAmount ? 'USD' : null,
       returnConfirmationToken: crypto.randomBytes(16).toString('hex'),
     });
 

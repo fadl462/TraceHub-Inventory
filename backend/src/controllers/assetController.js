@@ -95,7 +95,7 @@ async function createAsset(req, res, next) {
   try {
     const {
       name, description, categoryId, serialNumber, brand, model, color,
-      manufactureYear, purchaseDate, purchasePrice, currency,
+      manufactureYear, purchaseDate, purchasePrice,
       lifeExpectancyYearsOverride, freeTextLocation, currentLocationId,
       condition, customFields, photoUrl,
     } = req.body;
@@ -119,7 +119,7 @@ async function createAsset(req, res, next) {
       manufactureYear,
       purchaseDate,
       purchasePrice,
-      currency: currency || req.company?.currency || 'USD',
+      currency: 'USD',
       lifeExpectancyYearsOverride,
       freeTextLocation,
       currentLocationId: currentLocationId || null,
@@ -243,7 +243,7 @@ async function updateAsset(req, res, next) {
 
     const fields = [
       'name', 'description', 'categoryId', 'serialNumber', 'brand', 'model', 'color',
-      'manufactureYear', 'purchaseDate', 'purchasePrice', 'currency',
+      'manufactureYear', 'purchaseDate', 'purchasePrice',
       'lifeExpectancyYearsOverride', 'freeTextLocation', 'condition', 'photoUrl', 'status',
       ...INTELLIGENCE_FIELDS,
     ];
@@ -322,7 +322,7 @@ async function getAssetTimeline(req, res, next) {
     const events = [];
 
     if (asset.purchaseDate) {
-      events.push({ date: asset.purchaseDate, type: 'purchased', title: 'Purchased', detail: `${asset.currency} ${Number(asset.purchasePrice || 0).toLocaleString()}` });
+      events.push({ date: asset.purchaseDate, type: 'purchased', title: 'Purchased', detail: `${asset.currency} ${Number(asset.purchasePrice || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` });
     }
 
     const assignments = await Assignment.findAll({

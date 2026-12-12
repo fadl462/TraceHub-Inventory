@@ -19,6 +19,9 @@ const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const Landing = lazy(() => import('./pages/Landing'));
+const HowItWorksPage = lazy(() => import('./pages/MarketingPages').then((m) => ({ default: m.HowItWorksPage })));
+const FeaturesPage = lazy(() => import('./pages/MarketingPages').then((m) => ({ default: m.FeaturesPage })));
+const PricingPage = lazy(() => import('./pages/MarketingPages').then((m) => ({ default: m.PricingPage }))); 
 const ScanRedirect = lazy(() => import('./pages/ScanRedirect'));
 const CmsPageView = lazy(() => import('./pages/CmsPageView'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -30,6 +33,7 @@ const BlogPostView = lazy(() => import('./pages/BlogPostView'));
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AssetsList = lazy(() => import('./pages/assets/AssetsList'));
+const CategoriesPage = lazy(() => import('./pages/assets/CategoriesPage'));
 const AssetCreate = lazy(() => import('./pages/assets/AssetCreate'));
 const AssetDetail = lazy(() => import('./pages/assets/AssetDetail'));
 const ScanPage = lazy(() => import('./pages/assets/ScanPage'));
@@ -54,6 +58,7 @@ const Faqs = lazy(() => import('./pages/superadmin/Faqs'));
 const FooterLinks = lazy(() => import('./pages/superadmin/FooterLinks'));
 const CmsPages = lazy(() => import('./pages/superadmin/CmsPages'));
 const BlogPosts = lazy(() => import('./pages/superadmin/BlogPosts'));
+const BlogComments = lazy(() => import('./pages/superadmin/BlogComments'));
 const Plans = lazy(() => import('./pages/superadmin/Plans'));
 const Coupons = lazy(() => import('./pages/superadmin/Coupons'));
 const Branding = lazy(() => import('./pages/superadmin/Branding'));
@@ -91,6 +96,9 @@ export default function App() {
         <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
           <Route path="/pages/:slug" element={<CmsPageView />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/docs" element={<DocsLayout />}>
@@ -107,6 +115,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={COMPANY_ROLES}><DashboardLayout /></ProtectedRoute>}>
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="assets" element={<AssetsList />} />
+            <Route path="categories" element={<CategoriesPage />} />
             <Route path="assets/new" element={<AssetCreate />} />
             <Route path="assets/:id" element={<AssetDetail />} />
             <Route path="scan" element={<ScanPage />} />
@@ -132,6 +141,7 @@ export default function App() {
             <Route path="footer-links" element={<FooterLinks />} />
             <Route path="pages" element={<CmsPages />} />
             <Route path="blog" element={<BlogPosts />} />
+            <Route path="blog-comments" element={<BlogComments />} />
             <Route path="plans" element={<Plans />} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="branding" element={<Branding />} />

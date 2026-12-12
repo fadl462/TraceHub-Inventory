@@ -18,7 +18,9 @@ const markerIcon = new L.Icon({
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
 });
 
-const EMPTY_FORM = { name: '', address: '', latitude: '', longitude: '' };
+const EMPTY_FORM = { name: '', address: '', latitude: '', longitude: '', parentId: '', locationType: 'site' };
+const LOCATION_TYPES = ['site', 'building', 'floor', 'department', 'room', 'warehouse', 'store', 'zone', 'vehicle', 'other'];
+function locationLabel(location, all) { const names = [location.name]; let parent = all.find((x) => x.id === location.parentId); let guard = 0; while (parent && guard++ < 10) { names.unshift(parent.name); parent = all.find((x) => x.id === parent.parentId); } return names.join(' / '); }
 
 /** Click-to-place-pin picker used inside the Add/Edit location form - no geocoding API needed. */
 function LocationPicker({ position, onPick }) {
@@ -63,7 +65,7 @@ export default function LocationsPage() {
   const startEdit = (l) => {
     setEditingId(l.id);
     setForm({
-      name: l.name, address: l.address || '',
+      name: l.name, address: l.address || '', parentId: l.parentId || '', locationType: l.locationType || 'site',
       latitude: l.latitude != null ? String(l.latitude) : '', longitude: l.longitude != null ? String(l.longitude) : '',
     });
     setShowForm(true);
@@ -72,7 +74,7 @@ export default function LocationsPage() {
   const onSubmit = async (e) => {
     e.preventDefault();
     const payload = {
-      ...form,
+      ...form, parentId: form.parentId || null,
       latitude: form.latitude === '' ? null : Number(form.latitude),
       longitude: form.longitude === '' ? null : Number(form.longitude),
     };
@@ -129,6 +131,8 @@ export default function LocationsPage() {
             <div className="grid sm:grid-cols-2 gap-4">
               <Input label={t('locations.locationName')} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               <Input label={t('locations.address')} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+              <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink/70">Location type</span><select className="w-full rounded-lg border border-primary-200 bg-white px-3 py-2.5 text-sm" value={form.locationType} onChange={(e) => setForm({ ...form, locationType: e.target.value })}>{LOCATION_TYPES.map((type) => <option key={type} value={type}>{type.charAt(0).toUpperCase() + type.slice(1)}</option>)}</select></label>
+              <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink/70">Parent location</span><select className="w-full rounded-lg border border-primary-200 bg-white px-3 py-2.5 text-sm" value={form.parentId} onChange={(e) => setForm({ ...form, parentId: e.target.value })}><option value="">None — top-level location</option>{locations.filter((item) => item.id !== editingId).map((item) => <option key={item.id} value={item.id}>{locationLabel(item, locations)}</option>)}</select></label>
               <Input label={t('locations.latitude')} type="number" step="any" placeholder="e.g. 5.6037" value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} />
               <Input label={t('locations.longitude')} type="number" step="any" placeholder="e.g. -0.1870" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} />
             </div>
@@ -165,9 +169,9 @@ export default function LocationsPage() {
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="h-9 w-9 rounded-lg bg-primary-50 flex items-center justify-center text-link shrink-0"><MapPin size={16} /></div>
                     <div className="min-w-0">
-                      <p className="font-medium text-ink truncate">{l.name}</p>
+                      <p className="font-medium text-ink truncate">{locationLabel(l, locations)}</p>
                       <p className="text-xs text-ink/50 truncate">
-                        {l.address || 'No address set'}
+                        {l.locationType || 'site'} · {l.address || 'No address set'}
                         {l.latitude != null && ` · ${l.latitude.toFixed(4)}, ${l.longitude.toFixed(4)}`}
                       </p>
                     </div>

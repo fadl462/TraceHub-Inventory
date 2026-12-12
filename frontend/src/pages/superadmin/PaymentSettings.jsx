@@ -7,11 +7,10 @@ export default function PaymentSettings() {
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [testing, setTesting] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    client.get('/platform-settings/payments').then(({ data }) => setForm({ ...data, flwSecretKey: '', flwEncryptionKey: '' })).finally(() => setLoading(false));
-  }, []);
+  const load = () => { setLoading(true); setLoadError(''); client.get('/platform-settings/payments').then(({ data }) => setForm({ ...data, flwSecretKey: '', flwEncryptionKey: '' })).catch((err) => setLoadError(err.response?.data?.error || 'Could not load payment settings.')).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, []);
 
   const save = async () => {
     setSaving(true);
@@ -25,17 +24,8 @@ export default function PaymentSettings() {
     } finally { setSaving(false); }
   };
 
-  const runTest = async () => {
-    setTesting(true);
-    try {
-      const { data } = await client.post('/platform-settings/payments/test');
-      toast.success(data.message);
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Test transaction failed');
-    } finally { setTesting(false); }
-  };
-
-  if (loading || !form) return <div className="flex justify-center py-16"><Spinner size={28} /></div>;
+  if (loading) return <div className="flex justify-center py-16"><Spinner size={28} /></div>;
+  if (loadError || !form) return <Card className="p-6 space-y-3"><p className="text-sm text-red-600">{loadError || 'No settings were returned by the server.'}</p><Button variant="outline" onClick={load}>Retry loading</Button></Card>;
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -75,13 +65,9 @@ export default function PaymentSettings() {
         </div>
       </Card>
 
-      <Card className="p-6 space-y-4">
-        <h2 className="font-semibold text-ink">Test the connection</h2>
-        <p className="text-sm text-ink/60">
-          Initiates a real $1 test checkout session against your saved keys — confirms the API keys are valid without charging anyone
-          (nothing completes unless you finish the checkout yourself).
-        </p>
-        <Button onClick={runTest} disabled={testing} variant="outline">{testing ? 'Testing...' : 'Run test transaction'}</Button>
+      <Card className="p-5 space-y-1">
+        <h2 className="font-semibold text-ink">Connection test</h2>
+        <p className="text-xs text-ink/55">Payment credentials can be saved here. A safe Flutterwave connection test will be enabled when the checkout handler is connected to this Worker.</p>
       </Card>
     </div>
   );

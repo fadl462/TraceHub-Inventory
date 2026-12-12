@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Badge, statusTone, Spinner } from '../../components/ui';
+import { formatMoney } from '../../utils/formatMoney';
 
 function formatDate(d) {
   return d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
@@ -104,7 +105,7 @@ export default function CompanyDetail() {
         <button onClick={() => scrollTo('invoices-section')} className="text-left">
           <Card className="p-5 hover:shadow-card hover:-translate-y-0.5 transition-all duration-150 cursor-pointer h-full">
             <div className="h-10 w-10 rounded-xl bg-primary-50 text-link flex items-center justify-center mb-3"><DollarSign size={18} /></div>
-            <p className="text-2xl font-bold text-ink">USD {Number(revenueTotal).toLocaleString()}</p>
+            <p className="text-2xl font-bold text-ink">USD {formatMoney(revenueTotal)}</p>
             <p className="text-xs text-ink/60 mt-1">Total revenue</p>
           </Card>
         </button>

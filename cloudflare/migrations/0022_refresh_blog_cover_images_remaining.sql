@@ -1,0 +1,36 @@
+-- TraceHub blog visual refresh: final remaining articles (34 topics, 3 locales).
+-- Safe to re-run; updates existing rows only.
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-hidden-cost-of-fix-later.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'hidden-cost-of-fix-later' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-why-two-factor-authentication-worth-it.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'why-two-factor-authentication-worth-it' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-naming-convention-case.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'naming-convention-case' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-what-a-rejected-disposal-case-teaches-you.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-a-rejected-disposal-case-teaches-you' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-available-vs-idle-status.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'available-vs-idle-status' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-first-month-imperfect-data.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'first-month-imperfect-data' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-seasonal-equipment-tracking.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'seasonal-equipment-tracking' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-case-for-data-ownership.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'case-for-data-ownership' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-e-waste-epr-disposal-rules-2026.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'e-waste-epr-disposal-rules-2026' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-what-confidence-score-protects-against.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-confidence-score-protects-against' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-presenting-fleet-data-to-executives.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'presenting-fleet-data-to-executives' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-real-cost-of-downtime.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'real-cost-of-downtime' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-currency-devaluation-equipment-records.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'currency-devaluation-equipment-records' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-identical-equipment-different-grades.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'identical-equipment-different-grades' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-changing-category-depreciation-profile.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'changing-category-depreciation-profile' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-criticality-factor-disposal-scoring.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'criticality-factor-disposal-scoring' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-sensor-costs-predictive-maintenance-2026.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'sensor-costs-predictive-maintenance-2026' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-ai-limits-old-equipment.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'ai-limits-old-equipment' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-everything-looks-fine-danger.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'everything-looks-fine-danger' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-value-of-boring-reports.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'value-of-boring-reports' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-equipment-as-a-service-2026.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'equipment-as-a-service-2026' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-report-vs-decision.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'report-vs-decision' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-fleet-grade-before-budget-season.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'fleet-grade-before-budget-season' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-why-asset-photos-age-poorly.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'why-asset-photos-age-poorly' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-quarterly-permissions-review.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'quarterly-permissions-review' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-data-portability-and-ownership.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'data-portability-and-ownership' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-reviewing-vs-approving.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'reviewing-vs-approving' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-why-timestamps-matter.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'why-timestamps-matter' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-new-location-checklist.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'new-location-checklist' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-what-unlimited-users-changes.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-unlimited-users-changes' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-case-for-backup-approver.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'case-for-backup-approver' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-always-done-it-this-way.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'always-done-it-this-way' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-first-week-on-a-real-system.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'first-week-on-a-real-system' AND locale IN ('en','fr','es');
+UPDATE blog_posts SET coverImageUrl = '/blog/tracehub-year-end-asset-review-checklist.webp', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'year-end-asset-review-checklist' AND locale IN ('en','fr','es');

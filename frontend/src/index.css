@@ -21,14 +21,14 @@ html, body, #root { height: 100%; }
   --th-border: 209 225 243;
   --th-text: 44 44 44;
   --th-text-muted: 107 114 128;
-  --th-sidebar-bg: 10 31 58;
+  --th-sidebar-bg: 56 101 176;
   --th-sidebar-text: 232 238 246;
   /* Interactive/accent text color (icons, links, active states) that sits on
      adaptive surfaces like bg-primary-50 - NOT used for solid button
      backgrounds (bg-primary), which stay a fixed navy regardless of theme
      since white text on navy has good contrast in every theme already.
      Unchanged from the original fixed brand navy in light mode. */
-  --th-link: 26 77 143;
+  --th-link: 56 101 176;
 }
 
 [data-theme="dark"] {
@@ -40,7 +40,7 @@ html, body, #root { height: 100%; }
   --th-text-muted: 156 166 179;
   --th-sidebar-bg: 11 14 19;
   --th-sidebar-text: 220 226 234;
-  --th-link: 92 170 255;
+  --th-link: 111 159 216;
 }
 
 /* Built around TraceHub's own accent green (#7ED957 - the "located/found"
@@ -56,7 +56,7 @@ html, body, #root { height: 100%; }
   --th-text-muted: 150 182 160;
   --th-sidebar-bg: 10 22 16;
   --th-sidebar-text: 230 242 232;
-  --th-link: 92 170 255;
+  --th-link: 111 159 216;
 }
 
 body {
@@ -118,13 +118,13 @@ body {
    default, since a real goal here is inviting readers onward to other
    parts of the platform, not just citing a source. */
 .prose a {
-  color: #1A4D8F;
+  color: #3865B0;
   font-weight: 600;
-  text-decoration-color: rgba(26, 77, 143, 0.35);
+  text-decoration-color: rgba(56, 101, 176, 0.35);
   text-underline-offset: 2px;
   transition: text-decoration-color 0.15s ease;
 }
-.prose a:hover { text-decoration-color: #1A4D8F; }
+.prose a:hover { text-decoration-color: #3865B0; }
 
 /* Legal pages (Privacy/Terms/Cookie Policy): each numbered section renders
    as its own tinted card with a numbered badge, alternating two background
@@ -138,7 +138,7 @@ body {
   display: inline-block;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #1A4D8F;
+  color: #3865B0;
   background: #EAF1FA;
   padding: 0.3rem 0.85rem;
   border-radius: 999px;
@@ -168,7 +168,7 @@ body {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 999px;
-  background: #1A4D8F;
+  background: #3865B0;
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
@@ -205,4 +205,225 @@ body {
   background: #F4F7FA;
   border-left: 3px solid #A3C3E7;
   border-radius: 0.5rem;
+}
+
+/* Official TraceHub logo lockup and live radar sweep. */
+.th-brand-mark {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: var(--th-brand-size);
+  width: var(--th-brand-size);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.th-brand-mark-full { width: var(--th-brand-width); }
+.th-brand-artwork { display: block; width: 100%; height: 100%; object-fit: contain; }
+.th-brand-mark-full .th-brand-artwork { object-fit: fill; }
+.th-brand-sweep {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--th-brand-size);
+  height: var(--th-brand-size);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from 0deg, transparent 0deg 292deg, rgba(71, 146, 207, 0.04) 308deg, rgba(71, 146, 207, 0.38) 330deg, rgba(109, 194, 131, 0.88) 350deg, transparent 360deg);
+  mix-blend-mode: normal;
+}
+.th-brand-mark-animated .th-brand-sweep { opacity: 1; animation: th-brand-radar-sweep 4s linear infinite; }
+@keyframes th-brand-radar-sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .th-brand-mark-animated .th-brand-sweep { animation: none; } }
+
+/* Global native-select alignment: keep the dropdown indicator comfortably
+   inset from the right edge on every page. Shared Select controls use
+   appearance-none and render their own ChevronDown icon, so they are
+   intentionally excluded to avoid duplicate indicators. */
+select:not([class*="appearance-none"]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.75rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1rem;
+}
+
+
+
+/* Authenticated portal frame: keep navigation and header stationary while
+   the content pane scrolls. The shell fills the viewport in every theme. */
+html, body, #root { min-height: 100%; }
+body { min-height: 100dvh; }
+.th-portal-shell {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: rgb(var(--th-page-bg));
+  color: rgb(var(--th-text));
+}
+.th-portal-sidebar {
+  top: 0;
+  bottom: 0;
+  height: 100dvh;
+  flex: 0 0 16rem;
+  overflow: hidden;
+}
+.th-portal-main {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: rgb(var(--th-page-bg));
+}
+.th-portal-header {
+  flex: 0 0 4rem;
+  min-height: 4rem;
+  width: 100%;
+  background: rgb(var(--th-surface));
+  border-color: rgb(var(--th-border));
+}
+.th-portal-content {
+  min-height: 0;
+  background: rgb(var(--th-page-bg));
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Adapt the most common Tailwind surface/text utilities used by legacy
+   portal pages so cards and labels remain legible outside Light mode. */
+.th-app-shell .bg-white { background-color: rgb(var(--th-surface)) !important; }
+.th-app-shell .bg-gray-50,
+.th-app-shell .bg-slate-50 { background-color: rgb(var(--th-page-bg)) !important; }
+.th-app-shell .bg-gray-100,
+.th-app-shell .bg-slate-100 { background-color: rgb(var(--th-surface-alt)) !important; }
+.th-app-shell .text-gray-900,
+.th-app-shell .text-gray-800,
+.th-app-shell .text-slate-900,
+.th-app-shell .text-slate-800 { color: rgb(var(--th-text)) !important; }
+.th-app-shell .text-gray-700,
+.th-app-shell .text-gray-600,
+.th-app-shell .text-slate-700,
+.th-app-shell .text-slate-600 { color: rgb(var(--th-text-muted)) !important; }
+.th-app-shell .border-gray-100,
+.th-app-shell .border-gray-200,
+.th-app-shell .border-slate-100,
+.th-app-shell .border-slate-200 { border-color: rgb(var(--th-border)) !important; }
+.th-app-shell .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.th-app-shell .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--th-border)) !important;
+}
+.th-app-shell table { color: rgb(var(--th-text)); }
+.th-app-shell .shadow,
+.th-app-shell .shadow-sm,
+.th-app-shell .shadow-md { --tw-shadow-color: rgb(0 0 0 / 0.16); }
+
+/* Mobile: compact header controls, full-width content, and no accidental
+   page-level horizontal scrolling. Sidebar remains an independent drawer. */
+@media (max-width: 640px) {
+  .th-portal-header { gap: 0.45rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+  .th-portal-header > * { min-width: 0; }
+  .th-portal-header a { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .th-portal-content { padding: 0.875rem; }
+  .th-app-shell { overflow-x: hidden; }
+  .th-app-shell .overflow-x-auto { max-width: 100%; }
+  .th-app-shell table { min-width: 640px; }
+  .th-app-shell input,
+  .th-app-shell select,
+  .th-app-shell textarea { max-width: 100%; }
+}
+@media (min-width: 1024px) {
+  .th-portal-sidebar { position: relative; }
+}
+
+.th-app-shell .bg-white .text-white,
+.th-app-shell .bg-gray-50 .text-white,
+.th-app-shell .bg-slate-50 .text-white {
+  color: rgb(var(--th-text)) !important;
+}
+.th-app-shell .bg-white.text-white,
+.th-app-shell .bg-gray-50.text-white,
+.th-app-shell .bg-slate-50.text-white {
+  color: rgb(var(--th-text)) !important;
+}
+
+/* ---------------------------------------------------------------------
+   Portal typography refinement
+   Keep the Company and Super Admin portals compact and consistent.
+   These scoped utility overrides intentionally leave the public website,
+   authentication pages and documentation typography unchanged.
+--------------------------------------------------------------------- */
+.th-app-shell .text-xs { font-size: 0.72rem; line-height: 1.35; }
+.th-app-shell .text-sm { font-size: 0.82rem; line-height: 1.45; }
+.th-app-shell .text-base { font-size: 0.9rem; line-height: 1.5; }
+.th-app-shell .text-lg { font-size: 0.98rem; line-height: 1.5; }
+.th-app-shell .text-xl { font-size: 1.08rem; line-height: 1.4; }
+.th-app-shell .text-2xl { font-size: 1.28rem; line-height: 1.35; }
+.th-app-shell .text-3xl { font-size: 1.55rem; line-height: 1.3; }
+.th-app-shell .text-4xl { font-size: 1.9rem; line-height: 1.2; }
+.th-app-shell .text-5xl { font-size: 2.25rem; line-height: 1.15; }
+
+/* Native headings used by a few portal pages should follow the same scale. */
+.th-app-shell h1 { font-size: 1.45rem; line-height: 1.3; }
+.th-app-shell h2 { font-size: 1.2rem; line-height: 1.35; }
+.th-app-shell h3 { font-size: 1.02rem; line-height: 1.4; }
+.th-app-shell h4 { font-size: 0.92rem; line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .th-app-shell .text-3xl { font-size: 1.4rem; }
+  .th-app-shell .text-4xl { font-size: 1.65rem; }
+  .th-app-shell .text-5xl { font-size: 1.9rem; }
+  .th-app-shell h1 { font-size: 1.3rem; }
+}
+
+
+/* Dashboard premium refinement — scoped to the authenticated overview only. */
+.th-dashboard { color: rgb(var(--th-text)); }
+.th-dashboard > .flex:first-child { align-items: center; }
+.th-dashboard > .flex:first-child h1 { font-size: 1.12rem; letter-spacing: -0.025em; }
+.th-dashboard > .flex:first-child p { font-size: 0.78rem; }
+.th-dashboard .th-dashboard-hero {
+  min-height: 112px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1.15rem;
+  box-shadow: 0 14px 34px rgb(15 23 42 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.10);
+}
+.th-dashboard .th-dashboard-hero > .relative { align-items: center; }
+.th-dashboard .th-dashboard-hero .w-11.h-11 { width: 2.55rem; height: 2.55rem; border-radius: 0.85rem; }
+.th-dashboard .th-dashboard-hero p { font-size: 0.8rem; line-height: 1.55; }
+.th-dashboard .th-dashboard-hero p:first-child { font-size: 0.75rem; letter-spacing: 0.005em; }
+.th-dashboard .th-dashboard-stat {
+  border-radius: 1rem;
+  box-shadow: 0 5px 16px rgb(15 23 42 / 0.055), inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+.th-dashboard .th-dashboard-stat > div:first-child { width: 2.55rem; height: 2.55rem; border-radius: 0.8rem; }
+.th-dashboard .th-dashboard-stat > div:first-child svg { width: 1.05rem; height: 1.05rem; }
+.th-dashboard .th-dashboard-stat p.text-2xl { font-size: 1.35rem; letter-spacing: -0.035em; }
+.th-dashboard .th-dashboard-stat p.text-xs { font-size: 0.72rem; }
+.th-dashboard .th-dashboard-panel {
+  border-radius: 1rem;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 0.045), inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+.th-dashboard .th-dashboard-panel h3 { font-size: 0.88rem; letter-spacing: -0.01em; }
+.th-dashboard .th-dashboard-value > div > div { padding: 0.35rem 0; }
+.th-dashboard .th-dashboard-value p.text-xl { font-size: 1.25rem; letter-spacing: -0.025em; }
+.th-dashboard .th-dashboard-health-chip {
+  min-height: 66px;
+  border: 1px solid rgb(var(--th-border) / 0.65);
+  border-radius: 0.9rem;
+  box-shadow: 0 3px 10px rgb(15 23 42 / 0.035);
+}
+.th-dashboard .th-dashboard-health-chip p.text-2xl { font-size: 1.3rem; letter-spacing: -0.03em; }
+.th-dashboard .th-dashboard-health-chip p.text-xs { font-size: 0.68rem; line-height: 1.35; }
+.th-dashboard .th-dashboard-health-chip.bg-green-50 { background: rgb(34 197 94 / 0.10) !important; color: rgb(22 163 74) !important; }
+.th-dashboard .th-dashboard-health-chip.bg-red-50 { background: rgb(239 68 68 / 0.09) !important; color: rgb(220 38 38) !important; }
+.th-dashboard .th-dashboard-health-chip.bg-amber-50 { background: rgb(245 158 11 / 0.10) !important; color: rgb(180 83 9) !important; }
+.th-dashboard .th-dashboard-health-chip.bg-primary-50 { background: rgb(var(--th-surface-alt)) !important; color: rgb(var(--th-text)) !important; }
+.th-dashboard .shadow-card { box-shadow: 0 6px 20px rgb(15 23 42 / 0.055); }
+.th-dashboard .rounded-xl2 { border-radius: 1rem; }
+@media (max-width: 640px) {
+  .th-dashboard .th-dashboard-hero { padding: 1rem; }
+  .th-dashboard .th-dashboard-stat { padding: 0.8rem; gap: 0.65rem; }
+  .th-dashboard .th-dashboard-stat > div:first-child { width: 2.2rem; height: 2.2rem; }
 }

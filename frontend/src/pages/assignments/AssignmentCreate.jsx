@@ -96,12 +96,7 @@ export default function AssignmentCreate() {
                   value={form.hireFeeAmount}
                   onChange={(e) => setForm({ ...form, hireFeeAmount: e.target.value })}
                 />
-                <Select label="Currency" value={form.hireFeeCurrency} onChange={(e) => setForm({ ...form, hireFeeCurrency: e.target.value })}>
-                  <option value="USD">USD</option>
-                  <option value="GHS">GHS</option>
-                  <option value="EUR">EUR</option>
-                  <option value="NGN">NGN</option>
-                </Select>
+                <div className="flex items-end pb-2 text-sm text-ink/60">Hire fees are recorded in USD ($).</div>
               </div>
             )}
           </div>

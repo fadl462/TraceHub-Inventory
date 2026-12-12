@@ -98,16 +98,16 @@ export default function RadarLocateVisual() {
 
         <defs>
           <linearGradient id="sweepGrad" x1="50" y1="50" x2="78" y2="12" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#4DA3FF" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#4DA3FF" stopOpacity="0" />
+            <stop offset="0" stopColor="#4792CF" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#4792CF" stopOpacity="0" />
           </linearGradient>
           <radialGradient id="litGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#7ED957" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#7ED957" stopOpacity="0" />
+            <stop offset="0%" stopColor="#6DC283" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#6DC283" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        <circle cx="50" cy="50" r="2.4" fill="#7ED957" />
+        <circle cx="50" cy="50" r="2.4" fill="#6DC283" />
 
         {assets.map((a) => (
           <g key={a.id}>
@@ -116,7 +116,7 @@ export default function RadarLocateVisual() {
               cx={a.x}
               cy={a.y}
               r={a.lit ? 2.1 : 1.4}
-              fill={a.lit ? '#7ED957' : '#8CC2FF'}
+              fill={a.lit ? '#6DC283' : '#8CC2FF'}
               opacity={a.lit ? 1 : 0.55}
               style={{ transition: 'r 150ms ease-out, fill 150ms ease-out' }}
             />

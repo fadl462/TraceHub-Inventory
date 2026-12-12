@@ -7,10 +7,10 @@ export default function Branding() {
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    client.get('/platform-settings/branding').then(({ data }) => setForm(data)).finally(() => setLoading(false));
-  }, []);
+  const load = () => { setLoading(true); setLoadError(''); client.get('/platform-settings/branding').then(({ data }) => setForm(data)).catch((err) => setLoadError(err.response?.data?.error || 'Could not load branding settings.')).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, []);
 
   const save = async () => {
     setSaving(true);
@@ -23,7 +23,8 @@ export default function Branding() {
     } finally { setSaving(false); }
   };
 
-  if (loading || !form) return <div className="flex justify-center py-16"><Spinner size={28} /></div>;
+  if (loading) return <div className="flex justify-center py-16"><Spinner size={28} /></div>;
+  if (loadError || !form) return <Card className="p-6 space-y-3"><p className="text-sm text-red-600">{loadError || 'No settings were returned by the server.'}</p><Button variant="outline" onClick={load}>Retry loading</Button></Card>;
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -33,6 +34,7 @@ export default function Branding() {
       </div>
 
       <Card className="p-6 space-y-4">
+        <div className="rounded-xl border border-primary-100 bg-white p-5 flex items-center justify-center"><img src={form.logoLightUrl || '/branding/tracehub-logo-horizontal.png'} alt="TraceHub logo preview" className="max-h-20 max-w-full object-contain" /></div>
         <Input label="App name" value={form.appName || ''} onChange={(e) => setForm({ ...form, appName: e.target.value })} />
         <Input
           label="Light-background logo URL"
@@ -53,8 +55,7 @@ export default function Branding() {
           onChange={(e) => setForm({ ...form, faviconUrl: e.target.value })}
         />
         <p className="text-xs text-ink/45">
-          Paste a hosted image URL for each. There’s no file upload yet — upload the image
-          somewhere (e.g. your own storage or a CDN) and link to it here.
+          The official TraceHub logo files are installed in the site branding folder. Use the default paths unless you are intentionally changing the brand artwork.
         </p>
       </Card>
 

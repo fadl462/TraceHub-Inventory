@@ -29,15 +29,15 @@ export default function TrackedAssetsIllustration() {
 
         {/* the "located" crate, highlighted */}
         <g transform="translate(220, 0)">
-          <rect x="-4" y="26" width="94" height="78" rx="10" fill="#7ED957" opacity="0.12" />
-          <rect x="0" y="30" width="86" height="70" rx="8" fill="#F0FBEA" stroke="#5CB93A" strokeWidth="2.5" />
-          <path d="M 0 46 L 86 46" stroke="#5CB93A" strokeWidth="2" opacity="0.5" />
-          <rect x="16" y="58" width="24" height="24" rx="4" fill="white" stroke="#5CB93A" strokeWidth="2" />
-          <rect x="21" y="63" width="5" height="5" fill="#5CB93A" />
-          <rect x="30" y="63" width="5" height="5" fill="#5CB93A" />
-          <rect x="21" y="72" width="5" height="5" fill="#5CB93A" />
+          <rect x="-4" y="26" width="94" height="78" rx="10" fill="#6DC283" opacity="0.12" />
+          <rect x="0" y="30" width="86" height="70" rx="8" fill="#F0FBEA" stroke="#4DAA70" strokeWidth="2.5" />
+          <path d="M 0 46 L 86 46" stroke="#4DAA70" strokeWidth="2" opacity="0.5" />
+          <rect x="16" y="58" width="24" height="24" rx="4" fill="white" stroke="#4DAA70" strokeWidth="2" />
+          <rect x="21" y="63" width="5" height="5" fill="#4DAA70" />
+          <rect x="30" y="63" width="5" height="5" fill="#4DAA70" />
+          <rect x="21" y="72" width="5" height="5" fill="#4DAA70" />
           {/* located badge */}
-          <circle cx="80" cy="24" r="13" fill="#5CB93A" />
+          <circle cx="80" cy="24" r="13" fill="#4DAA70" />
           <path d="M 74 24 L 78 28 L 87 19" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </g>

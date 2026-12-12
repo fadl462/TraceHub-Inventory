@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { exportToCsv } from '../utils/exportCsv';
 import { exportToPdf } from '../utils/exportPdf';
 import { exportToPptx } from '../utils/exportPptx';
+import { formatMoney } from '../utils/formatMoney';
 
 function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
   const tones = {
@@ -53,11 +54,11 @@ function WelcomeInsightBanner({ overview }) {
           <Sparkles size={20} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white/70">{greeting}, {user?.firstName} \u2014 {t('dashboard.hereIsWhatsHappening', { company: company?.name })}</p>
+          <p className="text-sm font-semibold text-white/70">{greeting}, {user?.firstName} — {t('dashboard.hereIsWhatsHappening', { company: company?.name })}</p>
           {loading ? (
             <div className="h-6 w-3/4 bg-white/10 rounded animate-pulse mt-2" />
           ) : (
-            <p className="mt-1.5 text-lg text-white leading-relaxed">{insight?.insight}</p>
+            <p className="mt-1.5 text-sm text-white leading-relaxed">{insight?.insight}</p>
           )}
           {hasUrgent && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -110,7 +111,7 @@ export default function Dashboard() {
           ['Overdue returns', overview?.overdueAssignments ?? 0],
           ['Healthy assets', intel.healthyCount], ['Critical assets', intel.criticalCount],
           ['Near disposal', intel.nearDisposalCount], ['Due maintenance', intel.dueMaintenanceCount],
-          ['Replacement budget needed', `${company?.currency || 'USD'} ${Number(intel.replacementBudget).toLocaleString()}`],
+          ['Replacement budget needed', `${company?.currency || 'USD'} ${formatMoney(intel.replacementBudget)}`],
         ],
       },
       {
@@ -203,11 +204,11 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-6">
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.totalPurchaseValue')}</p>
-            <p className="text-xl font-bold text-ink">{company?.currency || 'USD'} {Number(overview?.totalPurchaseValue || 0).toLocaleString()}</p>
+            <p className="text-xl font-bold text-ink">{company?.currency || 'USD'} {formatMoney(overview?.totalPurchaseValue || 0)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.currentEstimatedValueAI')}</p>
-            <p className="text-xl font-bold text-link">{company?.currency || 'USD'} {Number(overview?.totalCurrentValue || 0).toLocaleString()}</p>
+            <p className="text-xl font-bold text-link">{company?.currency || 'USD'} {formatMoney(overview?.totalCurrentValue || 0)}</p>
           </div>
         </div>
       </Card>
@@ -253,7 +254,9 @@ function IntelligenceKpiSection({ currency }) {
 
   const chips = [
     { label: t('dashboard.healthyAssets'), value: data.healthyCount, tone: 'accent' },
+    { label: 'Needs attention', value: data.needsAttentionCount, tone: data.needsAttentionCount > 0 ? 'warning' : 'primary' },
     { label: t('dashboard.criticalAssets'), value: data.criticalCount, tone: data.criticalCount > 0 ? 'danger' : 'primary' },
+    { label: 'Not yet assessed', value: data.unassessedCount, tone: data.unassessedCount > 0 ? 'warning' : 'primary' },
     { label: t('dashboard.nearDisposalChip'), value: data.nearDisposalCount, tone: data.nearDisposalCount > 0 ? 'warning' : 'primary' },
     { label: t('dashboard.dueMaintenanceChip'), value: data.dueMaintenanceCount, tone: 'primary' },
     { label: t('dashboard.warrantyExpiring60d'), value: data.warrantyExpiringCount, tone: 'primary' },
@@ -266,13 +269,19 @@ function IntelligenceKpiSection({ currency }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/55">Asset health &amp; attention</p>
+          <p className="text-[11px] text-ink/45">Health scores are separate from operational status (Available / Assigned).</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         {chips.map((c) => (
           <div key={c.label} className={`rounded-xl p-4 ${chipTones[c.tone]}`}>
             <p className="text-2xl font-bold">{c.value}</p>
             <p className="text-xs mt-0.5 opacity-80">{c.label}</p>
           </div>
         ))}
+        </div>
       </div>
 
       <Card className="p-5">
@@ -280,23 +289,23 @@ function IntelligenceKpiSection({ currency }) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-6">
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.depreciationToday')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.depreciationToday).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.depreciationToday)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.monthlyAssetLoss')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.monthlyAssetLoss).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.monthlyAssetLoss)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.replacementBudgetNeeded')}</p>
-            <p className="text-lg font-bold text-link">{currency} {Number(data.replacementBudget).toLocaleString()}</p>
+            <p className="text-lg font-bold text-link">{currency} {formatMoney(data.replacementBudget)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50">{t('dashboard.projectedDisposalCost')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.projectedDisposalCost).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.projectedDisposalCost)}</p>
           </div>
           <div>
             <p className="text-xs text-ink/50" title="Assets not yet flagged today, but whose engine-suggested disposal date falls within the next 12 months.">{t('dashboard.projectedReplacementCost12mo')}</p>
-            <p className="text-lg font-bold text-ink">{currency} {Number(data.projectedReplacementCost).toLocaleString()}</p>
+            <p className="text-lg font-bold text-ink">{currency} {formatMoney(data.projectedReplacementCost)}</p>
           </div>
         </div>
       </Card>
@@ -530,7 +539,7 @@ function FleetIntelligencePanel() {
       {data.projectedSavings > 0 && (
         <div className="mt-4 bg-primary-800 text-white rounded-lg p-3.5 flex items-center justify-between flex-wrap gap-2">
           <p className="text-sm">
-            {t('dashboard.moneySpentMaintaining', { amount: `${company?.currency || 'USD'} ${data.projectedSavings.toLocaleString()}` })}
+            {t('dashboard.moneySpentMaintaining', { amount: `${company?.currency || 'USD'} ${formatMoney(data.projectedSavings)}` })}
           </p>
         </div>
       )}
@@ -620,21 +629,36 @@ function LearningLoopPanel() {
 
 function RankedList({ title, items, currency, valueKey, suffix = '' }) {
   const { t } = useTranslation();
+  // The API returns one row per asset ID. Keep distinct physical assets even
+  // when they share a model/name, while protecting the UI from repeated IDs.
+  const uniqueItems = items ? [...new Map(items.filter((a) => a?.id).map((a) => [a.id, a])).values()] : [];
   return (
     <Card className="p-5">
       <h3 className="font-semibold text-ink mb-3 text-sm">{title}</h3>
-      {!items || items.length === 0 ? (
-        <p className="text-sm text-ink/50 py-6 text-center">{t('dashboard.noDataYet')}</p>
+      {uniqueItems.length === 0 ? (
+        <div className="py-5 px-3 text-center rounded-xl bg-primary-50/35 border border-dashed border-primary-100">
+          <p className="text-sm font-medium text-ink/70">No qualifying records yet</p>
+          <p className="text-xs text-ink/45 mt-1">
+            {title === t('dashboard.mostValuableAssets')
+              ? 'Add or update asset valuations to build this ranking.'
+              : title === t('dashboard.mostRepairedAssets')
+                ? 'Recorded repair counts will appear here, ranked by frequency.'
+                : 'Record maintenance or repair costs to see the highest-cost assets.'}
+          </p>
+        </div>
       ) : (
         <ul className="space-y-2.5">
-          {items.map((a) => {
+          {uniqueItems.map((a) => {
             const value = typeof valueKey === 'function' ? valueKey(a) : a[valueKey];
             return (
               <li key={a.id}>
-                <Link to={`/assets/${a.id}`} className="flex items-center justify-between text-sm group">
-                  <span className="text-ink/80 group-hover:text-link transition-colors truncate pr-2">{a.name}</span>
-                  <span className="font-medium text-ink shrink-0">
-                    {suffix ? `${value}${suffix}` : `${currency} ${Number(value).toLocaleString()}`}
+                <Link to={`/assets/${a.id}`} className="flex items-center justify-between gap-3 text-sm group">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-ink/80 group-hover:text-link transition-colors truncate">{a.name || 'Unnamed asset'}</span>
+                    {a.assetTag && <span className="block text-[11px] text-ink/45 mt-0.5">{a.assetTag}</span>}
+                  </span>
+                  <span className="font-medium text-ink shrink-0 tabular-nums">
+                    {suffix ? `${value}${suffix}` : `${currency} ${formatMoney(value)}`}
                   </span>
                 </Link>
               </li>

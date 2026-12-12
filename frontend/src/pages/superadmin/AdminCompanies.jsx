@@ -7,12 +7,16 @@ import { Card, Badge, statusTone, Spinner, Select } from '../../components/ui';
 export default function AdminCompanies() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const load = async () => {
     setLoading(true);
     try {
       const { data } = await client.get('/super-admin/companies');
-      setCompanies(data.companies);
+      setCompanies(Array.isArray(data.companies) ? data.companies : []);
+      setLoadError('');
+    } catch (err) {
+      setLoadError(err.response?.data?.error || err.message || 'Unable to load companies.');
     } finally { setLoading(false); }
   };
 
@@ -38,6 +42,17 @@ export default function AdminCompanies() {
       <Card className="overflow-hidden">
         {loading ? (
           <div className="flex justify-center py-16"><Spinner size={28} /></div>
+        ) : loadError ? (
+          <div className="px-5 py-12 text-center">
+            <p className="font-semibold text-ink">Companies could not be loaded</p>
+            <p className="text-sm text-ink/60 mt-1">{loadError}</p>
+            <button type="button" onClick={load} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Try again</button>
+          </div>
+        ) : companies.length === 0 ? (
+          <div className="px-5 py-12 text-center">
+            <p className="font-semibold text-ink">No companies found</p>
+            <p className="text-sm text-ink/60 mt-1">Registered tenant workspaces will appear here.</p>
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
