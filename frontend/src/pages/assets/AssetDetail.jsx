@@ -28,24 +28,34 @@ export default function AssetDetail() {
   const [inspections, setInspections] = useState([]);
   const [timeline, setTimeline] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [inspectionForm, setInspectionForm] = useState({ score: '', condition: 'good', notes: '' });
   const [submittingInspection, setSubmittingInspection] = useState(false);
 
   const load = async () => {
     setLoading(true);
+    setLoadError('');
     try {
-      const [{ data: assetData }, { data: qrData }, { data: locData }, { data: inspData }, { data: timelineData }] = await Promise.all([
-        client.get(`/assets/${id}`),
+      // The asset record is the source of truth. Optional panels must not
+      // prevent the main record from rendering when a supporting endpoint fails.
+      const assetResponse = await client.get(`/assets/${id}`);
+      if (!assetResponse.data?.asset) throw new Error('The asset record was not returned by the server.');
+      setAsset(assetResponse.data.asset);
+
+      const optional = await Promise.allSettled([
         client.get(`/assets/${id}/qr`),
         client.get(`/locations/history/${id}`),
         client.get(`/assets/${id}/inspections`),
         client.get(`/assets/${id}/timeline`),
       ]);
-      setAsset(assetData.asset);
-      setQr(qrData.qrDataUrl);
-      setLocationHistory(locData.events);
-      setInspections(inspData.inspections);
-      setTimeline(timelineData.events);
+      const [qrResult, locResult, inspResult, timelineResult] = optional;
+      setQr(qrResult.status === 'fulfilled' ? qrResult.value.data?.qrDataUrl || null : null);
+      setLocationHistory(locResult.status === 'fulfilled' ? locResult.value.data?.events || [] : []);
+      setInspections(inspResult.status === 'fulfilled' ? inspResult.value.data?.inspections || [] : []);
+      setTimeline(timelineResult.status === 'fulfilled' ? timelineResult.value.data?.events || [] : []);
+    } catch (error) {
+      setLoadError(error.response?.data?.error || error.message || 'Unable to load this asset.');
+      setAsset(null);
     } finally {
       setLoading(false);
     }
@@ -93,17 +103,28 @@ export default function AssetDetail() {
     }
   };
 
-  if (loading || !asset) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (loadError || !asset) return (
+    <div className="mx-auto max-w-xl rounded-2xl border p-8 text-center shadow-card" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface))' }}>
+      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-500"><AlertTriangle size={22} /></div>
+      <h2 className="font-semibold text-ink">We couldn’t load this asset</h2>
+      <p className="mt-2 text-sm text-ink/60">{loadError || 'The requested asset could not be found.'}</p>
+      <div className="mt-5 flex justify-center gap-2">
+        <Button variant="outline" onClick={() => navigate('/assets')}>Back to assets</Button>
+        <Button onClick={load}>Try again</Button>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 pb-24 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-ink">{asset.name}</h1>
-            <Badge tone={statusTone(asset.status)}>{asset.status.replace('_', ' ')}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink">{asset.name}</h1>
+            <Badge tone={statusTone(asset.status)}>{String(asset.status || 'unknown').replace(/_/g, ' ')}</Badge>
           </div>
-          <p className="text-sm text-ink/60 mt-0.5 font-mono">{asset.assetTag}</p>
+          <p className="mt-1 inline-flex rounded-md px-2 py-1 text-xs font-semibold text-link font-mono" style={{ background: 'rgb(var(--th-surface-alt))' }}>{asset.assetTag || 'TAG PENDING'}</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           <Link to={`/assignments/new?assetId=${asset.id}`}><Button variant="outline"><UserPlus size={16} /> Assign</Button></Link>
@@ -122,7 +143,14 @@ export default function AssetDetail() {
             <Detail label="Condition" value={asset.condition} />
             <Detail label="Manufacture year" value={asset.manufactureYear || '—'} />
             <Detail label="Purchase date" value={asset.purchaseDate || '—'} />
-            <Detail label="Purchase price" value={asset.purchasePrice ? `${asset.currency} ${formatMoney(asset.purchasePrice)}` : '—'} />
+            <Detail label="Purchase price" value={asset.purchasePrice != null ? `${asset.currency || 'USD'} ${formatMoney(asset.purchasePrice)}` : '—'} />
+            <Detail label="Supplier" value={asset.supplier || '—'} />
+            <Detail label="Warranty expiry" value={asset.warrantyExpiry || '—'} />
+            <Detail label="Last maintenance" value={asset.lastMaintenanceDate || '—'} />
+            <Detail label="Maintenance records" value={asset.maintenanceCount ?? 0} />
+            <Detail label="Repair records" value={asset.repairCount ?? 0} />
+            <Detail label="Maintenance cost" value={asset.maintenanceCostTotal != null ? `${asset.currency || 'USD'} ${formatMoney(asset.maintenanceCostTotal)}` : '—'} />
+            <Detail label="Repair cost" value={asset.repairCostTotal != null ? `${asset.currency || 'USD'} ${formatMoney(asset.repairCostTotal)}` : '—'} />
             <Detail label="Location" value={asset.Location?.name || asset.freeTextLocation || '—'} />
           </div>
           {asset.description && (
@@ -132,7 +160,7 @@ export default function AssetDetail() {
             </div>
           )}
 
-          {asset.purchasePrice && (
+          {asset.purchasePrice != null && (
             <div className="rounded-lg bg-accent/10 border border-accent/30 p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles size={16} className="text-accent-dark" />
@@ -345,11 +373,11 @@ export default function AssetDetail() {
 
         <Card className="p-6 flex flex-col items-center text-center h-fit">
           <h3 className="font-semibold text-ink mb-4 self-start">{t('assetDetail.scanTag')}</h3>
-          {qr && <img src={qr} alt="Asset QR code" className="w-48 h-48 rounded-lg border border-primary-100" />}
+          {qr ? <img src={qr} alt="Asset QR code" className="w-48 h-48 rounded-lg border border-primary-100" /> : <div className="flex h-48 w-48 items-center justify-center rounded-lg border border-dashed border-primary-200 text-xs text-ink/45">QR code unavailable</div>}
           <p className="text-xs text-ink/50 mt-3">Print and attach this to the physical asset. Staff can scan it to update location or status instantly.</p>
-          <a href={qr} download={`${asset.assetTag}-qr.png`} className="mt-4 w-full">
+          {qr && <a href={qr} download={`${asset.assetTag || 'asset'}-qr.png`} className="mt-4 w-full">
             <Button variant="outline" className="w-full"><Download size={16} /> Download QR</Button>
-          </a>
+          </a>}
         </Card>
       </div>
     </div>

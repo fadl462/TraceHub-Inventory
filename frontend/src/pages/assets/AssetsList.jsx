@@ -116,7 +116,7 @@ export default function AssetsList() {
   const lastItem = Math.min(page * 20, total);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 pb-24 sm:space-y-5">
       <section className="relative isolate overflow-hidden rounded-2xl border p-5 shadow-card sm:p-6"
         style={{
           background: 'linear-gradient(115deg, rgb(var(--th-surface)) 0%, rgb(var(--th-surface-alt)) 100%)',
@@ -223,9 +223,9 @@ export default function AssetsList() {
               : <Link to="/assets/new"><Button><Plus size={16} /> Add your first asset</Button></Link>}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-3 p-3 sm:p-4 2xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 p-3 sm:gap-3 sm:p-4 2xl:grid-cols-2">
             {assets.map((a) => (
-              <article key={a.id} className="group min-w-0 rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+              <article key={a.id} className="group min-w-0 rounded-xl border p-3.5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-4"
                 style={{ background: 'rgb(var(--th-page-bg))', borderColor: 'rgb(var(--th-border))' }}>
                 <div className="flex min-w-0 items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -245,7 +245,7 @@ export default function AssetsList() {
                   </Link>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-4"
+                <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 border-t pt-3 sm:grid-cols-4"
                   style={{ borderColor: 'rgb(var(--th-border))' }}>
                   <Metric icon={Layers3} label="Category" value={a.AssetCategory?.name || '—'} />
                   <Metric icon={MapPin} label="Location" value={a.Location?.name || a.freeTextLocation || '—'} />
