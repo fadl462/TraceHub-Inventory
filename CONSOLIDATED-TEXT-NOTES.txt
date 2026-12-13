@@ -1637,3 +1637,13 @@ DASHBOARD FOOTER SPACING PATCH (v5)
 - The dashboard now ends immediately after the Company figures and Updated timestamp footer row.
 - Standalone Reports page retains its normal bottom spacing.
 - No API, database, or data logic changes.
+
+
+============================================================
+DASHBOARD + PUBLIC RADAR ANIMATION UPDATE
+============================================================
+This patch reuses the existing RadarLocateVisual component for a consistent TraceHub radar identity.
+The visual now has five concentric rings and five sample asset signals, one per ring. Three sample signals rotate clockwise and two rotate counter-clockwise. The radar sweep continues to rotate and highlights a signal when it passes over it.
+On the Command Dashboard, the radar replaces the decorative orbit/coil artwork in the Welcome and AI Insights banner. The compact dashboard version hides floating asset labels to protect readability and keep the quick actions clear. The public website retains the full radar presentation and visible asset labels.
+Files changed: frontend/src/pages/Dashboard.jsx; frontend/src/components/landing/RadarLocateVisual.jsx. No API, database, migration, or environment changes.
+Deployment: extract at repository root, preserve paths, commit to cloudflare-deployment, and allow the existing Cloudflare Pages build to complete.

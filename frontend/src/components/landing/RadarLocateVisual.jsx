@@ -24,9 +24,10 @@ const FADE_SECONDS = 1.3; // how long a label lingers after being scanned
 
 const ASSETS = [
   { id: 'a1', label: 'Dell Latitude 5420', sub: 'Accra HQ', radius: 14, angle0: 40, degPerSec: 9 },
-  { id: 'a2', label: 'Toyota Hilux · GR-4471-24', sub: 'En route · Kumasi', radius: 26, angle0: 190, degPerSec: -6.5 },
-  { id: 'a3', label: 'Generator Unit 04', sub: 'Warehouse B', radius: 38, angle0: 300, degPerSec: 4.5 },
-  { id: 'a4', label: 'Forklift 02', sub: 'Loading Bay', radius: 46, angle0: 120, degPerSec: -8 },
+  { id: 'a2', label: 'Toyota Hilux · GR-4471-24', sub: 'En route · Kumasi', radius: 22, angle0: 190, degPerSec: -6.5 },
+  { id: 'a3', label: 'Generator Unit 04', sub: 'Warehouse B', radius: 30, angle0: 300, degPerSec: 4.5 },
+  { id: 'a4', label: 'Forklift 02', sub: 'Loading Bay', radius: 38, angle0: 120, degPerSec: -8 },
+  { id: 'a5', label: 'Server Rack 05', sub: 'Data Room', radius: 46, angle0: 255, degPerSec: 5.8 },
 ];
 
 function norm360(deg) {
@@ -38,7 +39,7 @@ function angularDistance(a, b) {
   return Math.min(d, 360 - d);
 }
 
-export default function RadarLocateVisual() {
+export default function RadarLocateVisual({ compact = false }) {
   const [tick, setTick] = useState(0); // forces re-render; actual values read from refs each frame
   const stateRef = useRef({
     startTime: null,
@@ -89,7 +90,8 @@ export default function RadarLocateVisual() {
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_60px_rgba(77,163,255,0.25)]">
         <circle cx="50" cy="50" r="46" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.12" fill="none" />
         <circle cx="50" cy="50" r="38" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.14" fill="none" />
-        <circle cx="50" cy="50" r="26" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.18" fill="none" />
+        <circle cx="50" cy="50" r="30" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.16" fill="none" />
+        <circle cx="50" cy="50" r="22" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.20" fill="none" />
         <circle cx="50" cy="50" r="14" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.24" fill="none" />
 
         <g style={{ transform: `rotate(${sweepDeg}deg)`, transformOrigin: '50px 50px' }}>
@@ -124,7 +126,7 @@ export default function RadarLocateVisual() {
         ))}
       </svg>
 
-      {assets.map((a) => (
+      {!compact && assets.map((a) => (
         a.labelOpacity > 0.02 && (
           <div
             key={a.id}
