@@ -100,17 +100,31 @@ export default function ReportsPage() {
     if (!data) return [];
     return [
       { heading: 'Executive summary', columns: ['Metric', 'Value'], rows: [
-        ['Total assets', number(data.assets.total)], ['Portfolio purchase value', money(data.assets.purchaseValue)],
-        ['Estimated current value', money(data.assets.currentValue)], ['Estimated depreciation', money(data.assets.estimatedDepreciation)],
+        ['Total assets', number(data.assets.total)], ['Available assets', number(data.assets.available)],
+        ['Currently assigned assets', number(data.assets.assigned)], ['Assets in maintenance', number(data.assets.maintenance)],
+        ['Disposed assets', number(data.assets.disposed)], ['Assets with purchase values', number(data.assets.priced)],
+        ['Assets with current-value estimates', number(data.assets.valued)],
+        ['Portfolio purchase value', money(data.assets.purchaseValue)],
+        ['Portfolio current value', money(data.assets.currentValue)], ['Estimated depreciation', money(data.assets.estimatedDepreciation)],
+        ['Total assignments', number(data.assignments.total)], ['Active assignments', number(data.assignments.active)],
+        ['Returned assignments', number(data.assignments.returned)], ['Overdue assignments', number(data.assignments.overdue)],
+        ['Hire assignments', number(data.hireFinance.hireCount)],
         ['Contracted hire charges', money(data.hireFinance.contracted)], ['Hire fees marked paid', money(data.hireFinance.collected)],
-        ['Hire fees marked unpaid', money(data.hireFinance.outstanding)], ['Overdue assignments', number(data.assignments.overdue)],
+        ['Hire fees marked unpaid', money(data.hireFinance.outstanding)],
       ] },
       { heading: 'Assets by category', columns: ['Category', 'Assets', 'Purchase value'], rows: data.categories.map(x => [x.name, number(x.count), money(x.purchaseValue)]) },
       { heading: 'Asset status', columns: ['Status', 'Assets'], rows: data.assetStatuses.map(x => [titleCase(x.status), number(x.count)]) },
-      { heading: 'Monthly hire performance', columns: ['Month', 'Hires', 'Contracted', 'Marked paid', 'Marked unpaid'], rows: data.monthly.map(x => [monthLabel(x.month), number(x.hires), money(x.contracted), money(x.collected), money(x.outstanding)]) },
-      { heading: 'Recent paid-hire assignments', columns: ['Asset', 'Borrower', 'Hire period', 'Hire charge', 'Payment'], rows: data.recentHires.map(x => [x.assetName || '—', x.assigneeName, `${dateLabel(x.startDate || x.assignedAt)} to ${dateLabel(x.expectedReturnDate)}`, money(x.hireFeeAmount), Number(x.hireFeePaid) ? 'Paid' : 'Unpaid']) },
+      { heading: 'Asset health', columns: ['Health tier', 'Assets'], rows: [
+        ['Healthy', number(data.health.healthy)], ['Needs attention', number(data.health.attention)],
+        ['Critical', number(data.health.critical)], ['Not assessed', number(data.health.unassessed)],
+      ] },
+      { heading: 'Monthly hire performance', columns: ['Month', 'Hires', 'Contracted', 'Marked paid', 'Marked unpaid', 'Assets registered'], rows: data.monthly.map(x => [monthLabel(x.month), number(x.hires), money(x.contracted), money(x.collected), money(x.outstanding), number(x.assetsRegistered)]) },
+      { heading: 'Recent hire register', columns: ['Asset', 'Borrower', 'Hire period', 'Hire charge', 'Payment'], rows: data.recentHires.map(x => [x.assetName || '—', x.assigneeName, `${dateLabel(x.startDate || x.assignedAt)} to ${dateLabel(x.expectedReturnDate)}`, money(x.hireFeeAmount), Number(x.hireFeePaid) ? 'Paid' : 'Unpaid']) },
       { heading: 'Depreciation watchlist', columns: ['Asset', 'Asset tag', 'Purchase value', 'Estimated current value', 'Suggested disposal'], rows: data.depreciationWatchlist.map(x => [x.name, x.assetTag, money(x.purchaseValue), x.currentValue == null ? 'Not estimated' : money(x.currentValue), dateLabel(x.aiSuggestedDisposalDate)]) },
       { heading: 'Upcoming returns', columns: ['Asset', 'Borrower', 'Expected return'], rows: data.upcomingReturns.map(x => [x.assetName || '—', x.assigneeName || '—', dateLabel(x.expectedReturnDate)]) },
+      { heading: 'Assets by location', columns: ['Location', 'Assets'], rows: data.locations.map(x => [x.name, number(x.assetCount)]) },
+      { heading: 'Location scan activity', columns: ['Event type', 'Location', 'Events'], rows: data.locationActivity.map(x => [titleCase(x.eventType), x.locationName, number(x.count)]) },
+      { heading: 'Disposal pipeline', columns: ['Status', 'Cases'], rows: data.disposalPipeline.map(x => [titleCase(x.status), number(x.count)]) },
     ];
   }, [data]);
 
@@ -171,7 +185,7 @@ export default function ReportsPage() {
         <MetricCard label="Available assets" value={number(data?.assets.available)} detail="Ready for assignment" icon={CheckCircle2} accent={GREEN} />
         <MetricCard label="Currently assigned" value={number(data?.assets.assigned)} detail={`${number(data?.assignments.active)} active assignment records`} icon={Activity} accent={BLUE} />
         <MetricCard label="Overdue returns" value={number(data?.assignments.overdue)} detail="Require follow-up" icon={AlertTriangle} accent={RED} />
-        <MetricCard label="Estimated depreciation" value={money(data?.assets.estimatedDepreciation)} detail="Purchase value less current estimate" icon={TrendingDown} accent={AMBER} />
+        <MetricCard label="Estimated depreciation" value={money(data?.assets.estimatedDepreciation)} detail="Calculated where both purchase and current values exist" icon={TrendingDown} accent={AMBER} />
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
@@ -242,7 +256,7 @@ export default function ReportsPage() {
         </Card>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-100 pt-4 text-[11px] text-ink/45"><span>Company-scoped figures in USD. Hire payment totals reflect paid/unpaid status flags; partial payments are not yet represented.</span><span>Report generated {generatedLabel}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-100 pt-4 text-[11px] text-ink/45"><span>Company-scoped figures in USD. Current value includes all recorded estimates; depreciation is calculated only where purchase and current values both exist. Hire totals use paid/unpaid flags; partial payments are not yet represented.</span><span>Report generated {generatedLabel}</span></div>
     </div>
   );
 }

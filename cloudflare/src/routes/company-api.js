@@ -147,7 +147,7 @@ async function reportDashboard(env, companyId, period = "12m") {
   const cutoff = selectedPeriod === "all" ? null : selectedPeriod === "30d" ? dateInDays(-30) : selectedPeriod === "90d" ? dateInDays(-90) : dateInDays(-365);
   const t = today();
   const sevenDays = dateInDays(7);
-  const [assetTotals, categoryRows, statusRows, monthlyAssets, assignmentTotals, monthlyHires,
+  const [assetTotals, categoryRows, statusRows, monthlyAssets, assignmentTotals, hireTotals, monthlyHires,
     recentHires, locationRows, activityRows, disposalRows, healthRows, upcomingRows, depreciationRows] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS total,
       SUM(CASE WHEN status='available' THEN 1 ELSE 0 END) AS available,
@@ -156,10 +156,10 @@ async function reportDashboard(env, companyId, period = "12m") {
       SUM(CASE WHEN status='disposed' THEN 1 ELSE 0 END) AS disposed,
       SUM(CASE WHEN status='lost' THEN 1 ELSE 0 END) AS lost,
       COALESCE(SUM(COALESCE(purchasePrice,0)),0) AS purchaseValue,
-      COALESCE(SUM(CASE WHEN purchasePrice IS NOT NULL AND (aiEstimatedCurrentValue IS NOT NULL OR currentMarketValue IS NOT NULL) THEN COALESCE(aiEstimatedCurrentValue,currentMarketValue,0) ELSE 0 END),0) AS currentValue,
+      COALESCE(SUM(CASE WHEN aiEstimatedCurrentValue IS NOT NULL OR currentMarketValue IS NOT NULL THEN COALESCE(aiEstimatedCurrentValue,currentMarketValue,0) ELSE 0 END),0) AS currentValue,
       COALESCE(SUM(CASE WHEN purchasePrice IS NOT NULL AND (aiEstimatedCurrentValue IS NOT NULL OR currentMarketValue IS NOT NULL) THEN MAX(purchasePrice-COALESCE(aiEstimatedCurrentValue,currentMarketValue),0) ELSE 0 END),0) AS estimatedDepreciation,
       SUM(CASE WHEN purchasePrice IS NOT NULL THEN 1 ELSE 0 END) AS pricedAssets,
-      SUM(CASE WHEN purchasePrice IS NOT NULL AND (aiEstimatedCurrentValue IS NOT NULL OR currentMarketValue IS NOT NULL) THEN 1 ELSE 0 END) AS valuedAssets
+      SUM(CASE WHEN aiEstimatedCurrentValue IS NOT NULL OR currentMarketValue IS NOT NULL THEN 1 ELSE 0 END) AS valuedAssets
       FROM assets WHERE companyId=? AND COALESCE(isArchived,0)=0`).bind(companyId).first(),
     env.DB.prepare(`SELECT COALESCE(c.name,'Uncategorized') AS name, COUNT(a.id) AS count,
       COALESCE(SUM(COALESCE(a.purchasePrice,0)),0) AS purchaseValue
@@ -171,28 +171,35 @@ async function reportDashboard(env, companyId, period = "12m") {
       WHERE companyId=? AND COALESCE(isArchived,0)=0 AND (? IS NULL OR date(createdAt)>=date(?))
       GROUP BY strftime('%Y-%m',createdAt) ORDER BY month ASC`).bind(companyId,cutoff,cutoff).all(),
     env.DB.prepare(`SELECT COUNT(*) AS total,
-      SUM(CASE WHEN status='active' THEN 1 ELSE 0 END) AS active,
+      SUM(CASE WHEN status IN ('active','overdue') THEN 1 ELSE 0 END) AS active,
       SUM(CASE WHEN status='returned' THEN 1 ELSE 0 END) AS returned,
-      SUM(CASE WHEN status='active' AND expectedReturnDate IS NOT NULL AND expectedReturnDate<? THEN 1 ELSE 0 END) AS overdue,
-      SUM(CASE WHEN status='active' AND expectedReturnDate BETWEEN ? AND ? THEN 1 ELSE 0 END) AS dueSoon,
-      COUNT(CASE WHEN hireFeeAmount IS NOT NULL AND hireFeeAmount>0 THEN 1 END) AS paidHireCount,
-      COALESCE(SUM(CASE WHEN hireFeeAmount>0 THEN hireFeeAmount ELSE 0 END),0) AS contractedHire,
-      COALESCE(SUM(CASE WHEN hireFeeAmount>0 AND hireFeePaid=1 THEN hireFeeAmount ELSE 0 END),0) AS collectedHire,
-      COALESCE(SUM(CASE WHEN hireFeeAmount>0 AND COALESCE(hireFeePaid,0)=0 THEN hireFeeAmount ELSE 0 END),0) AS outstandingHire
-      FROM assignments WHERE companyId=? AND (? IS NULL OR date(COALESCE(startDate,assignedAt))>=date(?))`)
-      .bind(t,t,sevenDays,companyId,cutoff,cutoff).first(),
+      SUM(CASE WHEN status='overdue' OR (status='active' AND expectedReturnDate IS NOT NULL AND expectedReturnDate<?) THEN 1 ELSE 0 END) AS overdue,
+      SUM(CASE WHEN status='active' AND expectedReturnDate BETWEEN ? AND ? THEN 1 ELSE 0 END) AS dueSoon
+      FROM assignments WHERE companyId=? AND status<>'cancelled'`)
+      .bind(t,t,sevenDays,companyId).first(),
+    env.DB.prepare(`SELECT COUNT(*) AS hireCount,
+      COALESCE(SUM(hireFeeAmount),0) AS contractedHire,
+      COALESCE(SUM(CASE WHEN hireFeePaid=1 THEN hireFeeAmount ELSE 0 END),0) AS collectedHire,
+      COALESCE(SUM(CASE WHEN COALESCE(hireFeePaid,0)=0 THEN hireFeeAmount ELSE 0 END),0) AS outstandingHire
+      FROM assignments WHERE companyId=? AND status<>'cancelled' AND hireFeeAmount>0
+      AND (? IS NULL OR date(COALESCE(startDate,assignedAt))>=date(?))
+      AND date(COALESCE(startDate,assignedAt))<=date(?)`)
+      .bind(companyId,cutoff,cutoff,t).first(),
     env.DB.prepare(`SELECT strftime('%Y-%m',COALESCE(startDate,assignedAt)) AS month, COUNT(*) AS hires,
       COALESCE(SUM(hireFeeAmount),0) AS contracted,
       COALESCE(SUM(CASE WHEN hireFeePaid=1 THEN hireFeeAmount ELSE 0 END),0) AS collected,
       COALESCE(SUM(CASE WHEN COALESCE(hireFeePaid,0)=0 THEN hireFeeAmount ELSE 0 END),0) AS outstanding
-      FROM assignments WHERE companyId=? AND hireFeeAmount>0 AND (? IS NULL OR date(COALESCE(startDate,assignedAt))>=date(?))
-      GROUP BY strftime('%Y-%m',COALESCE(startDate,assignedAt)) ORDER BY month ASC`).bind(companyId,cutoff,cutoff).all(),
+      FROM assignments WHERE companyId=? AND status<>'cancelled' AND hireFeeAmount>0
+      AND (? IS NULL OR date(COALESCE(startDate,assignedAt))>=date(?))
+      AND date(COALESCE(startDate,assignedAt))<=date(?)
+      GROUP BY strftime('%Y-%m',COALESCE(startDate,assignedAt)) ORDER BY month ASC`).bind(companyId,cutoff,cutoff,t).all(),
     env.DB.prepare(`SELECT a.id,a.startDate,a.assignedAt,a.expectedReturnDate,a.status,a.hireFeeUnitPrice,a.hireFeeDays,
       a.hireFeeAmount,a.hireFeePaid,a.externalAssigneeName,x.name AS assetName,x.assetTag,
       u.firstName,u.lastName FROM assignments a LEFT JOIN assets x ON x.id=a.assetId
-      LEFT JOIN users u ON u.id=a.assignedToUserId WHERE a.companyId=? AND a.hireFeeAmount>0
+      LEFT JOIN users u ON u.id=a.assignedToUserId WHERE a.companyId=? AND a.status<>'cancelled' AND a.hireFeeAmount>0
       AND (? IS NULL OR date(COALESCE(a.startDate,a.assignedAt))>=date(?))
-      ORDER BY COALESCE(a.startDate,a.assignedAt) DESC LIMIT 12`).bind(companyId,cutoff,cutoff).all(),
+      AND date(COALESCE(a.startDate,a.assignedAt))<=date(?)
+      ORDER BY COALESCE(a.startDate,a.assignedAt) DESC LIMIT 12`).bind(companyId,cutoff,cutoff,t).all(),
     env.DB.prepare(`SELECT l.id,l.name,COUNT(a.id) AS assetCount FROM locations l
       LEFT JOIN assets a ON a.currentLocationId=l.id AND a.companyId=? AND COALESCE(a.isArchived,0)=0
       WHERE l.companyId=? GROUP BY l.id,l.name ORDER BY assetCount DESC LIMIT 8`).bind(companyId,companyId).all(),
@@ -228,17 +235,38 @@ async function reportDashboard(env, companyId, period = "12m") {
     const existing = months.get(row.month) || {month:row.month,hires:0,contracted:0,collected:0,outstanding:0,assetsRegistered:0};
     existing.assetsRegistered=asNumber(row.count); months.set(row.month,existing);
   }
-  const series = [...months.values()].sort((a,b)=>String(a.month).localeCompare(String(b.month))).map(row=>({
-    month:row.month,hires:asNumber(row.hires),contracted:asNumber(row.contracted),collected:asNumber(row.collected),
-    outstanding:asNumber(row.outstanding),assetsRegistered:asNumber(row.assetsRegistered),
-  }));
+
+  // Keep the reporting axis continuous so quiet months are represented as
+  // zeroes rather than disappearing from the chart.
+  const monthKey = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}`;
+  const [currentYear,currentMonth] = t.split("-").map(Number);
+  const endMonth = new Date(Date.UTC(currentYear,currentMonth-1,1));
+  const activityMonths = [...months.keys()].filter(Boolean).sort();
+  let startMonth;
+  if (selectedPeriod === "all") {
+    startMonth = activityMonths.length ? activityMonths[0] : monthKey(endMonth);
+  } else {
+    const monthCount = selectedPeriod === "30d" ? 2 : selectedPeriod === "90d" ? 3 : 12;
+    startMonth = monthKey(new Date(Date.UTC(currentYear,currentMonth-1-(monthCount-1),1)));
+  }
+  const series = [];
+  const cursor = new Date(Date.UTC(Number(startMonth.slice(0,4)),Number(startMonth.slice(5,7))-1,1));
+  while (cursor <= endMonth) {
+    const key = monthKey(cursor);
+    const row = months.get(key) || {};
+    series.push({
+      month:key,hires:asNumber(row.hires),contracted:asNumber(row.contracted),collected:asNumber(row.collected),
+      outstanding:asNumber(row.outstanding),assetsRegistered:asNumber(row.assetsRegistered),
+    });
+    cursor.setUTCMonth(cursor.getUTCMonth()+1);
+  }
   return {
     period:selectedPeriod,fromDate:cutoff,toDate:t,generatedAt:new Date().toISOString(),currency:"USD",
     assets:{total,available:asNumber(assetTotals?.available),assigned:asNumber(assetTotals?.assigned),maintenance:asNumber(assetTotals?.maintenance),disposed:asNumber(assetTotals?.disposed),lost:asNumber(assetTotals?.lost),priced:asNumber(assetTotals?.pricedAssets),purchaseValue,currentValue,estimatedDepreciation:asNumber(assetTotals?.estimatedDepreciation),valued:asNumber(assetTotals?.valuedAssets)},
     categories:(categoryRows.results||[]).map(r=>({name:r.name,count:asNumber(r.count),purchaseValue:asNumber(r.purchaseValue)})),
     assetStatuses:(statusRows.results||[]).map(r=>({status:r.status||"unknown",count:asNumber(r.count)})),
     assignments:{total:asNumber(assignmentTotals?.total),active:asNumber(assignmentTotals?.active),returned:asNumber(assignmentTotals?.returned),overdue:asNumber(assignmentTotals?.overdue),dueSoon:asNumber(assignmentTotals?.dueSoon)},
-    hireFinance:{hireCount:asNumber(assignmentTotals?.paidHireCount),contracted:asNumber(assignmentTotals?.contractedHire),collected:asNumber(assignmentTotals?.collectedHire),outstanding:asNumber(assignmentTotals?.outstandingHire)},
+    hireFinance:{hireCount:asNumber(hireTotals?.hireCount),contracted:asNumber(hireTotals?.contractedHire),collected:asNumber(hireTotals?.collectedHire),outstanding:asNumber(hireTotals?.outstandingHire)},
     monthly:series,recentHires:(recentHires.results||[]).map(r=>({...r,assigneeName:[r.firstName,r.lastName].filter(Boolean).join(" ")||r.externalAssigneeName||"External borrower"})),
     locations:(locationRows.results||[]).map(r=>({id:r.id,name:r.name,assetCount:asNumber(r.assetCount)})),
     locationActivity:(activityRows.results||[]).map(r=>({eventType:r.eventType||"scan",locationName:r.locationName,count:asNumber(r.count)})),
