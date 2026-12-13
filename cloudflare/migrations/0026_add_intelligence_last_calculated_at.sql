@@ -1,4 +1,7 @@
--- Restore the intelligence timestamp column expected by the asset inspection API.
--- The production/staging D1 database currently lacks this column, although the
--- current initial schema and API code expect it to exist.
-ALTER TABLE assets ADD COLUMN intelligenceLastCalculatedAt DATETIME;
+-- Intentionally a no-op.
+-- The intelligence timestamp was included in the original Sequelize schema,
+-- but it is not required by the Cloudflare Worker inspection flow.
+-- Adding it to existing D1 assets tables can fail on Cloudflare's table-alter
+-- path when the table is already wide. Keep intelligence calculation state
+-- in the existing calculated metrics and updatedAt; do not alter assets here.
+SELECT 1;

@@ -116,7 +116,6 @@ module.exports = (sequelize, DataTypes) => {
     // answered - calibrationStatus only applies to calibrated equipment.
     nextServiceDate: { type: DataTypes.DATEONLY, allowNull: true },
     nextServiceReason: { type: DataTypes.TEXT, allowNull: true },
-    intelligenceLastCalculatedAt: { type: DataTypes.DATE, allowNull: true },
 
     depreciationMethod: {
       type: DataTypes.ENUM(

@@ -80,7 +80,6 @@ async function computeAndApplyDepreciation(asset) {
   asset.confidenceDetail = intelligence.confidence;
   asset.nextServiceDate = intelligence.maintenanceSchedule.nextServiceDate;
   asset.nextServiceReason = intelligence.maintenanceSchedule.reason;
-  asset.intelligenceLastCalculatedAt = new Date();
 
   // If the ai_adaptive depreciation method is selected, its (potentially
   // richer, condition-aware) current value supersedes the simple estimate
