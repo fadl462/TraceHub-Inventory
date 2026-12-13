@@ -147,23 +147,23 @@ export default function ReportsPage({ embedded = false } = {}) {
   );
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="th-reporting space-y-6 pb-8">
       <section className="relative overflow-hidden rounded-2xl border border-primary-100 p-6 sm:p-7" style={{ background: 'linear-gradient(115deg, rgba(32,180,134,.13), rgba(77,143,232,.13) 58%, rgba(148,117,219,.12))' }}>
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[34px] border-white/5" />
         <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-link"><Sparkles size={13} /> {embedded ? 'Unified intelligence centre' : 'Asset intelligence centre'}</div>
+            <div className="th-report-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em]"><Sparkles size={13} /> {embedded ? 'Unified intelligence centre' : 'Asset intelligence centre'}</div>
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{embedded ? 'Business intelligence & reporting' : 'Reports & analytics'}</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-ink/65">See what your assets are worth, how they are being used, what your hires are earning and where operational attention is needed.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink/55"><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Live company data</span><span>·</span><span>{company?.name || 'Company workspace'}</span><span>·</span><span>Updated {generatedLabel}</span></div>
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <div className="min-w-[145px]"><Select value={period} onChange={e => setPeriod(e.target.value)} aria-label="Reporting period"><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="12m">Last 12 months</option><option value="all">All time</option></Select></div>
-            <Button variant="outline" onClick={() => loadReports(true)} disabled={refreshing} className="bg-white/60"><RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} /> Refresh</Button>
+            <Button variant="outline" onClick={() => loadReports(true)} disabled={refreshing} className="th-report-control"><RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} /> Refresh</Button>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={exportCsv} disabled={!data} className="bg-white/60"><Download size={15} /> CSV</Button>
-              <Button variant="outline" onClick={exportPdf} disabled={!data} className="bg-white/60"><FileText size={15} /> PDF</Button>
-              <Button variant="outline" onClick={exportPptx} disabled={!data} className="bg-white/60"><Presentation size={15} /> Slides</Button>
+              <Button variant="outline" onClick={exportCsv} disabled={!data} className="th-report-control"><Download size={15} /> CSV</Button>
+              <Button variant="outline" onClick={exportPdf} disabled={!data} className="th-report-control"><FileText size={15} /> PDF</Button>
+              <Button variant="outline" onClick={exportPptx} disabled={!data} className="th-report-control"><Presentation size={15} /> Slides</Button>
             </div>
           </div>
         </div>
@@ -194,10 +194,10 @@ export default function ReportsPage({ embedded = false } = {}) {
           {data?.monthly?.length ? <div className="h-[290px] w-full"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data.monthly} margin={{ top: 12, right: 8, left: 4, bottom: 4 }}>
             <defs><linearGradient id="hireFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={BLUE} stopOpacity={0.32} /><stop offset="95%" stopColor={BLUE} stopOpacity={0.02} /></linearGradient></defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(130,145,165,.18)" />
-            <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fontSize: 11, fill: '#8493A8' }} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={v => `${company?.currency || data?.currency || 'USD'} ${number(v)}`} tick={{ fontSize: 10, fill: '#8493A8' }} axisLine={false} tickLine={false} width={80} />
-            <Tooltip formatter={(value, name) => [money(value), titleCase(name)]} labelFormatter={monthLabel} contentStyle={{ borderRadius: 12, border: '1px solid rgba(130,145,165,.25)', background: 'var(--th-tooltip-bg, #fff)' }} />
-            <Legend />
+            <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fontSize: 11, fill: 'rgb(var(--th-text-muted))' }} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={v => `${company?.currency || data?.currency || 'USD'} ${number(v)}`} tick={{ fontSize: 10, fill: 'rgb(var(--th-text-muted))' }} axisLine={false} tickLine={false} width={80} />
+            <Tooltip formatter={(value, name) => [money(value), titleCase(name)]} labelFormatter={monthLabel} contentStyle={{ borderRadius: 12, border: '1px solid rgb(var(--th-border))', background: 'rgb(var(--th-surface))', color: 'rgb(var(--th-text))' }} labelStyle={{ color: 'rgb(var(--th-text))' }} itemStyle={{ color: 'rgb(var(--th-text))' }} />
+            <Legend wrapperStyle={{ color: 'rgb(var(--th-text-muted))', fontSize: 12 }} />
             <Area type="monotone" dataKey="contracted" name="Contracted" stroke={BLUE} strokeWidth={2.5} fill="url(#hireFill)" />
             <Area type="monotone" dataKey="collected" name="Marked paid" stroke={GREEN} strokeWidth={2} fill="transparent" />
             <Area type="monotone" dataKey="outstanding" name="Marked unpaid" stroke={AMBER} strokeWidth={2} fill="transparent" />
@@ -206,7 +206,7 @@ export default function ReportsPage({ embedded = false } = {}) {
         <Card className="p-5 sm:p-6">
           <SectionHeading eyebrow="Asset composition" title="Asset status mix" description="How the current portfolio is distributed by operational status." />
           {data?.assetStatuses?.length ? <>
-            <div className="h-[220px]"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data.assetStatuses} dataKey="count" nameKey="status" innerRadius={62} outerRadius={88} paddingAngle={3} stroke="none">{data.assetStatuses.map((item,i)=><Cell key={item.status} fill={PALETTE[i%PALETTE.length]} />)}</Pie><Tooltip formatter={(value,name)=>[number(value),titleCase(name)]} /></PieChart></ResponsiveContainer></div>
+            <div className="h-[220px]"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data.assetStatuses} dataKey="count" nameKey="status" innerRadius={62} outerRadius={88} paddingAngle={3} stroke="none">{data.assetStatuses.map((item,i)=><Cell key={item.status} fill={PALETTE[i%PALETTE.length]} />)}</Pie><Tooltip formatter={(value,name)=>[number(value),titleCase(name)]} contentStyle={{ borderRadius: 12, border: '1px solid rgb(var(--th-border))', background: 'rgb(var(--th-surface))', color: 'rgb(var(--th-text))' }} labelStyle={{ color: 'rgb(var(--th-text))' }} itemStyle={{ color: 'rgb(var(--th-text))' }} /></PieChart></ResponsiveContainer></div>
             <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-2">{data.assetStatuses.map((item,i)=><div key={item.status} className="flex items-center justify-between gap-2 text-xs"><span className="flex min-w-0 items-center gap-2 text-ink/65"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{background:PALETTE[i%PALETTE.length]}} /> <span className="truncate">{titleCase(item.status)}</span></span><strong className="text-ink">{number(item.count)}</strong></div>)}</div>
           </> : <EmptyPanel text="Asset status distribution will appear once assets are registered." />}
         </Card>
