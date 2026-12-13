@@ -629,3 +629,92 @@ Database safety:
 Do not delete or recreate tracehub-staging-db, the assets table, or existing
 asset records. Do not manually add columns as part of this result-set fix.
 ========================================================================
+
+========================================================================
+CLOUDFLARE ASSET HEALTH AND FAILURE-RISK RECALCULATION — 13 DECEMBER 2026
+========================================================================
+
+Audit finding:
+The backend contains the deterministic Asset Intelligence Engine in:
+backend/src/utils/assetIntelligence.js
+
+The backend computes health and failure-risk outputs through
+calculateHealthScore() and calculateFailureRisk(). Its health score uses these
+weighted components:
+- Age: 20%
+- Maintenance: 25%
+- Repairs: 15%
+- Usage: 15%
+- Inspection: 15%
+- Environment: 10%
+
+Failure risk is derived from health, repairs, previous failures, accidents,
+asset age relative to useful life, and inspection score. It produces 30-, 60-,
+90- and 180-day probability estimates plus a risk index and explanatory
+reasons. These are deterministic weighted heuristics, not trained machine-
+learning predictions; the backend source explicitly documents that distinction.
+
+Cloudflare implementation gap:
+The Cloudflare POST /api/assets/:id/inspections endpoint previously inserted an
+inspection record and updated inspectionScore, condition and updatedAt only.
+It did not recalculate healthScore, healthBreakdown, failureProbability30d,
+failureProbability60d, failureProbability90d, failureProbability180d,
+riskScore or failureReasons. The frontend success toast therefore claimed a
+recalculation that the Cloudflare endpoint did not perform.
+
+Correction prepared:
+- Add cloudflare/src/utils/asset-intelligence.js, a Worker-compatible
+  implementation of the backend health and failure-risk formulas.
+- Update cloudflare/src/routes/assets.js to calculate and persist health and
+  failure-risk results whenever an inspection is logged.
+- Return the calculated values in the inspection response for traceability.
+- Calculate initial health and failure-risk values during new asset
+  registration so newly registered assets do not remain unassessed until their
+  first inspection.
+- Preserve the D1 result-set correction: asset rows remain SELECT a.* and
+  category/location metadata is retrieved separately. Do not restore the
+  multi-table joined asset result set that exceeded D1's result-column limit.
+- No schema migration or additional assets-table columns are required. The
+  existing health and failure-risk columns are used.
+
+Validation performed on the prepared patch:
+- Node syntax checks passed for both changed JavaScript files.
+- The Worker calculations were compared with the backend calculation module
+  using two representative asset records; health scores, breakdowns, failure
+  probabilities, risk indices and reasons matched.
+- The D1 UPDATE statement was executed against a SQLite test table with the
+  same relevant column names and accepted the calculated values.
+- This is local source validation only. A live Cloudflare deployment and
+  staging test are still required before the fix can be considered deployed.
+
+Patch package:
+TraceHub-Health-Failure-Risk-Fix.zip
+Contains exactly:
+- cloudflare/src/routes/assets.js
+- cloudflare/src/utils/asset-intelligence.js
+
+Deployment procedure:
+1. Extract the ZIP.
+2. In the GitHub cloudflare-deployment branch, replace
+   cloudflare/src/routes/assets.js at its existing path.
+3. Add cloudflare/src/utils/asset-intelligence.js at its specified path.
+4. Commit and push, then allow the Worker to deploy.
+5. Open an existing asset, submit one inspection with a valid score, and
+   confirm that healthScore, healthBreakdown, all four failure probabilities,
+   riskScore and failureReasons update on the asset detail page.
+6. Check the asset list to confirm the displayed health score and 180-day
+   failure probability agree with the asset detail values.
+7. Test a high inspection score and a low inspection score on separate test
+   assets if available; do not repeatedly create unnecessary inspection
+   records on a production asset just to test the calculation.
+
+Important interpretation:
+The displayed failure probabilities are heuristic estimates based on the
+currently recorded asset data. They must not be represented as statistically
+calibrated forecasts or guarantees of actual failure.
+
+Database safety:
+Do not delete or recreate the D1 database, assets table or existing assets.
+Do not add intelligenceLastCalculatedAt or barcode as part of this patch.
+No migration is included or required for this calculation correction.
+========================================================================
