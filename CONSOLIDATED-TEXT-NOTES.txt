@@ -1606,3 +1606,27 @@ Extract this folder at the repository root and copy the included files while pre
 
 ## Verification
 Run the project's normal install, lint, and production build checks before deployment. After deployment, review the dashboard in Light, Dark, and Emerald themes and confirm the AI insights reflect the live company data.
+
+============================================================
+LATEST PATCH UPDATE — v4: REMOVE DUPLICATE INTELLIGENCE SIGNALS
+============================================================
+
+The standalone "Intelligence signals" section at the bottom of the
+Command Dashboard has been removed. It rendered Fleet Intelligence and
+AI Learning Loop panels a second time even though the embedded reporting
+content already includes those panels.
+
+The Welcome and Quick Actions banner remains the single compact location
+for the live, priority-ordered AI insight messages, alongside Scan Asset
+and Add Asset actions. The embedded reporting content retains its detailed
+fleet intelligence and learning-loop analysis once, where it belongs.
+
+No API contract, authentication flow, database schema, or D1 migration was
+changed. No standalone README file is included; this consolidated notes
+file remains the only documentation file in the patch.
+
+Deployment note: replace the matching files in the repository while
+preserving their folder paths, then deploy the cloudflare-deployment branch.
+After deployment, confirm the Intelligence signals heading no longer
+appears as a separate section and that the embedded reports still show
+fleet intelligence and learning-loop details once.

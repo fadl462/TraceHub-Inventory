@@ -147,14 +147,6 @@ export default function Dashboard() {
           </Card>
         </>
       )}
-      {canViewReports && <section className="space-y-3 pt-1">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-ink">Intelligence signals</h2>
-          <span className="text-[11px] text-ink/45">Risk and recommendations</span>
-        </div>
-        <FleetIntelligencePanel />
-        <LearningLoopPanel />
-      </section>}
     </div>
   );
 }
