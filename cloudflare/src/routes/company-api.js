@@ -281,7 +281,10 @@ async function handleReports(request, env, url, user) {
   if (!user.companyId) return json({ error: "Company context required" }, 403);
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
   const path = url.pathname.replace(/^\/api\/reports\/?/, "");
-  if (path === "dashboard") return json(await reportDashboard(env, user.companyId, url.searchParams.get("period") || "12m"));
+  if (path === "dashboard") {
+    if (!["company_admin", "manager"].includes(user.role)) return json({ error: "Insufficient permissions" }, 403);
+    return json(await reportDashboard(env, user.companyId, url.searchParams.get("period") || "12m"));
+  }
   if (path === "overview") return json(await reportOverview(env, user.companyId));
   if (path === "intelligence-overview") return json(await reportIntelligence(env, user.companyId));
   if (path === "ai-insights") return json(await reportAiInsights(env, user, user.companyId, url.searchParams.get("locale")));

@@ -810,3 +810,62 @@ Test after deployment:
 
 ========================================================================
 
+========================================================================
+UNIFIED COMMAND DASHBOARD PATCH — 2026-12-13
+========================================================================
+
+TRACEHUB INVENTORY — UNIFIED COMMAND DASHBOARD PATCH
+
+Target repository: fadl462/TraceHub-Inventory
+Target branch: cloudflare-deployment
+Target environment: staging only
+
+PURPOSE
+Consolidate the company Dashboard and Reports & Analytics into one Command Dashboard while preserving the existing asset, assignment, intelligence and reporting functionality.
+
+FILES INCLUDED
+- frontend/src/App.jsx
+- frontend/src/pages/Dashboard.jsx
+- frontend/src/pages/reports/ReportsPage.jsx
+- frontend/src/layouts/DashboardLayout.jsx
+- cloudflare/src/routes/company-api.js
+
+WHAT CHANGES
+1. The Dashboard becomes the single management workspace, combining the operational welcome panel, reporting-period selector, executive portfolio metrics, hire activity chart, asset composition, category and health analysis, hire register, upcoming returns, depreciation watchlist, locations/disposal analysis and CSV/PDF/PowerPoint exports.
+2. Advanced fleet intelligence, risk indicators, asset rankings, assignment tracking and AI insight panels remain available below the reporting section.
+3. The separate Reports navigation item is removed. The old /reports URL redirects to /dashboard so saved bookmarks continue to work.
+4. Company Admin and Manager roles receive the consolidated reports section. Staff retain the operational dashboard view and do not receive the expanded report dataset.
+5. The Worker enforces the same role boundary for GET /api/reports/dashboard and returns 403 to roles other than company_admin and manager.
+6. Reporting API calculations are updated to exclude cancelled hires, calculate hire finance independently from assignment-status totals, include a continuous monthly chart axis, and count available current-value estimates consistently.
+7. Report currency labels use the company's configured currency where available.
+
+INSTALLATION
+1. Open GitHub repository fadl462/TraceHub-Inventory.
+2. Switch to the cloudflare-deployment branch.
+3. Upload/replace each included file at the exact matching repository path. Do not upload the outer patch folder itself.
+4. Commit the changes to cloudflare-deployment and allow the staging Pages/Worker build to run.
+5. Do not merge this patch into main/production until staging checks pass.
+
+STAGING VERIFICATION
+- Sign in as Company Admin and confirm Dashboard contains the reporting-period selector and full analytics sections.
+- Repeat as Manager and confirm the same reporting access.
+- Sign in as Staff and confirm the operational dashboard remains available without the expanded report section.
+- Confirm opening /reports redirects to /dashboard.
+- Test Last 30 days, Last 90 days, Last 12 months and All time filters.
+- Test Refresh and CSV, PDF and Slides exports.
+- Verify that asset totals, current values, hire charges and outstanding hire fees match the underlying company records.
+- Check Emerald, Dark and Light themes, including the reporting header label and chart tooltips.
+- Check desktop and mobile layouts.
+
+DATABASE / DEPLOYMENT SAFETY
+- No D1 migration is included or required.
+- No database records are inserted, updated or deleted by preparing this patch. Report endpoints are read-only.
+- Do not reset, recreate or manually alter the staging or production D1 database.
+- This patch does not change email configuration, email providers, domains, secrets or sender settings.
+- The patch is not deployed by creating this ZIP. Deployment occurs only after the files are committed to the staging branch and Cloudflare completes its build.
+
+VALIDATION PERFORMED
+- JSX/JavaScript syntax transpilation checks passed for all four modified frontend files.
+- Node syntax check passed for cloudflare/src/routes/company-api.js.
+- Relative frontend import-path scan passed.
+- A full Vite production build was not run because npm ci did not complete within the available environment; the staging Cloudflare build remains required.

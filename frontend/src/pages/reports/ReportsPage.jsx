@@ -23,7 +23,6 @@ const RED = '#E46B73';
 const VIOLET = '#9475DB';
 const SLATE = '#8493A8';
 const PALETTE = [BLUE, GREEN, AMBER, VIOLET, RED, SLATE];
-const money = value => `USD ${formatMoney(value)}`;
 const number = value => new Intl.NumberFormat('en-US').format(Number(value || 0));
 const dateLabel = value => value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const monthLabel = value => {
@@ -69,13 +68,14 @@ function EmptyPanel({ text }) {
   return <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary-200 px-5 text-center"><BarChart3 size={24} className="text-ink/25" /><p className="text-sm text-ink/55">{text}</p></div>;
 }
 
-export default function ReportsPage() {
+export default function ReportsPage({ embedded = false } = {}) {
   const { company } = useAuth();
   const [period, setPeriod] = useState('12m');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const money = value => `${company?.currency || data?.currency || 'USD'} ${formatMoney(value)}`;
 
   const loadReports = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true); else setLoading(true);
@@ -100,19 +100,33 @@ export default function ReportsPage() {
     if (!data) return [];
     return [
       { heading: 'Executive summary', columns: ['Metric', 'Value'], rows: [
-        ['Total assets', number(data.assets.total)], ['Portfolio purchase value', money(data.assets.purchaseValue)],
-        ['Estimated current value', money(data.assets.currentValue)], ['Estimated depreciation', money(data.assets.estimatedDepreciation)],
+        ['Total assets', number(data.assets.total)], ['Available assets', number(data.assets.available)],
+        ['Currently assigned assets', number(data.assets.assigned)], ['Assets in maintenance', number(data.assets.maintenance)],
+        ['Disposed assets', number(data.assets.disposed)], ['Assets with purchase values', number(data.assets.priced)],
+        ['Assets with current-value estimates', number(data.assets.valued)],
+        ['Portfolio purchase value', money(data.assets.purchaseValue)],
+        ['Portfolio current value', money(data.assets.currentValue)], ['Estimated depreciation', money(data.assets.estimatedDepreciation)],
+        ['Total assignments', number(data.assignments.total)], ['Active assignments', number(data.assignments.active)],
+        ['Returned assignments', number(data.assignments.returned)], ['Overdue assignments', number(data.assignments.overdue)],
+        ['Hire assignments', number(data.hireFinance.hireCount)],
         ['Contracted hire charges', money(data.hireFinance.contracted)], ['Hire fees marked paid', money(data.hireFinance.collected)],
-        ['Hire fees marked unpaid', money(data.hireFinance.outstanding)], ['Overdue assignments', number(data.assignments.overdue)],
+        ['Hire fees marked unpaid', money(data.hireFinance.outstanding)],
       ] },
       { heading: 'Assets by category', columns: ['Category', 'Assets', 'Purchase value'], rows: data.categories.map(x => [x.name, number(x.count), money(x.purchaseValue)]) },
       { heading: 'Asset status', columns: ['Status', 'Assets'], rows: data.assetStatuses.map(x => [titleCase(x.status), number(x.count)]) },
-      { heading: 'Monthly hire performance', columns: ['Month', 'Hires', 'Contracted', 'Marked paid', 'Marked unpaid'], rows: data.monthly.map(x => [monthLabel(x.month), number(x.hires), money(x.contracted), money(x.collected), money(x.outstanding)]) },
-      { heading: 'Recent paid-hire assignments', columns: ['Asset', 'Borrower', 'Hire period', 'Hire charge', 'Payment'], rows: data.recentHires.map(x => [x.assetName || '—', x.assigneeName, `${dateLabel(x.startDate || x.assignedAt)} to ${dateLabel(x.expectedReturnDate)}`, money(x.hireFeeAmount), Number(x.hireFeePaid) ? 'Paid' : 'Unpaid']) },
+      { heading: 'Asset health', columns: ['Health tier', 'Assets'], rows: [
+        ['Healthy', number(data.health.healthy)], ['Needs attention', number(data.health.attention)],
+        ['Critical', number(data.health.critical)], ['Not assessed', number(data.health.unassessed)],
+      ] },
+      { heading: 'Monthly hire performance', columns: ['Month', 'Hires', 'Contracted', 'Marked paid', 'Marked unpaid', 'Assets registered'], rows: data.monthly.map(x => [monthLabel(x.month), number(x.hires), money(x.contracted), money(x.collected), money(x.outstanding), number(x.assetsRegistered)]) },
+      { heading: 'Recent hire register', columns: ['Asset', 'Borrower', 'Hire period', 'Hire charge', 'Payment'], rows: data.recentHires.map(x => [x.assetName || '—', x.assigneeName, `${dateLabel(x.startDate || x.assignedAt)} to ${dateLabel(x.expectedReturnDate)}`, money(x.hireFeeAmount), Number(x.hireFeePaid) ? 'Paid' : 'Unpaid']) },
       { heading: 'Depreciation watchlist', columns: ['Asset', 'Asset tag', 'Purchase value', 'Estimated current value', 'Suggested disposal'], rows: data.depreciationWatchlist.map(x => [x.name, x.assetTag, money(x.purchaseValue), x.currentValue == null ? 'Not estimated' : money(x.currentValue), dateLabel(x.aiSuggestedDisposalDate)]) },
       { heading: 'Upcoming returns', columns: ['Asset', 'Borrower', 'Expected return'], rows: data.upcomingReturns.map(x => [x.assetName || '—', x.assigneeName || '—', dateLabel(x.expectedReturnDate)]) },
+      { heading: 'Assets by location', columns: ['Location', 'Assets'], rows: data.locations.map(x => [x.name, number(x.assetCount)]) },
+      { heading: 'Location scan activity', columns: ['Event type', 'Location', 'Events'], rows: data.locationActivity.map(x => [titleCase(x.eventType), x.locationName, number(x.count)]) },
+      { heading: 'Disposal pipeline', columns: ['Status', 'Cases'], rows: data.disposalPipeline.map(x => [titleCase(x.status), number(x.count)]) },
     ];
-  }, [data]);
+  }, [data, company?.currency]);
 
   const exportRows = useMemo(() => sections.flatMap(section => [
     { report_section: section.heading, metric_or_record: '', value: '' },
@@ -120,15 +134,15 @@ export default function ReportsPage() {
   ]), [sections]);
 
   const exportCsv = () => exportToCsv('tracehub-company-analytics', exportRows);
-  const exportPdf = () => exportToPdf('tracehub-company-analytics', 'Reports & Analytics', `${company?.name || 'Company workspace'} · ${period} · Generated ${generatedLabel}`, sections);
-  const exportPptx = () => exportToPptx('tracehub-company-analytics', 'Reports & Analytics', `${company?.name || 'Company workspace'} · ${period} · Generated ${generatedLabel}`, sections);
+  const exportPdf = () => exportToPdf('tracehub-company-analytics', 'Reports & Analytics', `${company?.name || 'Company workspace'} · ${period} · ${company?.currency || data?.currency || 'USD'} · Generated ${generatedLabel}`, sections);
+  const exportPptx = () => exportToPptx('tracehub-company-analytics', 'Reports & Analytics', `${company?.name || 'Company workspace'} · ${period} · ${company?.currency || data?.currency || 'USD'} · Generated ${generatedLabel}`, sections);
 
   if (loading && !data) return <div className="flex min-h-[55vh] items-center justify-center"><div className="flex items-center gap-3 text-sm text-ink/60"><Spinner size={26} /> Building your reports from company records…</div></div>;
 
   if (error && !data) return (
     <div className="space-y-5">
       <div><h1 className="text-2xl font-bold text-ink">Reports & analytics</h1><p className="mt-1 text-sm text-ink/55">A decision-ready view of your asset portfolio and operations.</p></div>
-      <Card className="p-8 text-center"><AlertTriangle className="mx-auto mb-3 text-amber-500" size={30} /><h2 className="font-semibold text-ink">Reports could not be loaded</h2><p className="mx-auto mt-2 max-w-lg text-sm text-ink/60">{error}</p><Button className="mt-5" onClick={() => loadReports()}><RefreshCw size={15} /> Try again</Button></Card>
+      <Card className="p-8 text-center"><AlertTriangle className="mx-auto mb-3 text-amber-500" size={30} /><h2 className="font-semibold text-ink">{embedded ? 'Dashboard analytics could not be loaded' : 'Reports could not be loaded'}</h2><p className="mx-auto mt-2 max-w-lg text-sm text-ink/60">{error}</p><Button className="mt-5" onClick={() => loadReports()}><RefreshCw size={15} /> Try again</Button></Card>
     </div>
   );
 
@@ -138,8 +152,8 @@ export default function ReportsPage() {
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[34px] border-white/5" />
         <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em]" style={{ backgroundColor: "rgb(var(--th-surface-alt))", color: "rgb(var(--th-text))", borderColor: "rgb(var(--th-border))" }}><Sparkles size={13} className="text-link" /> Asset intelligence centre</div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Reports & analytics</h1>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-link"><Sparkles size={13} /> {embedded ? 'Unified intelligence centre' : 'Asset intelligence centre'}</div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{embedded ? 'Business intelligence & reporting' : 'Reports & analytics'}</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-ink/65">See what your assets are worth, how they are being used, what your hires are earning and where operational attention is needed.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink/55"><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Live company data</span><span>·</span><span>{company?.name || 'Company workspace'}</span><span>·</span><span>Updated {generatedLabel}</span></div>
           </div>
@@ -162,7 +176,7 @@ export default function ReportsPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard label="Total assets" value={number(data?.assets.total)} detail={`${number(data?.assets.priced)} assets with purchase values`} icon={Package} accent={BLUE} />
           <MetricCard label="Portfolio current value" value={money(data?.assets.currentValue)} detail={`${number(data?.assets.valued)} assets with a current-value estimate`} icon={Layers3} accent={GREEN} />
-          <MetricCard label="Contracted hire charges" value={money(data?.hireFinance.contracted)} detail={`${number(data?.hireFinance.hireCount)} paid-hire assignments recorded`} icon={Wallet} accent={VIOLET} />
+          <MetricCard label="Contracted hire charges" value={money(data?.hireFinance.contracted)} detail={`${number(data?.hireFinance.hireCount)} hire assignments recorded`} icon={Wallet} accent={VIOLET} />
           <MetricCard label="Outstanding hire fees" value={money(data?.hireFinance.outstanding)} detail={`${money(data?.hireFinance.collected)} marked paid`} icon={CircleDollarSign} accent={AMBER} />
         </div>
       </section>
@@ -171,7 +185,7 @@ export default function ReportsPage() {
         <MetricCard label="Available assets" value={number(data?.assets.available)} detail="Ready for assignment" icon={CheckCircle2} accent={GREEN} />
         <MetricCard label="Currently assigned" value={number(data?.assets.assigned)} detail={`${number(data?.assignments.active)} active assignment records`} icon={Activity} accent={BLUE} />
         <MetricCard label="Overdue returns" value={number(data?.assignments.overdue)} detail="Require follow-up" icon={AlertTriangle} accent={RED} />
-        <MetricCard label="Estimated depreciation" value={money(data?.assets.estimatedDepreciation)} detail="Purchase value less current estimate" icon={TrendingDown} accent={AMBER} />
+        <MetricCard label="Estimated depreciation" value={money(data?.assets.estimatedDepreciation)} detail="Calculated where both purchase and current values exist" icon={TrendingDown} accent={AMBER} />
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
@@ -181,7 +195,7 @@ export default function ReportsPage() {
             <defs><linearGradient id="hireFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={BLUE} stopOpacity={0.32} /><stop offset="95%" stopColor={BLUE} stopOpacity={0.02} /></linearGradient></defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(130,145,165,.18)" />
             <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fontSize: 11, fill: '#8493A8' }} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={v => `$${number(v)}`} tick={{ fontSize: 10, fill: '#8493A8' }} axisLine={false} tickLine={false} width={62} />
+            <YAxis tickFormatter={v => `${company?.currency || data?.currency || 'USD'} ${number(v)}`} tick={{ fontSize: 10, fill: '#8493A8' }} axisLine={false} tickLine={false} width={80} />
             <Tooltip formatter={(value, name) => [money(value), titleCase(name)]} labelFormatter={monthLabel} contentStyle={{ borderRadius: 12, border: '1px solid rgba(130,145,165,.25)', background: 'var(--th-tooltip-bg, #fff)' }} />
             <Legend />
             <Area type="monotone" dataKey="contracted" name="Contracted" stroke={BLUE} strokeWidth={2.5} fill="url(#hireFill)" />
@@ -242,7 +256,7 @@ export default function ReportsPage() {
         </Card>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-100 pt-4 text-[11px] text-ink/45"><span>Company-scoped figures in USD. Hire payment totals reflect paid/unpaid status flags; partial payments are not yet represented.</span><span>Report generated {generatedLabel}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-100 pt-4 text-[11px] text-ink/45"><span>Company-scoped figures in {company?.currency || data?.currency || 'USD'}. Current value includes all recorded estimates; depreciation is calculated only where purchase and current values both exist. Hire totals use paid/unpaid flags; partial payments are not yet represented.</span><span>Report generated {generatedLabel}</span></div>
     </div>
   );
 }

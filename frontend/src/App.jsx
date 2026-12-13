@@ -41,7 +41,6 @@ const AssignmentsList = lazy(() => import('./pages/assignments/AssignmentsList')
 const DisposalCases = lazy(() => import('./pages/disposal/DisposalCases'));
 const AssignmentCreate = lazy(() => import('./pages/assignments/AssignmentCreate'));
 const LocationsPage = lazy(() => import('./pages/locations/LocationsPage'));
-const ReportsPage = lazy(() => import('./pages/reports/ReportsPage'));
 const TeamPage = lazy(() => import('./pages/TeamPage'));
 const FeatureRequestsPage = lazy(() => import('./pages/FeatureRequestsPage'));
 const BillingPage = lazy(() => import('./pages/settings/BillingPage'));
@@ -123,7 +122,7 @@ export default function App() {
             <Route path="assignments/new" element={<AssignmentCreate />} />
             <Route path="disposal-cases" element={<DisposalCases />} />
             <Route path="locations" element={<LocationsPage />} />
-            <Route path="reports" element={<ReportsPage />} />
+            <Route path="reports" element={<Navigate to="/dashboard" replace />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="feature-requests" element={<FeatureRequestsPage />} />
             <Route path="billing" element={<BillingPage />} />

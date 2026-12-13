@@ -9,6 +9,8 @@ import { exportToCsv } from '../utils/exportCsv';
 import { exportToPdf } from '../utils/exportPdf';
 import { exportToPptx } from '../utils/exportPptx';
 import { formatMoney } from '../utils/formatMoney';
+import ReportsPage from './reports/ReportsPage';
+
 
 function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
   const tones = {
@@ -17,13 +19,8 @@ function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
   };
   const content = (
     <Card className="p-5 flex items-center gap-4 h-full hover:shadow-card hover:-translate-y-0.5 transition-all duration-150">
-      <div className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${tones[tone]}`}>
-        <Icon size={20} />
-      </div>
-      <div>
-        <p className="text-2xl font-bold text-ink leading-none">{value}</p>
-        <p className="text-xs text-ink/60 mt-1">{label}</p>
-      </div>
+      <div className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${tones[tone]}`}><Icon size={20} /></div>
+      <div><p className="text-2xl font-bold text-ink leading-none">{value}</p><p className="text-xs text-ink/60 mt-1">{label}</p></div>
     </Card>
   );
   return to ? <Link to={to}>{content}</Link> : content;
@@ -36,7 +33,7 @@ function WelcomeInsightBanner({ overview }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    client.get('/reports/ai-insights', { params: { locale: i18n.language } }).then(({ data }) => setInsight(data)).finally(() => setLoading(false));
+    client.get('/reports/ai-insights', { params: { locale: i18n.language } }).then(({ data }) => setInsight(data)).catch(() => setInsight(null)).finally(() => setLoading(false));
   }, [i18n.language]);
 
   const hour = new Date().getHours();
@@ -58,7 +55,7 @@ function WelcomeInsightBanner({ overview }) {
           {loading ? (
             <div className="h-6 w-3/4 bg-white/10 rounded animate-pulse mt-2" />
           ) : (
-            <p className="mt-1.5 text-sm text-white leading-relaxed">{insight?.insight}</p>
+            <p className="mt-1.5 text-sm text-white leading-relaxed">{insight?.insight || 'Your latest company activity and asset intelligence will appear here as records are updated.'}</p>
           )}
           {hasUrgent && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -81,141 +78,72 @@ function WelcomeInsightBanner({ overview }) {
 }
 
 export default function Dashboard() {
-  const { company } = useAuth();
-  const { t, i18n } = useTranslation();
+  const { company, user } = useAuth();
   const [overview, setOverview] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [exporting, setExporting] = useState(false);
+  const canViewReports = ['company_admin', 'manager'].includes(user?.role);
 
   useEffect(() => {
-    client.get('/reports/overview').then(({ data }) => setOverview(data)).finally(() => setLoading(false));
+    let active = true;
+    client.get('/reports/overview')
+      .then(({ data }) => { if (active) setOverview(data); })
+      .catch(() => { if (active) setOverview(null); });
+    return () => { active = false; };
   }, []);
 
-  if (loading) return <div className="flex justify-center py-20"><Spinner size={32} /></div>;
-
-  const subtitle = `${company?.name || ''} · Generated ${new Date().toLocaleDateString()}`;
-
-  const buildDashboardSections = async () => {
-    const [{ data: intel }, { data: assign }, { data: insights }] = await Promise.all([
-      client.get('/reports/intelligence-overview'),
-      client.get('/reports/assignment-tracking'),
-      client.get('/reports/fleet-insights', { params: { locale: i18n.language } }),
-    ]);
-    return [
-      {
-        heading: 'Fleet overview',
-        columns: ['Metric', 'Value'],
-        rows: [
-          ['Total assets', overview?.assetCounts.total ?? 0],
-          ['Active assignments', overview?.activeAssignments ?? 0],
-          ['Overdue returns', overview?.overdueAssignments ?? 0],
-          ['Healthy assets', intel.healthyCount], ['Critical assets', intel.criticalCount],
-          ['Near disposal', intel.nearDisposalCount], ['Due maintenance', intel.dueMaintenanceCount],
-          ['Replacement budget needed', `${company?.currency || 'USD'} ${formatMoney(intel.replacementBudget)}`],
-        ],
-      },
-      {
-        heading: 'Assets currently assigned',
-        columns: ['Asset', 'Assigned to', 'Contact', 'Due', 'Status'],
-        rows: assign.assignments.map((a) => [
-          a.asset?.name || '', a.assigneeName, [a.contactEmail, a.contactPhone].filter(Boolean).join(' / ') || '—',
-          a.expectedReturnDate || '—', a.isOverdue ? `${a.daysOverdue}d overdue` : `${a.daysHeld}d held`,
-        ]),
-      },
-      {
-        heading: 'AI Insights',
-        columns: ['Insight'],
-        rows: insights.insights.map((i) => [i.text]),
-      },
-    ];
-  };
-
-  const handleExportDashboardPdf = async () => {
-    setExporting(true);
-    try {
-      const sections = await buildDashboardSections();
-      exportToPdf('tracehub-dashboard-summary', 'Dashboard Summary', subtitle, sections);
-    } finally { setExporting(false); }
-  };
-  const handleExportDashboardPptx = async () => {
-    setExporting(true);
-    try {
-      const sections = await buildDashboardSections();
-      exportToPptx('tracehub-dashboard-summary', 'Dashboard Summary', subtitle, sections);
-    } finally { setExporting(false); }
-  };
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-ink">Dashboard</h1>
-          <p className="text-sm text-ink/60 mt-0.5">Your asset inventory at a glance.</p>
+          <h1 className="text-xl font-bold text-ink">Command Dashboard</h1>
+          <p className="mt-0.5 text-sm text-ink/60">Your operational overview, asset intelligence and management reports in one place.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={handleExportDashboardPdf} disabled={exporting} title="Export dashboard summary as PDF" aria-label="Export PDF" className="text-ink/50 hover:text-link p-2 rounded-lg border border-primary-100 hover:bg-primary-50 transition-colors disabled:opacity-50">
-            <FileText size={17} />
-          </button>
-          <button onClick={handleExportDashboardPptx} disabled={exporting} title="Export dashboard summary as PowerPoint" aria-label="Export PowerPoint" className="text-ink/50 hover:text-link p-2 rounded-lg border border-primary-100 hover:bg-primary-50 transition-colors disabled:opacity-50">
-            <Presentation size={17} />
-          </button>
           <Link to="/scan"><Button variant="outline"><ScanLine size={16} /> Scan asset</Button></Link>
           <Link to="/assets/new"><Button><Plus size={16} /> Add asset</Button></Link>
         </div>
       </div>
 
       <WelcomeInsightBanner overview={overview} />
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat icon={Boxes} label={t('dashboard.totalAssets')} value={overview?.assetCounts.total ?? 0} to="/assets" />
-        <Stat icon={ClipboardList} label={t('dashboard.activeAssignments')} value={overview?.activeAssignments ?? 0} tone="accent" to="/assignments" />
-        <Stat icon={AlertTriangle} label={t('dashboard.overdueReturns')} value={overview?.overdueAssignments ?? 0} tone={overview?.overdueAssignments ? 'danger' : 'primary'} to="/assignments" />
-        <Stat icon={TrendingDown} label={t('dashboard.dueForDisposal')} value={overview?.upcomingDisposals ?? 0} tone="warning" to="/assets" />
-      </div>
-
-      <HiringPerformancePanel />
-
-      <Card className="p-5">
-        <h3 className="font-semibold text-ink mb-4">{t('dashboard.assetStatusBreakdown')}</h3>
-        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
-          {Object.entries(overview?.assetCounts || {}).filter(([k]) => k !== 'total').map(([status, count]) => {
-            const total = overview.assetCounts.total || 1;
-            const pct = Math.round((count / total) * 100);
-            const colors = { available: 'bg-accent', assigned: 'bg-secondary', maintenance: 'bg-amber-400', disposed: 'bg-ink/30' };
-            const statusLabels = {
-              available: t('dashboard.statusAvailable'), assigned: t('dashboard.statusAssigned'),
-              maintenance: t('dashboard.statusMaintenance'), disposed: t('dashboard.statusDisposed'),
-            };
-            return (
-              <Link key={status} to={`/assets?status=${status}`} className="block group">
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="text-ink/70 group-hover:text-ink transition-colors">{statusLabels[status] || status}</span>
-                  <span className="font-medium text-ink">{count}</span>
-                </div>
-                <div className="h-2 rounded-full bg-primary-50 overflow-hidden">
-                  <div className={`h-full rounded-full ${colors[status] || 'bg-primary'}`} style={{ width: `${pct}%` }} />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </Card>
-
-      <Card className="p-5">
-        <h3 className="font-semibold text-ink mb-4">{t('dashboard.fleetValue')}</h3>
-        <div className="grid sm:grid-cols-2 gap-6">
-          <div>
-            <p className="text-xs text-ink/50">{t('dashboard.totalPurchaseValue')}</p>
-            <p className="text-xl font-bold text-ink">{company?.currency || 'USD'} {formatMoney(overview?.totalPurchaseValue || 0)}</p>
+      {canViewReports ? <ReportsPage embedded /> : (
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Stat icon={Boxes} label="Total assets" value={overview?.assetCounts?.total ?? 0} to="/assets" />
+            <Stat icon={ClipboardList} label="Active assignments" value={overview?.activeAssignments ?? 0} tone="accent" to="/assignments" />
+            <Stat icon={AlertTriangle} label="Overdue returns" value={overview?.overdueAssignments ?? 0} tone={overview?.overdueAssignments ? 'danger' : 'primary'} to="/assignments" />
+            <Stat icon={TrendingDown} label="Due for disposal" value={overview?.upcomingDisposals ?? 0} tone="warning" to="/assets" />
           </div>
-          <div>
-            <p className="text-xs text-ink/50">{t('dashboard.currentEstimatedValueAI')}</p>
-            <p className="text-xl font-bold text-link">{company?.currency || 'USD'} {formatMoney(overview?.totalCurrentValue || 0)}</p>
-          </div>
+          <HiringPerformancePanel />
+          <Card className="p-5">
+            <h3 className="mb-4 font-semibold text-ink">Asset status breakdown</h3>
+            <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              {Object.entries(overview?.assetCounts || {}).filter(([key]) => key !== 'total').map(([status, count]) => {
+                const total = overview?.assetCounts?.total || 1;
+                const percentage = Math.round((count / total) * 100);
+                const colors = { available: 'bg-accent', assigned: 'bg-secondary', maintenance: 'bg-amber-400', disposed: 'bg-ink/30' };
+                return <Link key={status} to={`/assets?status=${status}`} className="group block">
+                  <div className="mb-1 flex justify-between text-sm"><span className="text-ink/70 group-hover:text-ink capitalize">{status}</span><span className="font-medium text-ink">{count}</span></div>
+                  <div className="h-2 overflow-hidden rounded-full bg-primary-50"><div className={`h-full ${colors[status] || 'bg-primary'}`} style={{ width: `${percentage}%` }} /></div>
+                </Link>;
+              })}
+            </div>
+          </Card>
+          <Card className="p-5">
+            <h3 className="mb-4 font-semibold text-ink">Fleet value</h3>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div><p className="text-xs text-ink/50">Total purchase value</p><p className="text-xl font-bold text-ink">{company?.currency || 'USD'} {formatMoney(overview?.totalPurchaseValue || 0)}</p></div>
+              <div><p className="text-xs text-ink/50">Current estimated value</p><p className="text-xl font-bold text-link">{company?.currency || 'USD'} {formatMoney(overview?.totalCurrentValue || 0)}</p></div>
+            </div>
+          </Card>
+        </>
+      )}
+      <section className="space-y-4">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-link">Advanced intelligence</p>
+          <h2 className="mt-1 text-lg font-bold text-ink">Fleet health, risk & AI insights</h2>
+          <p className="mt-1 text-sm text-ink/55">Deeper operational intelligence, asset-level risk indicators and recommendations.</p>
         </div>
-      </Card>
-
-      <IntelligenceKpiSection currency={company?.currency || 'USD'} />
+        <IntelligenceKpiSection currency={company?.currency || 'USD'} />
+      </section>
     </div>
   );
 }

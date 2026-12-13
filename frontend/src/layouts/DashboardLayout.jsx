@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  LayoutDashboard, Boxes, Users, MapPin, ClipboardList, BarChart3, Tags,
+  LayoutDashboard, Boxes, Users, MapPin, ClipboardList, Tags,
   Settings, Bell, LogOut, Menu, X, ScanLine, CreditCard, Trash2, Lightbulb,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -22,7 +22,6 @@ const NAV_ITEMS = [
   { to: '/assignments', labelKey: 'nav.assignments', icon: ClipboardList, roles: ['company_admin', 'manager', 'staff'] },
   { to: '/disposal-cases', labelKey: 'nav.disposalCases', icon: Trash2, roles: ['company_admin', 'manager'] },
   { to: '/locations', labelKey: 'nav.locations', icon: MapPin, roles: ['company_admin', 'manager'] },
-  { to: '/reports', labelKey: 'nav.reports', icon: BarChart3, roles: ['company_admin', 'manager'] },
   { to: '/team', labelKey: 'nav.team', icon: Users, roles: ['company_admin', 'manager'] },
   { to: '/feature-requests', labelKey: 'nav.featureRequests', icon: Lightbulb, roles: ['company_admin', 'manager', 'staff'] },
   { to: '/billing', labelKey: 'nav.billing', icon: CreditCard, roles: ['company_admin'] },
