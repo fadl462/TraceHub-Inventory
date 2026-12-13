@@ -720,101 +720,55 @@ No migration is included or required for this calculation correction.
 ========================================================================
 
 ========================================================================
-ASSET INTELLIGENCE JSON RESPONSE NORMALIZATION — 13 DECEMBER 2026
+TRACEHUB ASSIGNMENT PAGE PREMIUM REDESIGN — 13 DECEMBER 2026
 ========================================================================
 
-Issue observed:
-The Asset Intelligence Engine's Health Breakdown was rendering each character
-of the stored JSON text as a separate metric/bar. D1 returns JSON columns as
-text, while the frontend expects healthBreakdown to be an object. The same
-normalization is applied to the other JSON-backed intelligence fields so they
-are returned in their expected native structures.
+Scope
+- Redesign the company portal's New Assignment page at
+  frontend/src/pages/assignments/AssignmentCreate.jsx.
+- Preserve the existing /assignments API integration and assignment payload.
+- Preserve the asset deep-link flow from an asset detail page using
+  /assignments/new?assetId=<asset-id>.
 
-Updated file:
-cloudflare/src/routes/assets.js
+Interface updates
+- Added a branded page introduction and clearer assignment workflow hierarchy.
+- Reorganised the form into distinct asset, recipient, handover terms and
+  paid-hire sections.
+- Added Staff Member / Outside Party selection cards with clear selected states.
+- Added an asset preview showing the selected asset name, tag, category, model
+  and recorded value when those fields are available from the asset record.
+- Added a live handover summary panel reflecting the selected asset, borrower,
+  borrower type, return date and optional hire fee.
+- Added a return-reminder information panel explaining the 3-day and due-date
+  reminders, including the requirement for an external borrower's email address
+  for email reminders.
+- Improved loading, missing-option and validation feedback.
+- Applied the portal's existing theme variables so the page follows Light, Dark
+  and Emerald themes and remains responsive on smaller screens.
 
-Change:
-- Added safe JSON-column parsing (including double-encoded JSON).
-- Normalized healthBreakdown, failureReasons, disposalBreakdown, and
-  confidenceDetail in the shared asset response formatter.
-- Invalid JSON values resolve to null rather than being rendered as individual
-  characters.
+Functional safeguards
+- Staff assignments continue to send assignedToUserId and omit external
+  borrower fields.
+- Outside-party assignments continue to send externalAssigneeName,
+  externalAssigneeEmail and externalAssigneePhone and omit assignedToUserId.
+- Hire-fee fields are included only when paid hire is enabled. The existing USD
+  currency behaviour is preserved.
+- The selected asset ID from the asset-detail Assign action remains prefilled.
+- No API route, backend controller, database schema, D1 data or migration was
+  changed by this UI update.
 
-Deployment:
-Upload the updated cloudflare/src/routes/assets.js file to the existing
-cloudflare-deployment branch and deploy the TraceHub API Worker. No database
-migration is required for this response-format correction.
+Validation
+- JSX/JavaScript transpilation syntax check completed with zero diagnostics.
+- A full Vite production build could not be completed in this environment:
+  npm ci did not finish within the available execution window. Complete the
+  normal Cloudflare Pages build after committing the frontend change.
 
-========================================================================
-DISPOSAL READINESS SCORE CALCULATION AND LEGACY-ASSET FALLBACK — 13 DECEMBER 2026
-========================================================================
-
-Issue observed:
-The Asset Detail page displayed "% —" under Disposal Readiness. The Cloudflare
-Worker calculated health and failure risk, but did not calculate or persist the
-Disposal Readiness score, recommendation, or seven-factor breakdown. The
-existing backend Asset Intelligence Engine already defines the intended
-weighted formula; the Worker implementation was incomplete.
-
-Updated files:
-- cloudflare/src/utils/asset-intelligence.js
-- cloudflare/src/routes/assets.js
-
-Changes:
-- Ported the established backend Disposal Readiness calculation into the
-  Cloudflare intelligence utility. It uses the existing seven factors and
-  weights: age (25%), depreciation (15%), maintenance cost (20%), repair
-  frequency (15%), health (10%), market value (10%), and criticality (5%).
-- Preserved the backend recommendation thresholds and actions: KEEP, REPAIR,
-  SELL, REPLACE, or SCRAP.
-- New asset registration now calculates and stores disposalReadinessScore,
-  disposalRecommendation, and disposalBreakdown.
-- Logging an inspection now recalculates and stores Disposal Readiness along
-  with health and failure-risk results, because inspection health affects the
-  disposal score.
-- Existing assets with a blank disposal score receive a calculated fallback
-  in the asset API response, using their recorded asset values and category
-  depreciation profile. This makes legacy records display a score without
-  requiring a database migration or destructive data reset.
-- The existing D1 result-column safeguard and JSON response normalization
-  remain in place.
-
-Database and deployment safety:
-- No database migration is required; the assets table already contains
-  disposalReadinessScore, disposalRecommendation, and disposalBreakdown.
-- Do not delete, recreate, or clear the D1 database or existing asset records.
-- No separate README file is created. This entry is part of the consolidated
-  project notes and documentation.
-
-Validation performed on the prepared source:
-- Node syntax checks passed for the updated Worker utility and route.
-- The disposal calculation was checked against the established backend formula
-  using representative asset inputs.
-- The registration and inspection persistence paths were checked against the
-  existing D1 assets-table columns.
-- Existing-asset fallback was added to the shared response formatter.
-- These are local source checks only. A live Worker deployment and staging
-  verification are still required; the fix is not considered live until the
-  new deployment is Ready and the Asset Detail page is retested.
-
-Deployment package:
-TraceHub-Disposal-Readiness-Fix.zip
-Contains the two updated source files and the consolidated project notes.
-
-Deployment procedure:
-1. Extract the ZIP into the repository root, preserving the folder paths.
-2. Replace cloudflare/src/routes/assets.js and
-   cloudflare/src/utils/asset-intelligence.js in the cloudflare-deployment
-   branch with the included versions.
-3. Replace the consolidated notes/documentation files with the included
-   updated versions, or merge this dated entry if newer notes have since
-   been added.
-4. Commit and push the changes; allow Cloudflare to deploy the API Worker.
-5. Reopen the existing Tecno CAMON 20 asset. Confirm Disposal Readiness shows
-   a numeric percentage and recommendation instead of "% —".
-6. Confirm the seven-factor breakdown is returned as structured data where
-   displayed, and log one valid inspection on a test asset to verify the score
-   recalculates and persists.
-7. Check a newly registered test asset to verify the initial disposal score
-   and recommendation are populated.
+Deployment
+- Replace the existing frontend/src/pages/assignments/AssignmentCreate.jsx
+  with the file in the patch ZIP, preserving the path.
+- Commit and push to the cloudflare-deployment branch.
+- After Cloudflare Pages deploys, test both Staff Member and Outside Party
+  assignment flows, the optional paid-hire fee, and the asset-detail deep link.
+- No Worker deployment or database migration is required for this frontend-only
+  redesign.
 ========================================================================
