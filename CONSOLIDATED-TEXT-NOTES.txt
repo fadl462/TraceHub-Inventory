@@ -1647,3 +1647,28 @@ The visual now has five concentric rings and five sample asset signals, one per 
 On the Command Dashboard, the radar replaces the decorative orbit/coil artwork in the Welcome and AI Insights banner. The compact dashboard version hides floating asset labels to protect readability and keep the quick actions clear. The public website retains the full radar presentation and visible asset labels.
 Files changed: frontend/src/pages/Dashboard.jsx; frontend/src/components/landing/RadarLocateVisual.jsx. No API, database, migration, or environment changes.
 Deployment: extract at repository root, preserve paths, commit to cloudflare-deployment, and allow the existing Cloudflare Pages build to complete.
+
+
+============================================================
+DASHBOARD + PUBLIC RADAR REFINEMENT — v2
+============================================================
+The radar now uses exactly three concentric tracking rings (inner, middle,
+and outer). Each ring carries six independently moving sample asset signals,
+for 18 moving points in total. Signal speeds and directions vary; clockwise
+and anti-clockwise movement are both represented on every ring. The radar
+sweep remains active and highlights signals as it passes them.
+
+The public radar continues to show only the five named sample labels to avoid
+cluttering the full website visual; all 18 signals still move on the three
+rings. The compact dashboard radar shows all 18 signals without floating
+labels.
+
+Files changed: frontend/src/components/landing/RadarLocateVisual.jsx.
+No API, database, migration, authentication, or environment changes.
+No separate README file is included; this consolidated notes file is the
+only documentation file in the ZIP.
+
+Deployment: extract at the repository root, preserve folder paths, replace
+the component, commit to cloudflare-deployment, and allow the Pages build
+to complete. Verify both the dashboard banner and public homepage after
+deployment, including the three rings and six points per ring.

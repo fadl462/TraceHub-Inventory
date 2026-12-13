@@ -22,13 +22,36 @@ const SWEEP_BASE_ANGLE = -71.8;
 const HALF_BEAM_DEG = 15; // matches the wedge's real half-width (~18.2deg), slightly tighter so the glow reads as precise
 const FADE_SECONDS = 1.3; // how long a label lingers after being scanned
 
-const ASSETS = [
-  { id: 'a1', label: 'Dell Latitude 5420', sub: 'Accra HQ', radius: 14, angle0: 40, degPerSec: 9 },
-  { id: 'a2', label: 'Toyota Hilux · GR-4471-24', sub: 'En route · Kumasi', radius: 22, angle0: 190, degPerSec: -6.5 },
-  { id: 'a3', label: 'Generator Unit 04', sub: 'Warehouse B', radius: 30, angle0: 300, degPerSec: 4.5 },
-  { id: 'a4', label: 'Forklift 02', sub: 'Loading Bay', radius: 38, angle0: 120, degPerSec: -8 },
-  { id: 'a5', label: 'Server Rack 05', sub: 'Data Room', radius: 46, angle0: 255, degPerSec: 5.8 },
+const RING_RADII = [18, 32, 46];
+const RING_DIRECTIONS = [
+  [8, -6.5, 5.2, -7.5, 6, -4.8],
+  [-6.8, 5.6, -8.2, 6.4, -5.2, 7.1],
+  [5.4, -7.2, 6.6, -5.8, 8.1, -6.2],
 ];
+const SAMPLE_LABELS = [
+  { label: 'Dell Latitude 5420', sub: 'Accra HQ' },
+  { label: 'Toyota Hilux · GR-4471-24', sub: 'En route · Kumasi' },
+  { label: 'Generator Unit 04', sub: 'Warehouse B' },
+  { label: 'Forklift 02', sub: 'Loading Bay' },
+  { label: 'Server Rack 05', sub: 'Data Room' },
+];
+
+// Three radar rings, each carrying six independently moving sample signals.
+// Direction alternates so clockwise and anti-clockwise movement is visible.
+const ASSETS = RING_RADII.flatMap((radius, ringIndex) =>
+  Array.from({ length: 6 }, (_, pointIndex) => {
+    const sampleIndex = ringIndex * 6 + pointIndex;
+    const sample = SAMPLE_LABELS[sampleIndex] || {};
+    return {
+      id: `ring-${ringIndex + 1}-asset-${pointIndex + 1}`,
+      label: sample.label || '',
+      sub: sample.sub || '',
+      radius,
+      angle0: pointIndex * 60 + ringIndex * 13,
+      degPerSec: RING_DIRECTIONS[ringIndex][pointIndex],
+    };
+  })
+);
 
 function norm360(deg) {
   return ((deg % 360) + 360) % 360;
@@ -88,11 +111,9 @@ export default function RadarLocateVisual({ compact = false }) {
   return (
     <div className="relative w-full aspect-square max-w-[460px] mx-auto select-none">
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_60px_rgba(77,163,255,0.25)]">
-        <circle cx="50" cy="50" r="46" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.12" fill="none" />
-        <circle cx="50" cy="50" r="38" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.14" fill="none" />
-        <circle cx="50" cy="50" r="30" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.16" fill="none" />
-        <circle cx="50" cy="50" r="22" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.20" fill="none" />
-        <circle cx="50" cy="50" r="14" stroke="#FFFFFF" strokeWidth="0.6" opacity="0.24" fill="none" />
+        <circle cx="50" cy="50" r="46" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.16" fill="none" />
+        <circle cx="50" cy="50" r="32" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.19" fill="none" />
+        <circle cx="50" cy="50" r="18" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.23" fill="none" />
 
         <g style={{ transform: `rotate(${sweepDeg}deg)`, transformOrigin: '50px 50px' }}>
           <path d="M 50 50 L 50 2 A 48 48 0 0 1 78 12 Z" fill="url(#sweepGrad)" />
@@ -127,7 +148,7 @@ export default function RadarLocateVisual({ compact = false }) {
       </svg>
 
       {!compact && assets.map((a) => (
-        a.labelOpacity > 0.02 && (
+        a.label && a.labelOpacity > 0.02 && (
           <div
             key={a.id}
             className="absolute -translate-x-1/2 flex items-center gap-2 bg-white/95 backdrop-blur rounded-full pl-2 pr-3.5 py-1.5 shadow-lg ring-1 ring-black/5 whitespace-nowrap pointer-events-none"
