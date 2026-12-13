@@ -147,7 +147,7 @@ export default function ReportsPage({ embedded = false } = {}) {
   );
 
   return (
-    <div className={`th-reporting ${embedded ? 'th-reporting-embedded' : ''} space-y-5 pb-8`}>
+    <div className={`th-reporting ${embedded ? 'th-reporting-embedded pb-0' : 'pb-8'} space-y-5`}>
       <section className="relative overflow-hidden rounded-2xl border border-primary-100 p-6 sm:p-7" style={{ background: 'linear-gradient(115deg, rgba(32,180,134,.13), rgba(77,143,232,.13) 58%, rgba(148,117,219,.12))' }}>
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[34px] border-white/5" />
         <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">

@@ -1630,3 +1630,10 @@ preserving their folder paths, then deploy the cloudflare-deployment branch.
 After deployment, confirm the Intelligence signals heading no longer
 appears as a separate section and that the embedded reports still show
 fleet intelligence and learning-loop details once.
+
+
+DASHBOARD FOOTER SPACING PATCH (v5)
+- Removed bottom padding beneath the embedded reporting section and dashboard wrapper.
+- The dashboard now ends immediately after the Company figures and Updated timestamp footer row.
+- Standalone Reports page retains its normal bottom spacing.
+- No API, database, or data logic changes.
