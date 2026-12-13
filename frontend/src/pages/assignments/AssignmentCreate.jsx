@@ -201,8 +201,8 @@ export default function AssignmentCreate() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit}>
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <form onSubmit={onSubmit} className="min-w-0">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">
             {/* Asset selection */}
             <Card className="overflow-hidden">
@@ -351,7 +351,11 @@ export default function AssignmentCreate() {
           </div>
 
           {/* Live summary and reassurance */}
-          <aside className="space-y-5 lg:sticky lg:top-5">
+          {/* Keep the summary in normal document flow. The portal scrolls inside
+              its own main element; sticky descendants here can detach from the
+              form during conditional paid-hire expansion and leave a misleading
+              empty region at the end of the page. */}
+          <aside className="min-w-0 self-start space-y-5">
             <Card className="overflow-hidden">
               <div className="p-5" style={{ background: 'linear-gradient(135deg, rgb(var(--th-sidebar-bg)) 0%, rgb(var(--th-link)) 100%)' }}>
                 <div className="flex items-center justify-between gap-3 text-white">
