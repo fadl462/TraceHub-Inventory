@@ -194,8 +194,8 @@ export default function AssignmentsList() {
             <div className="hidden lg:block w-full">
               <table className="w-full table-fixed text-sm">
                 <colgroup>
-                  <col style={{ width: '19%' }} /><col style={{ width: '18%' }} /><col style={{ width: '17%' }} />
-                  <col style={{ width: '10%' }} /><col style={{ width: '8%' }} /><col style={{ width: '15%' }} /><col style={{ width: '13%' }} />
+                  <col style={{ width: '19%' }} /><col style={{ width: '18%' }} /><col style={{ width: '18%' }} />
+                  <col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '19%' }} /><col style={{ width: '9%' }} />
                 </colgroup>
                 <thead>
                   <tr className="bg-primary-50/90 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-ink/50">

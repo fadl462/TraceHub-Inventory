@@ -890,3 +890,40 @@ G. Repeat the visual checks in Light and Dark themes.
 
 END OF UPDATE
 ================================================================================
+
+
+
+FOLLOW-UP PATCH — ASSIGNMENT REGISTER ACTION COLUMN
+================================================================================
+
+UPDATED FILES IN THIS PATCH
+1. frontend/src/pages/assignments/AssignmentsList.jsx
+
+CHANGE MADE
+- Reduced the desktop Actions column from 13% to 9% so it no longer reserves
+  excessive unused horizontal space beside the Edit and Return controls.
+- Redistributed the freed width to the Hire Period and Hire Payment columns,
+  improving the balance of the register without removing or hiding information.
+- Kept the table at 100% width and retained its fixed column layout and existing
+  narrow-screen stacked-card layout.
+
+SCOPE AND SAFETY
+- Layout-only adjustment. No assignment workflow, editing, return, payment,
+  date calculation, API, database, or dashboard logic was changed.
+- No database migration is required.
+
+DEPLOYMENT
+1. Extract this ZIP at the repository root, preserving the folder path.
+2. Replace only frontend/src/pages/assignments/AssignmentsList.jsx.
+3. Commit and push the changed file, then deploy the frontend.
+4. Check the Assignments register in both Light and Dark themes and confirm the
+   Edit and Return controls remain visible at desktop widths.
+
+VALIDATION
+- Confirmed the original column widths total 100% and the revised widths also
+  total 100%.
+- Confirmed the patch changes only the desktop column-width definitions.
+- A full frontend production build was not run in this environment.
+
+END OF FOLLOW-UP PATCH
+================================================================================
