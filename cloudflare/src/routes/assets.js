@@ -3,6 +3,16 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
 });
 const makeTag = () => `TH-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+// D1 returns JSON columns as text. Decode them before sending assets to the UI;
+// otherwise Object.entries() treats a JSON string as individual characters.
+function parseJsonColumn(value) {
+  let parsed = value;
+  for (let attempt = 0; attempt < 2 && typeof parsed === "string"; attempt += 1) {
+    try { parsed = JSON.parse(parsed); }
+    catch { return null; }
+  }
+  return parsed;
+}
 // Keep the asset query at the table's native column count. Joining category
 // and location metadata onto assets.* pushes the result beyond D1's result
 // column limit on the 100-column staging schema.
@@ -38,6 +48,10 @@ async function presentAssets(env, rows) {
     const location = locations.get(asset.currentLocationId);
     return {
       ...asset,
+      healthBreakdown: parseJsonColumn(asset.healthBreakdown),
+      failureReasons: parseJsonColumn(asset.failureReasons),
+      disposalBreakdown: parseJsonColumn(asset.disposalBreakdown),
+      confidenceDetail: parseJsonColumn(asset.confidenceDetail),
       AssetCategory: asset.categoryId ? {
         id: asset.categoryId, name: category?.name ?? null, description: category?.description ?? null,
       } : null,

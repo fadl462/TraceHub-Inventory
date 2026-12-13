@@ -718,3 +718,29 @@ Do not delete or recreate the D1 database, assets table or existing assets.
 Do not add intelligenceLastCalculatedAt or barcode as part of this patch.
 No migration is included or required for this calculation correction.
 ========================================================================
+
+========================================================================
+ASSET INTELLIGENCE JSON RESPONSE NORMALIZATION — 13 DECEMBER 2026
+========================================================================
+
+Issue observed:
+The Asset Intelligence Engine's Health Breakdown was rendering each character
+of the stored JSON text as a separate metric/bar. D1 returns JSON columns as
+text, while the frontend expects healthBreakdown to be an object. The same
+normalization is applied to the other JSON-backed intelligence fields so they
+are returned in their expected native structures.
+
+Updated file:
+cloudflare/src/routes/assets.js
+
+Change:
+- Added safe JSON-column parsing (including double-encoded JSON).
+- Normalized healthBreakdown, failureReasons, disposalBreakdown, and
+  confidenceDetail in the shared asset response formatter.
+- Invalid JSON values resolve to null rather than being rendered as individual
+  characters.
+
+Deployment:
+Upload the updated cloudflare/src/routes/assets.js file to the existing
+cloudflare-deployment branch and deploy the TraceHub API Worker. No database
+migration is required for this response-format correction.
