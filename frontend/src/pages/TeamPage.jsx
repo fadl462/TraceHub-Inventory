@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import {
   UsersRound, UserPlus, Search, ShieldCheck, UserCog, Clock3, Mail,
   Phone, CalendarDays, KeyRound, ShieldOff, UserCheck, UserX,
-  Trash2, X, Copy, Check, RefreshCw
+  Trash2, X, Check, RefreshCw, ChevronDown
 } from 'lucide-react';
 import client from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -56,13 +56,12 @@ export default function TeamPage() {
   const [loadError, setLoadError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [resendingId, setResendingId] = useState('');
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', role: 'staff' });
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
-  const [temporaryPassword, setTemporaryPassword] = useState('');
-  const [inviteEmailSent, setInviteEmailSent] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [inviteNotice, setInviteNotice] = useState('');
 
   const load = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -109,8 +108,7 @@ export default function TeamPage() {
     event.preventDefault();
     if (submitting) return;
     setSubmitting(true);
-    setTemporaryPassword('');
-    setInviteEmailSent(false);
+    setInviteNotice('');
     try {
       const { data } = await client.post('/users', {
         firstName: form.firstName.trim(),
@@ -119,15 +117,28 @@ export default function TeamPage() {
         phone: form.phone.trim() || undefined,
         role: form.role,
       });
-      toast.success(data?.inviteEmailSent ? 'Team member added and invitation sent.' : 'Team member added successfully.');
-      setInviteEmailSent(!!data?.inviteEmailSent);
-      setTemporaryPassword(data?.temporaryPassword || '');
+      setInviteNotice(data?.message || 'Team member added and invitation sent.');
       resetForm();
       await load(false);
     } catch (error) {
       toast.error(error.response?.data?.error || 'Unable to add this team member.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const resendInvite = async (member) => {
+    if (resendingId) return;
+    setResendingId(member.id);
+    setInviteNotice('');
+    try {
+      const { data } = await client.post(`/users/${member.id}`);
+      setInviteNotice(data?.message || `A new invitation has been emailed to ${member.email}.`);
+      await load(false);
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Unable to resend this invitation.');
+    } finally {
+      setResendingId('');
     }
   };
 
@@ -149,17 +160,6 @@ export default function TeamPage() {
       await load(false);
     } catch (error) {
       toast.error(error.response?.data?.error || 'Unable to remove this team member.');
-    }
-  };
-
-  const copyPassword = async () => {
-    try {
-      await navigator.clipboard.writeText(temporaryPassword);
-      setCopied(true);
-      toast.success('Temporary password copied.');
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      toast.error('Copy failed. Please select and copy the password manually.');
     }
   };
 
@@ -187,7 +187,7 @@ export default function TeamPage() {
               </div>
             )}
           </div>
-          <button type="button" onClick={() => { setShowForm((v) => !v); setTemporaryPassword(''); }}
+          <button type="button" onClick={() => { setShowForm((v) => !v); setInviteNotice(''); }}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:shadow-xl focus-ring">
             {showForm ? <X size={17} /> : <UserPlus size={17} />}
             {showForm ? 'Close form' : 'Add team member'}
@@ -240,12 +240,15 @@ export default function TeamPage() {
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-xs font-semibold" style={{ color: 'rgb(var(--th-text-muted))' }}>Workspace role *</span>
-              <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full rounded-xl border px-3.5 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
-                style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}>
-                <option value="staff">Staff — standard workspace access</option>
-                <option value="manager">Manager — team and operational oversight</option>
-              </select>
+              <span className="relative block">
+                <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}
+                  className="w-full appearance-none rounded-xl border px-3.5 py-3 pr-11 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
+                  style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}>
+                  <option value="staff">Staff — standard workspace access</option>
+                  <option value="manager">Manager — team and operational oversight</option>
+                </select>
+                <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: 'rgb(var(--th-text-muted))' }} />
+              </span>
             </label>
             <div className="sm:col-span-2 flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: 'rgb(var(--th-border))' }}>
               <p className="max-w-lg text-xs leading-5" style={{ color: 'rgb(var(--th-text-muted))' }}>
@@ -263,31 +266,14 @@ export default function TeamPage() {
         </section>
       )}
 
-      {/* One-time password notice when email delivery is not configured */}
-      {!!temporaryPassword && !inviteEmailSent && (
-        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500"><KeyRound size={18} /></div>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold" style={{ color: 'rgb(var(--th-text))' }}>Account created — share the temporary password securely</p>
-              <p className="mt-1 text-xs leading-5" style={{ color: 'rgb(var(--th-text-muted))' }}>The invitation email could not be sent because email delivery is not configured or available. This password is shown only once. The member will be required to change it after signing in.</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <code className="rounded-lg border px-3 py-2 text-sm font-semibold tracking-wider" style={{ borderColor: 'rgb(var(--th-border))', color: 'rgb(var(--th-text))' }}>{temporaryPassword}</code>
-                <button type="button" onClick={copyPassword} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold" style={{ borderColor: 'rgb(var(--th-border))', color: 'rgb(var(--th-text))' }}>
-                  {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? 'Copied' : 'Copy password'}
-                </button>
-                <button type="button" onClick={() => setTemporaryPassword('')} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ color: 'rgb(var(--th-text-muted))' }}>Dismiss</button>
-              </div>
-            </div>
+      {inviteNotice && (
+        <section role="status" aria-live="polite" className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 sm:p-5">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500"><Check size={18} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold" style={{ color: 'rgb(var(--th-text))' }}>Team member added</p>
+            <p className="mt-1 text-sm leading-5" style={{ color: 'rgb(var(--th-text-muted))' }}>{inviteNotice} The member's sign-in details have been sent to their work email. They will be asked to change their temporary password at first sign-in.</p>
           </div>
-        </section>
-      )}
-
-      {inviteEmailSent && (
-        <section className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-          <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500"><Check size={18} /></span>
-          <div><p className="font-semibold" style={{ color: 'rgb(var(--th-text))' }}>Invitation sent successfully</p><p className="mt-1 text-xs" style={{ color: 'rgb(var(--th-text-muted))' }}>The new member has been emailed their temporary sign-in details and will be prompted to set a new password.</p></div>
-          <button type="button" onClick={() => setInviteEmailSent(false)} className="ml-auto rounded-lg p-1" style={{ color: 'rgb(var(--th-text-muted))' }}><X size={16} /></button>
+          <button type="button" onClick={() => setInviteNotice('')} aria-label="Dismiss message" className="rounded-lg p-1" style={{ color: 'rgb(var(--th-text-muted))' }}><X size={16} /></button>
         </section>
       )}
 
@@ -312,12 +298,18 @@ export default function TeamPage() {
               className="w-full rounded-xl border py-2.5 pl-10 pr-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
               style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }} />
           </label>
-          <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-emerald-500" style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}>
-            <option value="all">All roles</option><option value="company_admin">Company admin</option><option value="manager">Manager</option><option value="staff">Staff</option>
-          </select>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-xl border px-3 py-2.5 text-sm outline-none focus:border-emerald-500" style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}>
-            <option value="all">All statuses</option><option value="active">Active</option><option value="disabled">Disabled</option><option value="pending">Awaiting setup</option>
-          </select>
+          <span className="relative block">
+            <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="w-full appearance-none rounded-xl border px-3 py-2.5 pr-10 text-sm outline-none focus:border-emerald-500" style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}>
+              <option value="all">All roles</option><option value="company_admin">Company admin</option><option value="manager">Manager</option><option value="staff">Staff</option>
+            </select>
+            <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: 'rgb(var(--th-text-muted))' }} />
+          </span>
+          <span className="relative block">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full appearance-none rounded-xl border px-3 py-2.5 pr-10 text-sm outline-none focus:border-emerald-500" style={{ background: 'rgb(var(--th-surface-alt))', color: 'rgb(var(--th-text))', borderColor: 'rgb(var(--th-border))' }}>
+              <option value="all">All statuses</option><option value="active">Active</option><option value="disabled">Disabled</option><option value="pending">Awaiting setup</option>
+            </select>
+            <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: 'rgb(var(--th-text-muted))' }} />
+          </span>
         </div>
 
         {loading ? (
@@ -365,6 +357,15 @@ export default function TeamPage() {
                   </span>
                   {member.id !== me?.id && (
                     <div className="flex items-center gap-1 border-l pl-2" style={{ borderColor: 'rgb(var(--th-border))' }}>
+                      {member.mustChangePassword && member.isActive && (
+                        <button type="button" onClick={() => resendInvite(member)} disabled={resendingId === member.id}
+                          title="Send a fresh sign-in invitation"
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition hover:bg-emerald-500/10 disabled:opacity-50"
+                          style={{ color: 'rgb(var(--th-text-muted))' }}>
+                          <RefreshCw size={13} className={resendingId === member.id ? 'animate-spin' : ''} />
+                          {resendingId === member.id ? 'Sending…' : 'Resend invite'}
+                        </button>
+                      )}
                       <button type="button" onClick={() => toggleActive(member)} title={member.isActive ? 'Disable access' : 'Enable access'}
                         className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition hover:bg-black/5"
                         style={{ color: 'rgb(var(--th-text-muted))' }}>

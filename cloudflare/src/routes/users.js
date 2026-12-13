@@ -156,6 +156,15 @@ export async function handleUsersApi(request, env, url) {
       }, 403);
     }
 
+    // Do not create an account unless the invitation can be delivered.
+    // This avoids leaving a new member with an unknown temporary password.
+    if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !String(env.CLIENT_URL || "").trim()) {
+      return json({
+        error: "Team invitations are not ready yet. Configure the Resend API key, verified sender address and staging app URL in the Cloudflare Worker settings, then try again.",
+        code: "INVITATION_EMAIL_NOT_CONFIGURED",
+      }, 503);
+    }
+
     const company = await env.DB.prepare("SELECT name FROM companies WHERE id=? LIMIT 1").bind(actor.companyId).first();
     const companyName = company?.name || "your TraceHub workspace";
     const temporaryPassword = makeTemporaryPassword();
@@ -178,23 +187,59 @@ export async function handleUsersApi(request, env, url) {
       return json({ error: "The team member account could not be created. Please retry." }, 500);
     }
 
-    await writeAudit(env, actor, "user.create", id, null, { ...member, phone, isActive: true, mustChangePassword: true }, request);
-
-    let inviteEmailSent = false;
     try {
-      inviteEmailSent = await sendInviteEmail(env, member, companyName, temporaryPassword);
+      await sendInviteEmail(env, member, companyName, temporaryPassword);
     } catch (error) {
-      console.warn("Team invitation email could not be sent", { memberId: id, message: error?.message || "provider error" });
+      console.error("Team invitation email delivery failed", { memberId: id, message: error?.message || "provider error" });
+      // Roll back the account: never leave a member created with credentials
+      // that were not delivered to their own email address.
+      await env.DB.prepare("DELETE FROM users WHERE id=? AND companyId=?").bind(id, actor.companyId).run();
+      return json({
+        error: "The invitation email could not be delivered, so no team account was created. Check the Resend sender/domain settings and try again.",
+        code: "INVITATION_EMAIL_FAILED",
+      }, 502);
     }
+
+    await writeAudit(env, actor, "user.create", id, null, { ...member, phone, isActive: true, mustChangePassword: true }, request);
     return json({
       user: { ...member, companyId: actor.companyId, phone, isActive: true, mustChangePassword: true, createdAt: now },
-      inviteEmailSent,
-      ...(!inviteEmailSent ? { temporaryPassword } : {}),
-      message: inviteEmailSent ? "Team member added and invitation sent." : "Team member added. Share the temporary password securely.",
+      inviteEmailSent: true,
+      message: "Team member added and invitation sent.",
     }, 201);
   }
 
   const match = path.match(/^\/api\/users\/([^/]+)$/);
+  if (match && request.method === "POST") {
+    const id = decodeURIComponent(match[1]);
+    const target = await env.DB.prepare(
+      "SELECT id,companyId,firstName,lastName,email,phone,role,isActive,mustChangePassword,passwordHash,isEmailVerified FROM users WHERE id=? AND companyId=? LIMIT 1"
+    ).bind(id, actor.companyId).first();
+    if (!target) return json({ error: "Team member not found in this workspace." }, 404);
+    if (!Number(target.isActive)) return json({ error: "Enable this team member's account before resending an invitation." }, 400);
+    if (!Number(target.mustChangePassword)) return json({ error: "This team member has already completed account setup." }, 409);
+    if (actor.role === "manager" && target.role !== "staff") return json({ error: "Managers can only resend invitations for Staff accounts." }, 403);
+    if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !String(env.CLIENT_URL || "").trim()) {
+      return json({ error: "Team invitations are not ready yet. Configure the Resend API key, verified sender address and staging app URL in Cloudflare Worker settings.", code: "INVITATION_EMAIL_NOT_CONFIGURED" }, 503);
+    }
+
+    const company = await env.DB.prepare("SELECT name FROM companies WHERE id=? LIMIT 1").bind(actor.companyId).first();
+    const temporaryPassword = makeTemporaryPassword();
+    const passwordHash = await bcrypt.hash(temporaryPassword, 12);
+    const now = nowIso();
+    await env.DB.prepare("UPDATE users SET passwordHash=?,mustChangePassword=1,isEmailVerified=0,updatedAt=? WHERE id=? AND companyId=?")
+      .bind(passwordHash, now, id, actor.companyId).run();
+    try {
+      await sendInviteEmail(env, target, company?.name || "your TraceHub workspace", temporaryPassword);
+    } catch (error) {
+      await env.DB.prepare("UPDATE users SET passwordHash=?,mustChangePassword=1,isEmailVerified=?,updatedAt=? WHERE id=? AND companyId=?")
+        .bind(target.passwordHash, target.isEmailVerified, nowIso(), id, actor.companyId).run();
+      console.error("Team invitation resend failed", { memberId: id, message: error?.message || "provider error" });
+      return json({ error: "The invitation email could not be delivered. The existing account was left unchanged; check your Resend settings and try again.", code: "INVITATION_EMAIL_FAILED" }, 502);
+    }
+    await writeAudit(env, actor, "user.invite_resend", id, null, { email: target.email, inviteEmailSent: true }, request);
+    return json({ success: true, inviteEmailSent: true, message: "A new sign-in invitation has been emailed to the team member." });
+  }
+
   if (match && request.method === "PATCH") {
     const id = decodeURIComponent(match[1]);
     const target = await env.DB.prepare(
