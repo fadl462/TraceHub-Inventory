@@ -1,3 +1,4 @@
+import { calculateAssetHealthAndRisk } from "../utils/asset-intelligence.js";
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
 });
@@ -298,6 +299,17 @@ async function createAsset(request, env, user) {
     aiSuggestedDisposalDate: disposalDate, aiLastCalculatedAt: now,
     status: "available", isArchived: 0, createdAt: now, updatedAt: now,
   };
+  // Calculate initial health and failure-risk indicators at registration so
+  // new assets do not remain unassessed until their first inspection.
+  const initialIntelligence = calculateAssetHealthAndRisk(fields, profile);
+  fields.healthScore = initialIntelligence.health.score;
+  fields.healthBreakdown = JSON.stringify(initialIntelligence.health.breakdown);
+  fields.failureProbability30d = initialIntelligence.failure.probability30d;
+  fields.failureProbability60d = initialIntelligence.failure.probability60d;
+  fields.failureProbability90d = initialIntelligence.failure.probability90d;
+  fields.failureProbability180d = initialIntelligence.failure.probability180d;
+  fields.riskScore = initialIntelligence.failure.riskIndex;
+  fields.failureReasons = JSON.stringify(initialIntelligence.failure.reasons);
   // Staging and production databases may be on different migration levels.
   // Introspect the live D1 table and include only columns that actually exist,
   // while refusing to proceed if any essential registration column is absent.
@@ -562,19 +574,43 @@ export async function handleAssetsApi(request, env, url, user) {
     return json({ inspections: results });
   }
   if (inspectionMatch && request.method === "POST") {
-    const asset = await env.DB.prepare("SELECT id FROM assets WHERE id=? AND companyId=?").bind(inspectionMatch[1], user.companyId).first();
+    const asset = await env.DB.prepare("SELECT * FROM assets WHERE id=? AND companyId=? LIMIT 1")
+      .bind(inspectionMatch[1], user.companyId).first();
     if (!asset) return json({ error: "Asset not found" }, 404);
     let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
     const score = Number(body?.score);
     if (!Number.isFinite(score) || score < 0 || score > 100) return json({ error: "Inspection score must be between 0 and 100" }, 400);
+
     const now = new Date().toISOString();
+    const updatedAsset = { ...asset, inspectionScore: score };
+    if (body.condition) updatedAsset.condition = body.condition;
+    let profile = null;
+    if (asset.categoryId) {
+      profile = await env.DB.prepare(
+        "SELECT usefulLifeYears,scrapValuePercent FROM depreciation_profiles WHERE categoryId=? LIMIT 1",
+      ).bind(asset.categoryId).first();
+    }
+    const { health, failure } = calculateAssetHealthAndRisk(updatedAsset, profile);
+
+    // Persist the inspection and its deterministic intelligence outputs without
+    // adding columns or requiring another D1 migration.
     await env.DB.prepare(`INSERT INTO asset_inspections (id,assetId,inspectedByUserId,score,condition,notes,inspectedAt,createdAt,updatedAt)
       VALUES (?,?,?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), inspectionMatch[1], user.id, score, body.condition || null, body.notes || null, now, now, now).run();
-    // Keep inspection logging compatible with databases where the optional
-    // intelligence timestamp column has not been provisioned.
-    await env.DB.prepare("UPDATE assets SET inspectionScore=?,condition=COALESCE(?,condition),updatedAt=? WHERE id=? AND companyId=?")
-      .bind(score, body.condition || null, now, inspectionMatch[1], user.companyId).run();
-    return json({ success: true }, 201);
+    await env.DB.prepare(`UPDATE assets SET
+      inspectionScore=?,condition=COALESCE(?,condition),healthScore=?,healthBreakdown=?,
+      failureProbability30d=?,failureProbability60d=?,failureProbability90d=?,failureProbability180d=?,
+      riskScore=?,failureReasons=?,updatedAt=? WHERE id=? AND companyId=?`)
+      .bind(
+        score, body.condition || null, health.score, JSON.stringify(health.breakdown),
+        failure.probability30d, failure.probability60d, failure.probability90d, failure.probability180d,
+        failure.riskIndex, JSON.stringify(failure.reasons), now, inspectionMatch[1], user.companyId,
+      ).run();
+    return json({ success: true, intelligence: {
+      healthScore: health.score, healthTier: health.tier, healthBreakdown: health.breakdown,
+      failureProbability30d: failure.probability30d, failureProbability60d: failure.probability60d,
+      failureProbability90d: failure.probability90d, failureProbability180d: failure.probability180d,
+      riskScore: failure.riskIndex, failureReasons: failure.reasons,
+    } }, 201);
   }
   const timelineMatch = url.pathname.match(/^\/api\/assets\/([^/]+)\/timeline$/);
   if (timelineMatch && request.method === "GET") {
