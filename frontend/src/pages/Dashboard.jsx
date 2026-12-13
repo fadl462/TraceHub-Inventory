@@ -28,11 +28,22 @@ function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
 
 function WelcomeInsightBanner({ overview }) {
   const { user, company } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [insights, setInsights] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    client.get('/reports/fleet-insights', { params: { locale: i18n.language } })
+      .then(({ data }) => { if (active) setInsights(Array.isArray(data?.insights) ? data.insights : []); })
+      .catch(() => { if (active) setInsights([]); });
+    return () => { active = false; };
+  }, [i18n.language]);
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('dashboard.greetingMorning') : hour < 18 ? t('dashboard.greetingAfternoon') : t('dashboard.greetingEvening');
   const urgentCount = Number(overview?.overdueAssignments || 0) + Number(overview?.upcomingDisposals || 0);
+  const severityDot = { danger: 'bg-red-300', warning: 'bg-amber-300', info: 'bg-emerald-300' };
+  const priorityInsights = (insights || []).slice(0, 2);
 
   return (
     <section className="th-dashboard-hero relative isolate overflow-hidden rounded-2xl border border-white/10 px-5 py-5 sm:px-7 sm:py-6 text-white">
@@ -40,14 +51,42 @@ function WelcomeInsightBanner({ overview }) {
       <div className="th-dashboard-hero-grid" aria-hidden="true" />
       <div className="th-dashboard-orbit th-dashboard-orbit-one" aria-hidden="true" />
       <div className="th-dashboard-orbit th-dashboard-orbit-two" aria-hidden="true" />
-      <div className="relative z-10 flex items-center gap-4">
-        <div className="th-dashboard-pulse-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-200"><Sparkles size={21} /></div>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-white/65">{greeting}, {user?.firstName || 'there'}</p>
-          <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">{company?.name || 'Your workspace'}</h2>
-          <p className="mt-1 max-w-3xl text-sm leading-5 text-white/80">Your live asset portfolio and operations, in one clear view.</p>
+      <div className="relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <div className="th-dashboard-pulse-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-200"><Sparkles size={20} /></div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-white/70">{greeting}, {user?.firstName || 'there'}</p>
+              <h2 className="text-lg font-semibold tracking-tight text-white">{company?.name || 'Your workspace'}</h2>
+            </div>
+          </div>
+          <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/20 px-4 py-3">
+            <div className="mb-2 flex items-center gap-2">
+              <Sparkles size={14} className="text-emerald-200" />
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/75">AI insights</p>
+              {urgentCount > 0 && <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">{urgentCount} need attention</span>}
+            </div>
+            {insights === null ? (
+              <p className="text-xs text-white/65">Reviewing your latest asset activity…</p>
+            ) : priorityInsights.length > 0 ? (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {priorityInsights.map((ins, i) => (
+                  <li key={`${ins.severity || 'info'}-${i}`} className="flex min-w-0 items-start gap-2 text-xs leading-5 text-white/85">
+                    <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${severityDot[ins.severity] || 'bg-sky-300'}`} />
+                    <span>{ins.text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-white/75">No priority alerts right now. Your fleet is being monitored for changes that need attention.</p>
+            )}
+          </div>
         </div>
-        {urgentCount > 0 && <Link to={overview?.overdueAssignments ? '/assignments' : '/assets'} className="hidden sm:inline-flex shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"><span className="h-2 w-2 rounded-full bg-amber-300 animate-pulse" />{urgentCount} items need attention</Link>}
+        <div className="flex flex-wrap gap-2 lg:max-w-[220px] lg:justify-end">
+          <Link to="/scan" className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"><ScanLine size={15} /> Scan asset</Link>
+          <Link to="/assets/new" className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-900 transition hover:bg-white/90"><Plus size={15} /> Add asset</Link>
+          {urgentCount > 0 && <Link to={overview?.overdueAssignments ? '/assignments' : '/assets'} className="inline-flex items-center gap-2 rounded-lg border border-amber-200/30 bg-amber-300/10 px-3 py-2 text-xs font-semibold text-amber-100 transition hover:bg-amber-300/20"><span className="h-1.5 w-1.5 rounded-full bg-amber-300 animate-pulse" /> View {urgentCount} priority items</Link>}
+        </div>
       </div>
     </section>
   );
@@ -72,10 +111,6 @@ export default function Dashboard() {
         <div>
           <h1 className="text-xl font-bold text-ink">Command Dashboard</h1>
           <p className="mt-0.5 text-sm text-ink/60">Your assets. Your operations. One clear view.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/scan"><Button variant="outline"><ScanLine size={16} /> Scan asset</Button></Link>
-          <Link to="/assets/new"><Button><Plus size={16} /> Add asset</Button></Link>
         </div>
       </div>
 
@@ -117,10 +152,7 @@ export default function Dashboard() {
           <h2 className="text-sm font-semibold text-ink">Intelligence signals</h2>
           <span className="text-[11px] text-ink/45">Risk and recommendations</span>
         </div>
-        <div className="grid gap-4 xl:grid-cols-2">
-          <FleetIntelligencePanel />
-          <FleetInsightsPanel />
-        </div>
+        <FleetIntelligencePanel />
         <LearningLoopPanel />
       </section>}
     </div>
@@ -227,7 +259,6 @@ function IntelligenceKpiSection({ currency }) {
 
       <AssignmentTrackingPanel />
       <FleetIntelligencePanel />
-      <FleetInsightsPanel />
       <LearningLoopPanel />
     </>
   );
@@ -516,40 +547,6 @@ function FleetIntelligencePanel() {
             {t('dashboard.moneySpentMaintaining', { amount: `${company?.currency || 'USD'} ${formatMoney(data.projectedSavings)}` })}
           </p>
         </div>
-      )}
-    </Card>
-  );
-}
-
-function FleetInsightsPanel() {
-  const { t, i18n } = useTranslation();
-  const [insights, setInsights] = useState(null);
-
-  useEffect(() => {
-    client.get('/reports/fleet-insights', { params: { locale: i18n.language } }).then(({ data }) => setInsights(data.insights)).catch(() => setInsights([]));
-  }, [i18n.language]);
-
-  const severityDot = { danger: 'bg-red-500', warning: 'bg-amber-400', info: 'bg-secondary' };
-
-  return (
-    <Card className="p-5">
-      <h3 className="font-semibold text-ink mb-1 flex items-center gap-2"><Sparkles size={16} className="text-link" /> {t('dashboard.aiInsightsPanel')}</h3>
-      <p className="text-xs text-ink/50 mb-4">{t('dashboard.aiInsightsSubtitle')}</p>
-      {insights === null ? (
-        <div className="space-y-2">
-          {[0, 1, 2].map((i) => <div key={i} className="h-9 rounded-lg bg-primary-50/50 animate-pulse" />)}
-        </div>
-      ) : insights.length === 0 ? (
-        <p className="text-sm text-ink/50 py-4 text-center">{t('dashboard.noInsightsYet')}</p>
-      ) : (
-        <ul className="space-y-3">
-          {insights.map((ins, i) => (
-            <li key={i} className="flex items-start gap-2.5 text-sm text-ink/80">
-              <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${severityDot[ins.severity] || 'bg-primary'}`} />
-              {ins.text}
-            </li>
-          ))}
-        </ul>
       )}
     </Card>
   );
