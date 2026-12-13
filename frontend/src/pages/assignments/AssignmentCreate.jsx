@@ -52,6 +52,8 @@ export default function AssignmentCreate() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const initialAssetId = params.get('assetId') || '';
+  const editId = params.get('editId') || '';
+  const isEditing = Boolean(editId);
   const [assets, setAssets] = useState([]);
   const [staff, setStaff] = useState([]);
   const [assigneeType, setAssigneeType] = useState('staff');
@@ -59,6 +61,7 @@ export default function AssignmentCreate() {
   const [loading, setLoading] = useState(false);
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [optionsError, setOptionsError] = useState('');
+  const [loadingAssignment, setLoadingAssignment] = useState(Boolean(editId));
   const [form, setForm] = useState({
     assetId: initialAssetId, assignedToUserId: '', externalAssigneeName: '',
     externalAssigneeEmail: '', externalAssigneePhone: '', startDate: localDateString(), expectedReturnDate: '', purpose: '', notes: '',
@@ -77,7 +80,13 @@ export default function AssignmentCreate() {
       if (!active) return;
       if (assetResult.status === 'fulfilled') {
         const availableAssets = assetResult.value.data?.assets || [];
-        setAssets(availableAssets);
+        setAssets((current) => {
+          const merged = [...availableAssets];
+          current.forEach((asset) => {
+            if (!merged.some((item) => String(item.id) === String(asset.id))) merged.push(asset);
+          });
+          return merged;
+        });
         if (initialAssetId && !availableAssets.some((asset) => String(asset.id) === String(initialAssetId))) {
           // Preserve a deep-linked asset selection even if it is not in the first list response.
           try {
@@ -98,6 +107,45 @@ export default function AssignmentCreate() {
     loadOptions();
     return () => { active = false; };
   }, [initialAssetId]);
+
+  useEffect(() => {
+    if (!editId) return undefined;
+    let active = true;
+    (async () => {
+      setLoadingAssignment(true);
+      try {
+        const { data } = await client.get('/assignments');
+        const record = (data.assignments || []).find((item) => String(item.id) === String(editId));
+        if (!record) throw new Error('Assignment not found. Refresh the register and try again.');
+        if (!active) return;
+        const isStaff = Boolean(record.assignedToUserId);
+        setAssigneeType(isStaff ? 'staff' : 'external');
+        const hireRate = record.hireFeeUnitPrice ?? (Number(record.hireFeeDays) > 0 ? Number(record.hireFeeAmount) / Number(record.hireFeeDays) : '');
+        setIsHire(Number(record.hireFeeAmount) > 0 || Number(hireRate) > 0);
+        setForm({
+          assetId: record.assetId || '',
+          assignedToUserId: record.assignedToUserId || '',
+          externalAssigneeName: record.externalAssigneeName || '',
+          externalAssigneeEmail: record.externalAssigneeEmail || '',
+          externalAssigneePhone: record.externalAssigneePhone || '',
+          startDate: String(record.startDate || record.assignedAt || '').slice(0, 10),
+          expectedReturnDate: String(record.expectedReturnDate || '').slice(0, 10),
+          purpose: record.purpose || '', notes: record.notes || '',
+          hireFeeUnitPrice: hireRate === '' ? '' : String(hireRate),
+          hireFeeAmount: record.hireFeeAmount || '', hireFeeCurrency: record.hireFeeCurrency || 'USD',
+        });
+        setAssets((current) => current.some((asset) => String(asset.id) === String(record.assetId))
+          ? current
+          : [{ id: record.assetId, name: record.Asset?.name || 'Assigned asset', assetTag: record.Asset?.assetTag || '' }, ...current]);
+      } catch (error) {
+        toast.error(error.response?.data?.error || error.message || 'Unable to load this assignment');
+        if (active) navigate('/assignments');
+      } finally {
+        if (active) setLoadingAssignment(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [editId, navigate]);
 
   const selectedAsset = useMemo(
     () => assets.find((asset) => String(asset.id) === String(form.assetId)),
@@ -153,8 +201,15 @@ export default function AssignmentCreate() {
         delete payload.hireFeeAmount;
         delete payload.hireFeeCurrency;
       }
-      await client.post('/assignments', payload);
-      toast.success('Asset assigned successfully');
+      if (isEditing) {
+        const { data } = await client.put(`/assignments/${editId}`, payload);
+        toast.success(data.paymentReset
+          ? 'Assignment updated. Hire terms changed, so payment status was reset to unpaid.'
+          : 'Assignment updated successfully');
+      } else {
+        await client.post('/assignments', payload);
+        toast.success('Asset assigned successfully');
+      }
       navigate('/assignments');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to create assignment');
@@ -175,7 +230,7 @@ export default function AssignmentCreate() {
     : (form.externalAssigneeName.trim() || 'Outside borrower not yet named');
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10">
+    <div className="mx-auto min-h-full max-w-6xl space-y-6 bg-transparent pb-10" style={{ backgroundColor: 'rgb(var(--th-page-bg))' }}>
       {/* Page introduction */}
       <div className="relative overflow-hidden rounded-2xl border p-5 sm:p-7" style={{ borderColor: 'rgb(var(--th-border))', background: 'linear-gradient(115deg, rgb(var(--th-surface)) 0%, rgb(var(--th-surface-alt)) 100%)' }}>
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border opacity-30" style={{ borderColor: 'rgb(var(--th-link))' }} />
@@ -188,8 +243,8 @@ export default function AssignmentCreate() {
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-link" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface) / 0.72)' }}>
               <Sparkles size={12} /> Asset management
             </div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">Create an assignment</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-ink/60">Issue an asset to a team member or an external borrower, with clear return expectations and a complete assignment record.</p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">{isEditing ? 'Edit assignment' : 'Create an assignment'}</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-ink/60">{isEditing ? 'Update the assignment details while preserving its history and payment record.' : 'Issue an asset to a team member or an external borrower, with clear return expectations and a complete assignment record.'}</p>
           </div>
           <div className="flex items-center gap-3 rounded-xl border px-4 py-3" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface) / 0.78)' }}>
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/15 text-accent-dark"><ShieldCheck size={19} /></div>
@@ -201,8 +256,8 @@ export default function AssignmentCreate() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="min-w-0">
-        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <form onSubmit={onSubmit}>
+        <div className="grid content-start items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">
             {/* Asset selection */}
             <Card className="overflow-hidden">
@@ -210,10 +265,11 @@ export default function AssignmentCreate() {
                 <SectionHeading icon={Package} eyebrow="01 · Asset" title="Choose the asset" description="Select the available item being handed over." />
               </div>
               <div className="space-y-4 p-5 sm:p-6">
-                <Select label="Asset *" required value={form.assetId} onChange={(e) => update('assetId', e.target.value)}>
+                <Select label="Asset *" required disabled={isEditing} value={form.assetId} onChange={(e) => update('assetId', e.target.value)}>
                   <option value="">Select an available asset</option>
                   {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} ({asset.assetTag || 'No tag'})</option>)}
                 </Select>
+                {loadingAssignment && <div className="flex items-center gap-2 text-xs text-ink/45"><Spinner size={14} /> Loading assignment details…</div>}
                 {loadingOptions && <div className="flex items-center gap-2 text-xs text-ink/45"><Spinner size={14} /> Loading available assets and staff…</div>}
                 {!loadingOptions && optionsError && <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-600"><Info size={15} className="mt-0.5 shrink-0" />{optionsError}</div>}
                 {selectedAsset && (
@@ -302,7 +358,7 @@ export default function AssignmentCreate() {
             </Card>
 
             {/* Paid hire */}
-            <Card className="overflow-hidden">
+            <Card className="overflow-hidden self-start">
               <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-dark"><CircleDollarSign size={20} /></div>
@@ -318,7 +374,7 @@ export default function AssignmentCreate() {
                 </label>
               </div>
               {isHire && (
-                <div className="grid gap-4 border-t p-5 sm:grid-cols-2 sm:px-6" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface-alt) / 0.45)' }}>
+                <div className="relative grid h-auto min-h-0 content-start gap-4 border-t p-5 sm:grid-cols-2 sm:px-6" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface-alt) / 0.45)' }}>
                   <Input label="Daily hire rate (USD) *" type="number" min="0.01" step="0.01" required value={form.hireFeeUnitPrice} onChange={(e) => update('hireFeeUnitPrice', e.target.value)} placeholder="e.g. 50.00" />
                   <div className="flex items-end pb-1">
                     <div className="flex w-full items-start gap-2 rounded-lg border p-3 text-xs leading-5 text-ink/55" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface))' }}><Info size={15} className="mt-0.5 shrink-0 text-link" />Enter the charge per day. The total is calculated automatically and saved with the assignment.</div>
@@ -343,18 +399,14 @@ export default function AssignmentCreate() {
               <p className="text-[11px] leading-5 text-ink/45">You can review this assignment later from the Assignments register.</p>
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
                 <Button type="button" variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
-                <Button type="submit" disabled={loading || loadingOptions} className="min-w-40">
-                  {loading ? <><Spinner size={15} /> Creating assignment…</> : <>Assign asset <ArrowRight size={16} /></>}
+                <Button type="submit" disabled={loading || loadingOptions || loadingAssignment} className="min-w-40">
+                  {loading ? <><Spinner size={15} /> {isEditing ? 'Saving changes…' : 'Creating assignment…'}</> : <>{isEditing ? 'Save changes' : 'Assign asset'} <ArrowRight size={16} /></>}
                 </Button>
               </div>
             </div>
           </div>
 
           {/* Live summary and reassurance */}
-          {/* Keep the summary in normal document flow. The portal scrolls inside
-              its own main element; sticky descendants here can detach from the
-              form during conditional paid-hire expansion and leave a misleading
-              empty region at the end of the page. */}
           <aside className="min-w-0 self-start space-y-5">
             <Card className="overflow-hidden">
               <div className="p-5" style={{ background: 'linear-gradient(135deg, rgb(var(--th-sidebar-bg)) 0%, rgb(var(--th-link)) 100%)' }}>

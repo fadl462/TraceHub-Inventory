@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import {
   Plus, ClipboardList, RotateCcw, CheckCircle2, Circle, Mail, Phone,
   Search, CalendarDays, Clock3, AlertTriangle,
-  Package, ArrowUpRight, SlidersHorizontal, UserRound, Wallet,
+  Package, ArrowUpRight, SlidersHorizontal, UserRound, Wallet, Pencil,
 } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Badge, statusTone, EmptyState, Spinner, Select } from '../../components/ui';
@@ -277,11 +277,16 @@ export default function AssignmentsList() {
                         ) : <span className="text-xs text-ink/30">No hire fee</span>}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        {isActive ? (
-                          <button onClick={() => markReturned(a.id)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-primary-100 bg-primary-50 px-3 py-2 text-xs font-semibold text-link shadow-sm transition hover:border-primary-300 hover:bg-primary-100">
-                            <RotateCcw size={13} /> {t('assignments.markReturned')}
-                          </button>
-                        ) : <span className="text-xs text-ink/30">—</span>}
+                        <div className="flex items-center justify-end gap-2">
+                          <Link to={`/assignments/new?editId=${encodeURIComponent(a.id)}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold text-link transition hover:bg-primary-50" style={{ borderColor: 'rgb(var(--th-border))' }}>
+                            <Pencil size={13} /> Edit
+                          </Link>
+                          {isActive ? (
+                            <button onClick={() => markReturned(a.id)} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-primary-100 bg-primary-50 px-3 py-2 text-xs font-semibold text-link shadow-sm transition hover:border-primary-300 hover:bg-primary-100">
+                              <RotateCcw size={13} /> {t('assignments.markReturned')}
+                            </button>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );

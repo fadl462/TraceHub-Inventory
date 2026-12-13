@@ -107,6 +107,53 @@ export async function handleAssignmentsApi(request, env, url) {
     return json({assignment:{id,companyId,assetId,assignedToUserId:assignedToUserId||null,externalAssigneeName:assignedToUserId?null:borrowerName,externalAssigneeEmail:assignedToUserId?null:borrowerEmail,externalAssigneePhone:assignedToUserId?null:borrowerPhone,assignedByUserId:user.id,assignedAt:now,startDate:startDate||now.slice(0,10),expectedReturnDate:expectedReturnDate||null,status:"active",purpose,notes,hireFeeUnitPrice:unitPrice,hireFeeDays:hireDays,hireFeeAmount:total,hireFeeCurrency:total!==null?"USD":null,hireFeePaid:false,Asset:asset,assignee},message:"Assignment created successfully",emailDelivery:emailResults.every(r=>r.status==="fulfilled")?"sent_or_not_configured":"some_failed"},201);
   }
 
+  const editMatch=path.match(/^\/api\/assignments\/([^/]+)$/);
+  if (editMatch && request.method === "PUT") {
+    if (!["company_admin","manager","staff","super_admin"].includes(user.role)) return json({error:"You do not have permission to edit assignments."},403);
+    let body; try { body=await request.json(); } catch { return json({error:"Invalid request body."},400); }
+    const id=editMatch[1];
+    const current=await env.DB.prepare("SELECT * FROM assignments WHERE id=? AND companyId=? LIMIT 1").bind(id,companyId).first();
+    if (!current) return json({error:"Assignment not found."},404);
+    const assignedToUserId=body.assignedToUserId || null;
+    const externalName=String(body.externalAssigneeName || "").trim();
+    if (!assignedToUserId && !externalName) return json({error:"Select a staff member or enter the outside borrower's name."},400);
+    const startDate=String(body.startDate || current.startDate || "").slice(0,10);
+    const expectedReturnDate=String(body.expectedReturnDate || "").slice(0,10) || null;
+    const isHire=body.hireFeeUnitPrice !== undefined && body.hireFeeUnitPrice !== null && body.hireFeeUnitPrice !== "";
+    let unitPrice=null, hireDays=null, total=null;
+    if (isHire) {
+      unitPrice=Number(body.hireFeeUnitPrice);
+      if (!Number.isFinite(unitPrice) || unitPrice<=0) return json({error:"Daily hire rate must be greater than zero."},400);
+      if (!validDate(startDate) || !validDate(expectedReturnDate)) return json({error:"A valid hire start date and expected return date are required."},400);
+      if (expectedReturnDate < startDate) return json({error:"Expected return date cannot be earlier than the hire start date."},400);
+      hireDays=daysBetween(startDate,expectedReturnDate);
+      total=Math.round((unitPrice*hireDays+Number.EPSILON)*100)/100;
+    }
+    let assignee=null;
+    if (assignedToUserId) {
+      assignee=await env.DB.prepare("SELECT id,firstName,lastName,email,phone FROM users WHERE id=? AND companyId=? AND isActive=1 LIMIT 1").bind(assignedToUserId,companyId).first();
+      if (!assignee) return json({error:"The selected staff member could not be found or is inactive."},404);
+    }
+    const borrowerName=assignee?`${assignee.firstName} ${assignee.lastName}`.trim():externalName;
+    const borrowerEmail=assignee?.email || String(body.externalAssigneeEmail || "").trim() || null;
+    const borrowerPhone=assignee?.phone || String(body.externalAssigneePhone || "").trim() || null;
+    const priceChanged=Number(current.hireFeeAmount || 0)!==Number(total || 0) || Number(current.hireFeeUnitPrice || 0)!==Number(unitPrice || 0) || String(current.startDate || "").slice(0,10)!==startDate || String(current.expectedReturnDate || "").slice(0,10)!==String(expectedReturnDate || "");
+    const paid=priceChanged ? 0 : Number(current.hireFeePaid || 0);
+    const now=nowIso();
+    const before={assetId:current.assetId,assignedToUserId:current.assignedToUserId,externalAssigneeName:current.externalAssigneeName,externalAssigneeEmail:current.externalAssigneeEmail,externalAssigneePhone:current.externalAssigneePhone,startDate:current.startDate,expectedReturnDate:current.expectedReturnDate,purpose:current.purpose,notes:current.notes,hireFeeUnitPrice:current.hireFeeUnitPrice,hireFeeDays:current.hireFeeDays,hireFeeAmount:current.hireFeeAmount,hireFeePaid:current.hireFeePaid};
+    const after={assignedToUserId,externalAssigneeName:assignedToUserId?null:borrowerName,externalAssigneeEmail:assignedToUserId?null:borrowerEmail,externalAssigneePhone:assignedToUserId?null:borrowerPhone,startDate,expectedReturnDate,purpose:body.purpose || null,notes:body.notes || null,hireFeeUnitPrice:unitPrice,hireFeeDays:hireDays,hireFeeAmount:total,hireFeeCurrency:total===null?null:"USD",hireFeePaid:paid};
+    try {
+      await env.DB.batch([
+        env.DB.prepare("UPDATE assignments SET assignedToUserId=?,externalAssigneeName=?,externalAssigneeEmail=?,externalAssigneePhone=?,startDate=?,expectedReturnDate=?,purpose=?,notes=?,hireFeeUnitPrice=?,hireFeeDays=?,hireFeeAmount=?,hireFeeCurrency=?,hireFeePaid=?,hireFeePaidAt=CASE WHEN ?=0 THEN NULL ELSE hireFeePaidAt END,updatedAt=? WHERE id=? AND companyId=?").bind(assignedToUserId,assignedToUserId?null:borrowerName,assignedToUserId?null:borrowerEmail,assignedToUserId?null:borrowerPhone,startDate,expectedReturnDate,body.purpose||null,body.notes||null,unitPrice,hireDays,total,total===null?null:"USD",paid,paid,now,id,companyId),
+        env.DB.prepare("INSERT INTO audit_logs (id,companyId,userId,action,entityType,entityId,before,after,createdAt) VALUES (?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),companyId,user.id,"assignment.update","Assignment",id,JSON.stringify(before),JSON.stringify(after),now)
+      ]);
+    } catch (error) {
+      console.error("Assignment update failed",{message:error?.message,id,companyId});
+      return json({error:"The assignment could not be updated. Check that migration 0027 is applied and review the Worker logs."},500);
+    }
+    return json({message:"Assignment updated successfully",paymentReset:priceChanged && Number(current.hireFeePaid || 0)===1});
+  }
+
   const returnMatch=path.match(/^\/api\/assignments\/([^/]+)\/return$/);
   if (returnMatch && request.method === "POST") {
     const assignment=await env.DB.prepare("SELECT id,assetId,status FROM assignments WHERE id=? AND companyId=? LIMIT 1").bind(returnMatch[1],companyId).first();
