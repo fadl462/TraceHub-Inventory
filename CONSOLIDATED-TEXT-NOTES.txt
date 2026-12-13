@@ -558,3 +558,27 @@ Upload the three files in the accompanying patch ZIP to the repository root
 on the cloudflare-deployment branch, preserving their folder paths, and commit.
 Cloudflare Builds should then run again automatically.
 ========================================================================
+
+========================================================================
+CLOUDFLARE D1 MIGRATION 0026 COMPATIBILITY FIX — 13 DECEMBER 2026
+========================================================================
+
+TraceHub Inventory — Cloudflare D1 migration 0026 compatibility fix
+
+Replace only:
+cloudflare/migrations/0026_add_intelligence_last_calculated_at.sql
+
+with the included file.
+
+Why:
+- Live staging assets table has 100 columns.
+- The only differences from the original 0001 assets definition are barcode and intelligenceLastCalculatedAt.
+- The Cloudflare Worker routes do not read or write either column.
+- Inspection writes inspectionScore, condition, updatedAt.
+- Depreciation writes aiLastCalculatedAt, which already exists in staging.
+- This migration is therefore intentionally a no-op so D1 can record migration 0026 without altering the assets table.
+
+Do not apply ALTER TABLE to assets as part of this fix.
+Do not delete or recreate the D1 database or assets table.
+This patch does not alter existing asset records.
+========================================================================
