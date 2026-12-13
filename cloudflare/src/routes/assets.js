@@ -24,6 +24,7 @@ async function presentAssets(env, rows) {
   const locationIds = [...new Set(safeRows.map(row => row.currentLocationId).filter(Boolean))];
   const categories = new Map();
   const locations = new Map();
+  const depreciationProfiles = new Map();
 
   // Chunk IDs to stay comfortably below D1's bound-parameter limit.
   for (let i = 0; i < categoryIds.length; i += 80) {
@@ -42,15 +43,29 @@ async function presentAssets(env, rows) {
     ).bind(...ids).all();
     for (const item of results) locations.set(item.id, item);
   }
+  for (let i = 0; i < categoryIds.length; i += 80) {
+    const ids = categoryIds.slice(i, i + 80);
+    const placeholders = ids.map(() => "?").join(",");
+    const { results = [] } = await env.DB.prepare(
+      `SELECT categoryId,usefulLifeYears,scrapValuePercent FROM depreciation_profiles WHERE categoryId IN (${placeholders})`
+    ).bind(...ids).all();
+    for (const item of results) depreciationProfiles.set(item.categoryId, item);
+  }
 
   return safeRows.map(asset => {
     const category = categories.get(asset.categoryId);
     const location = locations.get(asset.currentLocationId);
+    const profile = depreciationProfiles.get(asset.categoryId) || null;
+    // Older assets may predate disposal-score persistence. Calculate a live
+    // fallback on read so their detail pages do not show a blank percentage.
+    const calculated = calculateAssetHealthAndRisk(asset, profile).disposal;
     return {
       ...asset,
+      disposalReadinessScore: asset.disposalReadinessScore == null ? calculated.score : Number(asset.disposalReadinessScore),
+      disposalRecommendation: asset.disposalRecommendation || calculated.recommendation,
       healthBreakdown: parseJsonColumn(asset.healthBreakdown),
       failureReasons: parseJsonColumn(asset.failureReasons),
-      disposalBreakdown: parseJsonColumn(asset.disposalBreakdown),
+      disposalBreakdown: parseJsonColumn(asset.disposalBreakdown) || calculated.breakdown,
       confidenceDetail: parseJsonColumn(asset.confidenceDetail),
       AssetCategory: asset.categoryId ? {
         id: asset.categoryId, name: category?.name ?? null, description: category?.description ?? null,
@@ -324,6 +339,9 @@ async function createAsset(request, env, user) {
   fields.failureProbability180d = initialIntelligence.failure.probability180d;
   fields.riskScore = initialIntelligence.failure.riskIndex;
   fields.failureReasons = JSON.stringify(initialIntelligence.failure.reasons);
+  fields.disposalReadinessScore = initialIntelligence.disposal.score;
+  fields.disposalRecommendation = initialIntelligence.disposal.recommendation;
+  fields.disposalBreakdown = JSON.stringify(initialIntelligence.disposal.breakdown);
   // Staging and production databases may be on different migration levels.
   // Introspect the live D1 table and include only columns that actually exist,
   // while refusing to proceed if any essential registration column is absent.
@@ -604,7 +622,7 @@ export async function handleAssetsApi(request, env, url, user) {
         "SELECT usefulLifeYears,scrapValuePercent FROM depreciation_profiles WHERE categoryId=? LIMIT 1",
       ).bind(asset.categoryId).first();
     }
-    const { health, failure } = calculateAssetHealthAndRisk(updatedAsset, profile);
+    const { health, failure, disposal } = calculateAssetHealthAndRisk(updatedAsset, profile);
 
     // Persist the inspection and its deterministic intelligence outputs without
     // adding columns or requiring another D1 migration.
@@ -613,17 +631,21 @@ export async function handleAssetsApi(request, env, url, user) {
     await env.DB.prepare(`UPDATE assets SET
       inspectionScore=?,condition=COALESCE(?,condition),healthScore=?,healthBreakdown=?,
       failureProbability30d=?,failureProbability60d=?,failureProbability90d=?,failureProbability180d=?,
-      riskScore=?,failureReasons=?,updatedAt=? WHERE id=? AND companyId=?`)
+      riskScore=?,failureReasons=?,disposalReadinessScore=?,disposalRecommendation=?,disposalBreakdown=?,
+      updatedAt=? WHERE id=? AND companyId=?`)
       .bind(
         score, body.condition || null, health.score, JSON.stringify(health.breakdown),
         failure.probability30d, failure.probability60d, failure.probability90d, failure.probability180d,
-        failure.riskIndex, JSON.stringify(failure.reasons), now, inspectionMatch[1], user.companyId,
+        failure.riskIndex, JSON.stringify(failure.reasons), disposal.score, disposal.recommendation,
+        JSON.stringify(disposal.breakdown), now, inspectionMatch[1], user.companyId,
       ).run();
     return json({ success: true, intelligence: {
       healthScore: health.score, healthTier: health.tier, healthBreakdown: health.breakdown,
       failureProbability30d: failure.probability30d, failureProbability60d: failure.probability60d,
       failureProbability90d: failure.probability90d, failureProbability180d: failure.probability180d,
       riskScore: failure.riskIndex, failureReasons: failure.reasons,
+      disposalReadinessScore: disposal.score, disposalRecommendation: disposal.recommendation,
+      disposalBreakdown: disposal.breakdown,
     } }, 201);
   }
   const timelineMatch = url.pathname.match(/^\/api\/assets\/([^/]+)\/timeline$/);

@@ -67,7 +67,91 @@ export function calculateFailureRisk(asset, profile, healthResult, now = Date.no
   };
 }
 
+
+// Disposal Readiness mirrors the established backend Asset Intelligence formula.
+// A score of 100 means disposal is strongly indicated; it is not an asset-health score.
+const DISPOSAL_WEIGHTS = {
+  age: 0.25, depreciation: 0.15, maintenanceCost: 0.20,
+  repairFrequency: 0.15, health: 0.10, marketValue: 0.10, criticality: 0.05,
+};
+
+function calculateDisposalReadiness(asset, profile, healthResult, now = Date.now()) {
+  const lifeYears = num(asset.lifeExpectancyYearsOverride) || num(profile?.usefulLifeYears, 5);
+  const age = ageInYears(asset, now);
+  const ageReadiness = clamp(lifeYears > 0 ? (age / lifeYears) * 100 : 0);
+  const cost = num(asset.purchasePrice);
+
+  // Registration already stores the depreciation engine's current-value estimate.
+  // For older records without it, use the same straight-line fallback used by
+  // the Cloudflare registration flow, bounded by the recorded residual value.
+  const profileResidual = cost * (num(profile?.scrapValuePercent, 10) / 100);
+  const residual = asset.expectedResidualValue != null ? num(asset.expectedResidualValue) : profileResidual;
+  const depreciationLife = lifeYears > 0 ? lifeYears : 5;
+  const fallbackCurrentValue = cost > 0
+    ? Math.max(residual, cost - ((Math.max(0, cost - residual) / depreciationLife) * age))
+    : 0;
+  const currentValue = asset.aiEstimatedCurrentValue != null
+    ? num(asset.aiEstimatedCurrentValue)
+    : (asset.currentMarketValue != null ? num(asset.currentMarketValue) : fallbackCurrentValue);
+  const depreciationReadiness = clamp(cost > 0 ? (1 - currentValue / cost) * 100 : 0);
+
+  const upkeepTotal = num(asset.maintenanceCostTotal) + num(asset.repairCostTotal);
+  const maintenanceCostReadiness = clamp(cost > 0 ? (upkeepTotal / cost) * 150 : 0);
+  const repairFrequencyReadiness = clamp(num(asset.repairCount) * 12);
+  const healthReadiness = clamp(100 - num(healthResult?.score));
+  const replacementCost = num(asset.currentReplacementCost) || cost;
+  const marketValue = asset.currentMarketValue != null ? num(asset.currentMarketValue) : currentValue;
+  const marketValueReadiness = clamp(replacementCost > 0 ? (1 - marketValue / replacementCost) * 100 : 50);
+  const criticalityReadiness = clamp(100 - num(asset.criticalityScore, 50));
+
+  const breakdown = {
+    age: Math.round(ageReadiness),
+    depreciation: Math.round(depreciationReadiness),
+    maintenanceCost: Math.round(maintenanceCostReadiness),
+    repairFrequency: Math.round(repairFrequencyReadiness),
+    health: Math.round(healthReadiness),
+    marketValue: Math.round(marketValueReadiness),
+    criticality: Math.round(criticalityReadiness),
+  };
+  const total = clamp(
+    ageReadiness * DISPOSAL_WEIGHTS.age
+    + depreciationReadiness * DISPOSAL_WEIGHTS.depreciation
+    + maintenanceCostReadiness * DISPOSAL_WEIGHTS.maintenanceCost
+    + repairFrequencyReadiness * DISPOSAL_WEIGHTS.repairFrequency
+    + healthReadiness * DISPOSAL_WEIGHTS.health
+    + marketValueReadiness * DISPOSAL_WEIGHTS.marketValue
+    + criticalityReadiness * DISPOSAL_WEIGHTS.criticality,
+  );
+  const upkeepExceedsReplacement = replacementCost > 0 && upkeepTotal > 0.5 * replacementCost;
+
+  let recommendation;
+  let timeframe;
+  if (total >= 85) {
+    recommendation = marketValue < 0.1 * replacementCost ? 'SCRAP' : 'SELL';
+    timeframe = 'within 1 month';
+  } else if (total >= 65) {
+    recommendation = 'SELL';
+    timeframe = 'within 3 months';
+  } else if (total >= 45) {
+    recommendation = upkeepExceedsReplacement ? 'REPLACE' : 'REPAIR';
+    timeframe = 'within 6-12 months';
+  } else {
+    recommendation = 'KEEP';
+    timeframe = 'no action needed';
+  }
+
+  return {
+    score: Math.round(total * 10) / 10,
+    recommendation,
+    timeframe,
+    breakdown,
+    upkeepExceedsReplacement,
+  };
+}
+
 export function calculateAssetHealthAndRisk(asset, profile = null, now = Date.now()) {
   const health = calculateHealthScore(asset, profile, now);
-  return { health, failure: calculateFailureRisk(asset, profile, health, now) };
+  const failure = calculateFailureRisk(asset, profile, health, now);
+  const disposal = calculateDisposalReadiness(asset, profile, health, now);
+  return { health, failure, disposal };
 }

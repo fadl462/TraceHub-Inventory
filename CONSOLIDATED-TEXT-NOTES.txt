@@ -744,3 +744,77 @@ Deployment:
 Upload the updated cloudflare/src/routes/assets.js file to the existing
 cloudflare-deployment branch and deploy the TraceHub API Worker. No database
 migration is required for this response-format correction.
+
+========================================================================
+DISPOSAL READINESS SCORE CALCULATION AND LEGACY-ASSET FALLBACK — 13 DECEMBER 2026
+========================================================================
+
+Issue observed:
+The Asset Detail page displayed "% —" under Disposal Readiness. The Cloudflare
+Worker calculated health and failure risk, but did not calculate or persist the
+Disposal Readiness score, recommendation, or seven-factor breakdown. The
+existing backend Asset Intelligence Engine already defines the intended
+weighted formula; the Worker implementation was incomplete.
+
+Updated files:
+- cloudflare/src/utils/asset-intelligence.js
+- cloudflare/src/routes/assets.js
+
+Changes:
+- Ported the established backend Disposal Readiness calculation into the
+  Cloudflare intelligence utility. It uses the existing seven factors and
+  weights: age (25%), depreciation (15%), maintenance cost (20%), repair
+  frequency (15%), health (10%), market value (10%), and criticality (5%).
+- Preserved the backend recommendation thresholds and actions: KEEP, REPAIR,
+  SELL, REPLACE, or SCRAP.
+- New asset registration now calculates and stores disposalReadinessScore,
+  disposalRecommendation, and disposalBreakdown.
+- Logging an inspection now recalculates and stores Disposal Readiness along
+  with health and failure-risk results, because inspection health affects the
+  disposal score.
+- Existing assets with a blank disposal score receive a calculated fallback
+  in the asset API response, using their recorded asset values and category
+  depreciation profile. This makes legacy records display a score without
+  requiring a database migration or destructive data reset.
+- The existing D1 result-column safeguard and JSON response normalization
+  remain in place.
+
+Database and deployment safety:
+- No database migration is required; the assets table already contains
+  disposalReadinessScore, disposalRecommendation, and disposalBreakdown.
+- Do not delete, recreate, or clear the D1 database or existing asset records.
+- No separate README file is created. This entry is part of the consolidated
+  project notes and documentation.
+
+Validation performed on the prepared source:
+- Node syntax checks passed for the updated Worker utility and route.
+- The disposal calculation was checked against the established backend formula
+  using representative asset inputs.
+- The registration and inspection persistence paths were checked against the
+  existing D1 assets-table columns.
+- Existing-asset fallback was added to the shared response formatter.
+- These are local source checks only. A live Worker deployment and staging
+  verification are still required; the fix is not considered live until the
+  new deployment is Ready and the Asset Detail page is retested.
+
+Deployment package:
+TraceHub-Disposal-Readiness-Fix.zip
+Contains the two updated source files and the consolidated project notes.
+
+Deployment procedure:
+1. Extract the ZIP into the repository root, preserving the folder paths.
+2. Replace cloudflare/src/routes/assets.js and
+   cloudflare/src/utils/asset-intelligence.js in the cloudflare-deployment
+   branch with the included versions.
+3. Replace the consolidated notes/documentation files with the included
+   updated versions, or merge this dated entry if newer notes have since
+   been added.
+4. Commit and push the changes; allow Cloudflare to deploy the API Worker.
+5. Reopen the existing Tecno CAMON 20 asset. Confirm Disposal Readiness shows
+   a numeric percentage and recommendation instead of "% —".
+6. Confirm the seven-factor breakdown is returned as structured data where
+   displayed, and log one valid inspection on a test asset to verify the score
+   recalculates and persists.
+7. Check a newly registered test asset to verify the initial disposal score
+   and recommendation are populated.
+========================================================================
