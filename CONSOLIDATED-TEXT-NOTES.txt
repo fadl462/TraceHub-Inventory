@@ -719,56 +719,87 @@ Do not add intelligenceLastCalculatedAt or barcode as part of this patch.
 No migration is included or required for this calculation correction.
 ========================================================================
 
-========================================================================
-TRACEHUB ASSIGNMENT PAGE PREMIUM REDESIGN — 13 DECEMBER 2026
-========================================================================
 
-Scope
-- Redesign the company portal's New Assignment page at
-  frontend/src/pages/assignments/AssignmentCreate.jsx.
-- Preserve the existing /assignments API integration and assignment payload.
-- Preserve the asset deep-link flow from an asset detail page using
-  /assignments/new?assetId=<asset-id>.
+======================================================================
+TRACEHUB INVENTORY — PAID HIRE CALCULATION & CONFIRMATION EMAIL UPDATE
+Date: 13 December 2026
+======================================================================
 
-Interface updates
-- Added a branded page introduction and clearer assignment workflow hierarchy.
-- Reorganised the form into distinct asset, recipient, handover terms and
-  paid-hire sections.
-- Added Staff Member / Outside Party selection cards with clear selected states.
-- Added an asset preview showing the selected asset name, tag, category, model
-  and recorded value when those fields are available from the asset record.
-- Added a live handover summary panel reflecting the selected asset, borrower,
-  borrower type, return date and optional hire fee.
-- Added a return-reminder information panel explaining the 3-day and due-date
-  reminders, including the requirement for an external borrower's email address
-  for email reminders.
-- Improved loading, missing-option and validation feedback.
-- Applied the portal's existing theme variables so the page follows Light, Dark
-  and Emerald themes and remains responsive on smaller screens.
+Purpose
+-------
+Upgrade the paid-hire section of the premium Assignment Create page from a
+single manually entered hire-fee amount to a daily-rate rental calculator.
 
-Functional safeguards
-- Staff assignments continue to send assignedToUserId and omit external
-  borrower fields.
-- Outside-party assignments continue to send externalAssigneeName,
-  externalAssigneeEmail and externalAssigneePhone and omit assignedToUserId.
-- Hire-fee fields are included only when paid hire is enabled. The existing USD
-  currency behaviour is preserved.
-- The selected asset ID from the asset-detail Assign action remains prefilled.
-- No API route, backend controller, database schema, D1 data or migration was
-  changed by this UI update.
+Business rules
+--------------
+1. Paid hire captures a daily hire rate, hire start date and expected return
+   date. Both dates are mandatory when Paid Hire is enabled.
+2. The billable period is the calendar-date difference between the start and
+   return dates. Example: 18 Dec to 23 Dec = 5 billable days.
+3. Same-day hire is treated as a minimum of one billable day.
+4. The return date cannot be earlier than the start date.
+5. The frontend displays a live estimate, but the API recalculates the number
+   of days and total charge server-side. Client-submitted totals are not trusted.
+6. Total hire charge = daily rate × billable days, rounded to two decimals.
+7. Currency remains USD, consistent with the current TraceHub hire-fee setup.
+8. Legacy assignments using hireFeeAmount remain readable; existing totals are
+   not overwritten.
 
-Validation
-- JSX/JavaScript transpilation syntax check completed with zero diagnostics.
-- A full Vite production build could not be completed in this environment:
-  npm ci did not finish within the available execution window. Complete the
-  normal Cloudflare Pages build after committing the frontend change.
+Data fields
+-----------
+- assignments.startDate (DATE)
+- assignments.hireFeeUnitPrice (DECIMAL 10,2)
+- assignments.hireFeeDays (INTEGER)
+- assignments.hireFeeAmount continues to store the computed total charge.
+- assignments.hireFeeCurrency continues to store USD.
 
-Deployment
-- Replace the existing frontend/src/pages/assignments/AssignmentCreate.jsx
-  with the file in the patch ZIP, preserving the path.
-- Commit and push to the cloudflare-deployment branch.
-- After Cloudflare Pages deploys, test both Staff Member and Outside Party
-  assignment flows, the optional paid-hire fee, and the asset-detail deep link.
-- No Worker deployment or database migration is required for this frontend-only
-  redesign.
-========================================================================
+Email workflow
+--------------
+On assignment creation, the API sends a confirmation to the borrower when an
+email address is available and a company copy to active company administrators.
+The email includes asset name and tag, borrower and contact details, start and
+return dates, daily rate, billable days, total hire charge, payment status,
+purpose and additional notes where provided. Payment is initially shown as
+Pending. When an administrator marks the fee as paid, the borrower receives a
+payment confirmation with the rental dates, rate, billable days and total paid.
+Email delivery failure is logged and does not roll back a successfully created
+assignment.
+
+Files changed
+-------------
+- frontend/src/pages/assignments/AssignmentCreate.jsx
+- frontend/src/pages/assignments/AssignmentsList.jsx
+- backend/src/controllers/assignmentController.js
+- backend/src/models/assignment.js
+- backend/migrations/20261213_assignment_hire_pricing.postgres.sql
+- backend/migrations/20261213_assignment_hire_pricing.sqlite.sql (local development only)
+- cloudflare/migrations/0027_assignment_hire_pricing.sql
+
+Deployment notes
+----------------
+1. Replace the listed frontend and backend files in the repository.
+2. Apply Cloudflare D1 migration 0027_assignment_hire_pricing.sql to the
+   staging database before testing the new API payload.
+3. Deploy the API/backend and frontend.
+4. Test with a daily rate of USD 50, start date 18 Dec 2026 and return date
+   23 Dec 2026. Expected result: 5 billable days and USD 250 total.
+5. Confirm the borrower email and company administrator email contain the same
+   booking figures, with the appropriate recipient-facing wording.
+6. Mark the hire as paid from the Assignments register and confirm the borrower
+   receives a payment confirmation.
+
+Important
+---------
+The frontend preview is informational only. The backend is authoritative for
+validating dates and calculating the persisted hire total. No existing asset
+records or historical hire totals should be deleted or reset.
+
+
+QA CHECKS COMPLETED FOR THIS PATCH
+-------------------------------
+- Node syntax check passed for assignmentController.js and assignment.js.
+- TypeScript JSX transpile/parse check passed for AssignmentCreate.jsx and AssignmentsList.jsx.
+- Full Vite production build was not run because frontend dependencies are not
+  installed in the working environment. Cloudflare build remains the final
+  production build verification.
+- No live database migration or live email delivery was performed in this patch.

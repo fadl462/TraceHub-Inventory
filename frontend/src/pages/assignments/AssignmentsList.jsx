@@ -131,7 +131,7 @@ export default function AssignmentsList() {
                           </div>
                         )}
                       </td>
-                      <td className="px-5 py-3 text-ink/70">{a.assignedAt ? new Date(a.assignedAt).toLocaleDateString() : '—'}</td>
+                      <td className="px-5 py-3 text-ink/70">{a.startDate || (a.assignedAt ? new Date(a.assignedAt).toLocaleDateString() : '—')}</td>
                       <td className="px-5 py-3 text-ink/70">{a.expectedReturnDate || '—'}</td>
                       <td className="px-5 py-3">
                         {daysHeld == null ? '—' : isOverdue ? (
@@ -143,6 +143,7 @@ export default function AssignmentsList() {
                       <td className="px-5 py-3"><Badge tone={statusTone(a.status)}>{a.status}</Badge></td>
                       <td className="px-5 py-3">
                         {a.hireFeeAmount ? (
+                          <div>
                           <button
                             onClick={() => togglePaid(a)}
                             className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-2.5 py-1 transition-colors ${
@@ -152,6 +153,13 @@ export default function AssignmentsList() {
                             {a.hireFeePaid ? <CheckCircle2 size={13} /> : <Circle size={13} />}
                             {a.hireFeeCurrency} {Number(a.hireFeeAmount).toFixed(2)} \u00b7 {a.hireFeePaid ? t('assignments.paid') : t('assignments.unpaid')}
                           </button>
+                          {(a.hireFeeUnitPrice || a.hireFeeDays) && (
+                            <p className="mt-1 text-[11px] text-ink/45">
+                              {a.hireFeeUnitPrice ? `USD ${Number(a.hireFeeUnitPrice).toFixed(2)}/day` : 'Daily rate not recorded'}
+                              {a.hireFeeDays ? ` × ${a.hireFeeDays} ${a.hireFeeDays === 1 ? 'day' : 'days'}` : ''}
+                            </p>
+                          )}
+                          </div>
                         ) : (
                           <span className="text-ink/30 text-xs">—</span>
                         )}

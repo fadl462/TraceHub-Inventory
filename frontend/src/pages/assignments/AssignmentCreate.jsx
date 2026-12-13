@@ -25,6 +25,20 @@ function SectionHeading({ icon: Icon, eyebrow, title, description }) {
   );
 }
 
+function localDateString() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function billableDays(startDate, returnDate) {
+  if (!startDate || !returnDate) return 0;
+  const start = new Date(`${startDate}T00:00:00Z`);
+  const end = new Date(`${returnDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 0;
+  return Math.max(1, Math.round((end - start) / 86400000));
+}
+
 function Detail({ label, value, mono = false }) {
   return (
     <div className="min-w-0">
@@ -47,8 +61,8 @@ export default function AssignmentCreate() {
   const [optionsError, setOptionsError] = useState('');
   const [form, setForm] = useState({
     assetId: initialAssetId, assignedToUserId: '', externalAssigneeName: '',
-    externalAssigneeEmail: '', externalAssigneePhone: '', expectedReturnDate: '', purpose: '', notes: '',
-    hireFeeAmount: '', hireFeeCurrency: 'USD',
+    externalAssigneeEmail: '', externalAssigneePhone: '', startDate: localDateString(), expectedReturnDate: '', purpose: '', notes: '',
+    hireFeeUnitPrice: '', hireFeeAmount: '', hireFeeCurrency: 'USD',
   });
 
   useEffect(() => {
@@ -111,8 +125,16 @@ export default function AssignmentCreate() {
       toast.error('Enter the full name of the outside borrower');
       return;
     }
-    if (isHire && (!form.hireFeeAmount || Number(form.hireFeeAmount) <= 0)) {
-      toast.error('Enter a valid hire fee greater than zero');
+    if (isHire && (!form.hireFeeUnitPrice || Number(form.hireFeeUnitPrice) <= 0)) {
+      toast.error('Enter a valid daily hire rate greater than zero');
+      return;
+    }
+    if (isHire && (!form.startDate || !form.expectedReturnDate)) {
+      toast.error('Select both the hire start date and expected return date');
+      return;
+    }
+    if (isHire && form.expectedReturnDate < form.startDate) {
+      toast.error('The return date cannot be earlier than the start date');
       return;
     }
 
@@ -127,6 +149,7 @@ export default function AssignmentCreate() {
         delete payload.assignedToUserId;
       }
       if (!isHire) {
+        delete payload.hireFeeUnitPrice;
         delete payload.hireFeeAmount;
         delete payload.hireFeeCurrency;
       }
@@ -144,6 +167,9 @@ export default function AssignmentCreate() {
   const assetTag = selectedAsset?.assetTag || 'Asset tag will appear here';
   const assetCategory = selectedAsset?.AssetCategory?.name || selectedAsset?.category || 'Category not specified';
   const assetModel = [selectedAsset?.brand, selectedAsset?.model].filter(Boolean).join(' / ') || 'Model not specified';
+  const hireDays = billableDays(form.startDate, form.expectedReturnDate);
+  const dailyHireRate = Number(form.hireFeeUnitPrice) || 0;
+  const calculatedHireTotal = isHire && hireDays > 0 && dailyHireRate > 0 ? Math.round((dailyHireRate * hireDays + Number.EPSILON) * 100) / 100 : 0;
   const assigneeSummary = assigneeType === 'staff'
     ? (selectedStaff ? `${selectedStaff.firstName || ''} ${selectedStaff.lastName || ''}`.trim() : 'No staff member selected')
     : (form.externalAssigneeName.trim() || 'Outside borrower not yet named');
@@ -257,14 +283,18 @@ export default function AssignmentCreate() {
             {/* Schedule and purpose */}
             <Card className="overflow-hidden">
               <div className="border-b px-5 py-5 sm:px-6" style={{ borderColor: 'rgb(var(--th-border))' }}>
-                <SectionHeading icon={CalendarClock} eyebrow="03 · Handover" title="Set the assignment terms" description="Record when the asset is expected back and why it is being issued." />
+                <SectionHeading icon={CalendarClock} eyebrow="03 · Handover" title="Set the assignment dates" description="Record when the asset leaves your custody and when it is due back." />
               </div>
               <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
                 <div className="sm:col-span-1">
-                  <Input label="Expected return date" type="date" min={new Date().toISOString().slice(0, 10)} value={form.expectedReturnDate} onChange={(e) => update('expectedReturnDate', e.target.value)} />
-                  <p className="mt-1.5 text-[11px] text-ink/45">Leave blank if no return date has been agreed.</p>
+                  <Input label={isHire ? 'Hire start date *' : 'Assignment start date'} type="date" required={isHire} value={form.startDate} onChange={(e) => update('startDate', e.target.value)} />
+                  <p className="mt-1.5 text-[11px] text-ink/45">The date the asset is handed over or the hire begins.</p>
                 </div>
                 <div className="sm:col-span-1">
+                  <Input label={isHire ? 'Expected return date *' : 'Expected return date'} type="date" min={form.startDate || undefined} required={isHire} value={form.expectedReturnDate} onChange={(e) => update('expectedReturnDate', e.target.value)} />
+                  <p className="mt-1.5 text-[11px] text-ink/45">For paid hire, this date determines the billable period.</p>
+                </div>
+                <div className="sm:col-span-2">
                   <Input label="Purpose of assignment" placeholder="e.g. Field survey, equipment hire" value={form.purpose} onChange={(e) => update('purpose', e.target.value)} />
                   <p className="mt-1.5 text-[11px] text-ink/45">A short reason helps maintain a clear audit trail.</p>
                 </div>
@@ -278,7 +308,7 @@ export default function AssignmentCreate() {
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-dark"><CircleDollarSign size={20} /></div>
                   <div>
                     <h2 className="text-sm font-semibold text-ink">Paid hire arrangement</h2>
-                    <p className="mt-1 max-w-md text-xs leading-5 text-ink/55">Track a hire fee and payment status for assets issued to staff or outside parties.</p>
+                    <p className="mt-1 max-w-md text-xs leading-5 text-ink/55">Set a daily rate. TraceHub calculates the billable days and total hire charge from the start and return dates.</p>
                   </div>
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-3 self-start sm:self-center">
@@ -289,9 +319,20 @@ export default function AssignmentCreate() {
               </div>
               {isHire && (
                 <div className="grid gap-4 border-t p-5 sm:grid-cols-2 sm:px-6" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface-alt) / 0.45)' }}>
-                  <Input label="Hire fee amount (USD) *" type="number" min="0.01" step="0.01" required value={form.hireFeeAmount} onChange={(e) => update('hireFeeAmount', e.target.value)} placeholder="0.00" />
+                  <Input label="Daily hire rate (USD) *" type="number" min="0.01" step="0.01" required value={form.hireFeeUnitPrice} onChange={(e) => update('hireFeeUnitPrice', e.target.value)} placeholder="e.g. 50.00" />
                   <div className="flex items-end pb-1">
-                    <div className="flex w-full items-start gap-2 rounded-lg border p-3 text-xs leading-5 text-ink/55" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface))' }}><Info size={15} className="mt-0.5 shrink-0 text-link" />Hire fees are currently recorded in USD. Payment can be marked as paid from the Assignments page.</div>
+                    <div className="flex w-full items-start gap-2 rounded-lg border p-3 text-xs leading-5 text-ink/55" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface))' }}><Info size={15} className="mt-0.5 shrink-0 text-link" />Enter the charge per day. The total is calculated automatically and saved with the assignment.</div>
+                  </div>
+                  <div className="sm:col-span-2 rounded-xl border p-4" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface))' }}>
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                      <Detail label="Billable days" value={hireDays ? `${hireDays} ${hireDays === 1 ? 'day' : 'days'}` : 'Select dates'} />
+                      <Detail label="Daily rate" value={dailyHireRate > 0 ? `USD ${formatMoney(dailyHireRate)}` : 'Not set'} />
+                      <div className="col-span-2 border-t pt-3 sm:col-span-1 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0" style={{ borderColor: 'rgb(var(--th-border))' }}>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">Total hire charge</p>
+                        <p className="mt-1 text-xl font-bold text-ink">USD {formatMoney(calculatedHireTotal)}</p>
+                      </div>
+                    </div>
+                    <p className="mt-3 text-[11px] leading-5 text-ink/50">Calculation: daily rate × billable days. The return date is the end date; same-day hire is charged as one day.</p>
                   </div>
                 </div>
               )}
@@ -331,6 +372,7 @@ export default function AssignmentCreate() {
                   <Detail label="Category" value={selectedAsset ? assetCategory : '—'} />
                   <Detail label="Condition" value={selectedAsset?.condition || '—'} />
                   <Detail label="Borrower type" value={assigneeType === 'staff' ? 'Staff member' : 'Outside party'} />
+                  <Detail label="Start date" value={form.startDate ? new Date(`${form.startDate}T00:00:00`).toLocaleDateString() : 'Not set'} />
                   <Detail label="Return date" value={form.expectedReturnDate ? new Date(`${form.expectedReturnDate}T00:00:00`).toLocaleDateString() : 'Not set'} />
                 </div>
                 <div>
@@ -338,11 +380,11 @@ export default function AssignmentCreate() {
                   <p className="mt-1.5 text-sm font-semibold text-ink">{assigneeSummary}</p>
                   {assigneeType === 'external' && form.externalAssigneeEmail && <p className="mt-1 truncate text-xs text-ink/50">{form.externalAssigneeEmail}</p>}
                 </div>
-                {isHire && form.hireFeeAmount && Number(form.hireFeeAmount) > 0 && (
+                {isHire && (
                   <div className="rounded-xl border p-3" style={{ borderColor: 'rgb(var(--th-border))', background: 'rgb(var(--th-surface-alt))' }}>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">Hire fee</p>
-                    <p className="mt-1 text-lg font-bold text-ink">USD {formatMoney(Number(form.hireFeeAmount))}</p>
-                    <p className="mt-0.5 text-[11px] text-ink/50">Payment status will be tracked</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">Hire cost estimate</p>
+                    <p className="mt-1 text-lg font-bold text-ink">USD {formatMoney(calculatedHireTotal)}</p>
+                    <p className="mt-0.5 text-[11px] text-ink/50">{hireDays || 0} billable days · Payment status will be tracked</p>
                   </div>
                 )}
               </div>
