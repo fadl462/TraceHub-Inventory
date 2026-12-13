@@ -111,7 +111,7 @@ export async function handleUsersApi(request, env, url) {
     const { results = [] } = await env.DB.prepare(
       `SELECT id,companyId,firstName,lastName,email,phone,role,permissions,isActive,isEmailVerified,
        mustChangePassword,lastLoginAt,twoFactorEnabled,createdAt,updatedAt
-       FROM users WHERE companyId=? ORDER BY createdAt DESC`
+       FROM users WHERE companyId=? AND deletedAt IS NULL ORDER BY createdAt DESC`
     ).bind(actor.companyId).all();
     const limit = await getUserLimit(env, actor.companyId);
     const activeCount = results.filter(u => Number(u.isActive)).length;
@@ -145,7 +145,7 @@ export async function handleUsersApi(request, env, url) {
     if (existing) return json({ error: "A user with this email already exists." }, 409);
 
     const limit = await getUserLimit(env, actor.companyId);
-    const countRow = await env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE companyId=? AND isActive=1").bind(actor.companyId).first();
+    const countRow = await env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE companyId=? AND isActive=1 AND deletedAt IS NULL").bind(actor.companyId).first();
     const currentCount = Number(countRow?.total || 0);
     if (limit >= 0 && currentCount >= limit) {
       return json({
@@ -212,7 +212,7 @@ export async function handleUsersApi(request, env, url) {
   if (match && request.method === "POST") {
     const id = decodeURIComponent(match[1]);
     const target = await env.DB.prepare(
-      "SELECT id,companyId,firstName,lastName,email,phone,role,isActive,mustChangePassword,passwordHash,isEmailVerified FROM users WHERE id=? AND companyId=? LIMIT 1"
+      "SELECT id,companyId,firstName,lastName,email,phone,role,isActive,mustChangePassword,passwordHash,isEmailVerified FROM users WHERE id=? AND companyId=? AND deletedAt IS NULL LIMIT 1"
     ).bind(id, actor.companyId).first();
     if (!target) return json({ error: "Team member not found in this workspace." }, 404);
     if (!Number(target.isActive)) return json({ error: "Enable this team member's account before resending an invitation." }, 400);
@@ -243,7 +243,7 @@ export async function handleUsersApi(request, env, url) {
   if (match && request.method === "PATCH") {
     const id = decodeURIComponent(match[1]);
     const target = await env.DB.prepare(
-      "SELECT id,companyId,firstName,lastName,email,phone,role,isActive,mustChangePassword FROM users WHERE id=? AND companyId=? LIMIT 1"
+      "SELECT id,companyId,firstName,lastName,email,phone,role,isActive,mustChangePassword FROM users WHERE id=? AND companyId=? AND deletedAt IS NULL LIMIT 1"
     ).bind(id, actor.companyId).first();
     if (!target) return json({ error: "Team member not found in this workspace." }, 404);
     if (target.id === actor.id && request.method === "PATCH") {
@@ -282,17 +282,17 @@ export async function handleUsersApi(request, env, url) {
     const id = decodeURIComponent(match[1]);
     if (id === actor.id) return json({ error: "You cannot remove your own account." }, 400);
     const target = await env.DB.prepare(
-      "SELECT id,firstName,lastName,email,role,isActive FROM users WHERE id=? AND companyId=? LIMIT 1"
+      "SELECT id,firstName,lastName,email,role,isActive FROM users WHERE id=? AND companyId=? AND deletedAt IS NULL LIMIT 1"
     ).bind(id, actor.companyId).first();
     if (!target) return json({ error: "Team member not found in this workspace." }, 404);
     const now = nowIso();
     // Retain historical assignment/audit references: removing a member is a deactivation, not a destructive delete.
     await env.DB.batch([
-      env.DB.prepare("UPDATE users SET isActive=0,updatedAt=? WHERE id=? AND companyId=?").bind(now, id, actor.companyId),
+      env.DB.prepare("UPDATE users SET isActive=0,deletedAt=?,updatedAt=? WHERE id=? AND companyId=?").bind(now, now, id, actor.companyId),
       env.DB.prepare("UPDATE auth_sessions SET revokedAt=? WHERE userId=? AND revokedAt IS NULL").bind(now, id),
     ]);
     await writeAudit(env, actor, "user.remove", id, target, { ...target, isActive: false }, request);
-    return json({ message: "Team member access removed. Historical records have been retained." });
+    return json({ message: "Team member removed from the directory. Historical records have been retained." });
   }
 
   return json({ error: "Not found" }, 404);
