@@ -480,3 +480,47 @@ body { min-height: 100dvh; }
 .th-app-shell .th-dashboard .th-dashboard-health-chip.bg-green-50 { background: rgb(var(--th-success-bg)) !important; color: rgb(var(--th-success-text)) !important; }
 .th-app-shell .th-dashboard .th-dashboard-health-chip.bg-red-50 { background: rgb(var(--th-danger-bg)) !important; color: rgb(var(--th-danger-text)) !important; }
 .th-app-shell .th-dashboard .th-dashboard-health-chip.bg-amber-50 { background: rgb(var(--th-warning-bg)) !important; color: rgb(var(--th-warning-text)) !important; }
+
+/* Command dashboard: restrained ambient motion, with reduced-motion support. */
+.th-dashboard-hero {
+  background: linear-gradient(112deg, #102b4f 0%, #173b70 52%, #172744 100%);
+  box-shadow: 0 18px 44px rgb(12 32 58 / 0.16);
+}
+.th-dashboard-hero-glow {
+  position: absolute; inset: -45%; pointer-events: none;
+  background: radial-gradient(ellipse at 18% 48%, rgb(32 180 134 / .28), transparent 34%), radial-gradient(ellipse at 78% 30%, rgb(77 143 232 / .25), transparent 32%);
+  animation: th-dashboard-drift 18s ease-in-out infinite alternate;
+}
+.th-dashboard-hero-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: .12;
+  background-image: linear-gradient(rgb(255 255 255 / .18) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .18) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(90deg, black, transparent 78%);
+}
+.th-dashboard-orbit {
+  position: absolute; pointer-events: none; right: 7%; top: 50%; width: 190px; height: 190px;
+  border: 1px solid rgb(255 255 255 / .16); border-radius: 50%; transform: translateY(-50%);
+}
+.th-dashboard-orbit::before, .th-dashboard-orbit::after {
+  content: ''; position: absolute; inset: 18px; border: 1px solid rgb(126 217 87 / .22); border-radius: 50%;
+}
+.th-dashboard-orbit::after { inset: 42px; border-color: rgb(255 255 255 / .12); }
+.th-dashboard-orbit-one { animation: th-dashboard-orbit 28s linear infinite; }
+.th-dashboard-orbit-two { width: 130px; height: 130px; right: calc(7% + 30px); border-style: dashed; opacity: .65; animation: th-dashboard-orbit 38s linear infinite reverse; }
+.th-dashboard-pulse-icon { box-shadow: 0 0 0 0 rgb(126 217 87 / .28); animation: th-dashboard-pulse 3.2s ease-out infinite; }
+@keyframes th-dashboard-drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.08); } }
+@keyframes th-dashboard-orbit { to { rotate: 360deg; } }
+@keyframes th-dashboard-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(126 217 87 / .22); } 50% { box-shadow: 0 0 0 11px rgb(126 217 87 / 0); } }
+.th-reporting-embedded { gap: 1.1rem; }
+.th-reporting-embedded > section:first-child { padding: 1rem 1.25rem; }
+.th-reporting-embedded > section:first-child .th-report-eyebrow { margin-bottom: .35rem; }
+.th-reporting-embedded > section:first-child h1 { font-size: 1.05rem; }
+.th-reporting-embedded .th-report-control { min-height: 2.35rem; }
+.th-reporting-embedded .th-reporting-section-heading p { line-height: 1.35; }
+@media (max-width: 640px) {
+  .th-dashboard-orbit { right: -70px; opacity: .45; }
+  .th-dashboard-orbit-two { right: -40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-dashboard-hero-glow, .th-dashboard-orbit-one, .th-dashboard-orbit-two, .th-dashboard-pulse-icon { animation: none !important; }
+}

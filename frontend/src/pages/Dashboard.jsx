@@ -28,52 +28,28 @@ function Stat({ icon: Icon, label, value, tone = 'primary', to }) {
 
 function WelcomeInsightBanner({ overview }) {
   const { user, company } = useAuth();
-  const { t, i18n } = useTranslation();
-  const [insight, setInsight] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    client.get('/reports/ai-insights', { params: { locale: i18n.language } }).then(({ data }) => setInsight(data)).catch(() => setInsight(null)).finally(() => setLoading(false));
-  }, [i18n.language]);
+  const { t } = useTranslation();
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('dashboard.greetingMorning') : hour < 18 ? t('dashboard.greetingAfternoon') : t('dashboard.greetingEvening');
-  const hasUrgent = (overview?.overdueAssignments || 0) > 0 || (overview?.upcomingDisposals || 0) > 0;
+  const urgentCount = Number(overview?.overdueAssignments || 0) + Number(overview?.upcomingDisposals || 0);
 
   return (
-    <Card noThemeBg className="p-6 bg-gradient-to-br from-primary-800 via-primary-800 to-primary-900 text-white relative overflow-hidden">
-      <div className="absolute inset-0 opacity-[0.06]" style={{
-        backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 1px)', backgroundSize: '28px 28px',
-      }}
-      />
-      <div className="relative flex items-start gap-4">
-        <div className="w-11 h-11 rounded-xl bg-accent/20 text-accent flex items-center justify-center shrink-0">
-          <Sparkles size={20} />
-        </div>
+    <section className="th-dashboard-hero relative isolate overflow-hidden rounded-2xl border border-white/10 px-5 py-5 sm:px-7 sm:py-6 text-white">
+      <div className="th-dashboard-hero-glow" aria-hidden="true" />
+      <div className="th-dashboard-hero-grid" aria-hidden="true" />
+      <div className="th-dashboard-orbit th-dashboard-orbit-one" aria-hidden="true" />
+      <div className="th-dashboard-orbit th-dashboard-orbit-two" aria-hidden="true" />
+      <div className="relative z-10 flex items-center gap-4">
+        <div className="th-dashboard-pulse-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-200"><Sparkles size={21} /></div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white/70">{greeting}, {user?.firstName} — {t('dashboard.hereIsWhatsHappening', { company: company?.name })}</p>
-          {loading ? (
-            <div className="h-6 w-3/4 bg-white/10 rounded animate-pulse mt-2" />
-          ) : (
-            <p className="mt-1.5 text-sm text-white leading-relaxed">{insight?.insight || 'Your latest company activity and asset intelligence will appear here as records are updated.'}</p>
-          )}
-          {hasUrgent && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {overview.overdueAssignments > 0 && (
-                <Link to="/assignments" className="text-xs font-medium bg-white/10 hover:bg-white/20 transition-colors px-3 py-1.5 rounded-full">
-                  {t('dashboard.overdueReturnCount', { count: overview.overdueAssignments })}
-                </Link>
-              )}
-              {overview.upcomingDisposals > 0 && (
-                <Link to="/assets" className="text-xs font-medium bg-white/10 hover:bg-white/20 transition-colors px-3 py-1.5 rounded-full">
-                  {t('dashboard.nearingDisposalCount', { count: overview.upcomingDisposals })}
-                </Link>
-              )}
-            </div>
-          )}
+          <p className="text-xs font-medium text-white/65">{greeting}, {user?.firstName || 'there'}</p>
+          <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">{company?.name || 'Your workspace'}</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-5 text-white/80">Your live asset portfolio and operations, in one clear view.</p>
         </div>
+        {urgentCount > 0 && <Link to={overview?.overdueAssignments ? '/assignments' : '/assets'} className="hidden sm:inline-flex shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"><span className="h-2 w-2 rounded-full bg-amber-300 animate-pulse" />{urgentCount} items need attention</Link>}
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -95,7 +71,7 @@ export default function Dashboard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold text-ink">Command Dashboard</h1>
-          <p className="mt-0.5 text-sm text-ink/60">Your operational overview, asset intelligence and management reports in one place.</p>
+          <p className="mt-0.5 text-sm text-ink/60">Your assets. Your operations. One clear view.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/scan"><Button variant="outline"><ScanLine size={16} /> Scan asset</Button></Link>
@@ -136,14 +112,17 @@ export default function Dashboard() {
           </Card>
         </>
       )}
-      <section className="space-y-4">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-link">Advanced intelligence</p>
-          <h2 className="mt-1 text-lg font-bold text-ink">Fleet health, risk & AI insights</h2>
-          <p className="mt-1 text-sm text-ink/55">Deeper operational intelligence, asset-level risk indicators and recommendations.</p>
+      {canViewReports && <section className="space-y-3 pt-1">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-ink">Intelligence signals</h2>
+          <span className="text-[11px] text-ink/45">Risk and recommendations</span>
         </div>
-        <IntelligenceKpiSection currency={company?.currency || 'USD'} />
-      </section>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <FleetIntelligencePanel />
+          <FleetInsightsPanel />
+        </div>
+        <LearningLoopPanel />
+      </section>}
     </div>
   );
 }

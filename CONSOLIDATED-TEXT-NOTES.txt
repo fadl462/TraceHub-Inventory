@@ -811,75 +811,56 @@ Test after deployment:
 ========================================================================
 
 ========================================================================
-UNIFIED COMMAND DASHBOARD — THEME CONTRAST & VISUAL CONSISTENCY PATCH
+TRACEHUB COMMAND DASHBOARD — CONTENT HIERARCHY AND MOTION REFINEMENT
 ========================================================================
 
-TRACEHUB INVENTORY — COMMAND DASHBOARD THEME REFINEMENT
-Date: 13 December 2026
-Target repository: fadl462/TraceHub-Inventory
-Target branch: cloudflare-deployment
-Target environment: staging only
+Purpose
+Reduce repeated metrics and long explanatory copy on the consolidated
+company Dashboard while retaining the Reports page's analytical depth.
 
-PURPOSE
-Complete the dashboard/reports consolidation visual pass and correct low-
-contrast UI elements in Dark and Emerald themes without changing report data,
-calculations, access rules or database records.
+What changed
+- The Dashboard remains the single destination for company overview and
+  reporting. The former /reports route continues to redirect to /dashboard.
+- The welcome panel is now a concise greeting and workspace identifier; it no
+  longer repeats an AI-generated insight that is already shown in the
+  dedicated Intelligence Signals area.
+- The reporting overview retains one primary executive metric row. A second
+  row repeating available assets, assigned assets, overdue returns and
+  depreciation is hidden when ReportsPage is embedded in the Dashboard.
+- The embedded reporting header is shortened and keeps the reporting-period,
+  refresh and export controls.
+- The dashboard's advanced area is focused on fleet risk/grade and AI
+  recommendations, rather than rendering another complete set of health,
+  depreciation and assignment metrics already represented in the report.
+- Added restrained animated ambient glow, orbit rings and a subtle grid to
+  the welcome panel. Motion is disabled for users who prefer reduced motion.
+- Existing light, dark and emerald theme tokens are retained. No data model,
+  API contract, authentication flow or D1 schema is changed.
 
-WHAT CHANGED
-- The Unified Intelligence Centre badge now uses the active theme's surface,
-  border and text colours rather than a translucent white background.
-- Refresh, CSV, PDF and Slides controls use theme-aware surfaces and borders.
-- Success, warning and danger status chips use theme-specific readable colour
-  pairs in Light, Dark and Emerald modes.
-- Reporting chart axes, legends and tooltips now inherit theme-aware text,
-  surface and border colours, including the asset-status chart tooltip.
-- The consolidated dashboard wrapper is explicitly scoped for dashboard
-  refinements; the reporting component is separately scoped.
-- Dashboard and Reports remain one company workspace. The old /reports route
-  redirects to /dashboard; no second navigation item is restored.
+Dashboard flow
+1. Compact welcome and quick actions.
+2. Portfolio snapshot.
+3. Hire performance and asset composition.
+4. Category mix and asset health.
+5. Recent hires and upcoming returns.
+6. Depreciation watchlist and operational footprint.
+7. Fleet risk and AI intelligence signals.
 
-FILES IN THIS PATCH
-- frontend/src/App.jsx
+Files updated
 - frontend/src/pages/Dashboard.jsx
 - frontend/src/pages/reports/ReportsPage.jsx
-- frontend/src/layouts/DashboardLayout.jsx
 - frontend/src/index.css
-- cloudflare/src/routes/company-api.js
-- CONSOLIDATED-DOCUMENTATION.md
-- CONSOLIDATED-TEXT-NOTES.txt (this consolidated README/notes file)
 
-INSTALLATION
-1. Open fadl462/TraceHub-Inventory and switch to cloudflare-deployment.
-2. Upload/replace each included file at its exact repository path.
-3. Do not upload the outer ZIP folder.
-4. Commit the files to cloudflare-deployment and allow the staging Pages/Worker
-   build to complete.
-5. Do not merge to main/production until staging verification is complete.
+Deployment
+Extract the patch at the repository root and preserve the folder paths.
+Commit the three files to cloudflare-deployment and allow the staging Pages
+build to complete. No D1 migration or Worker deployment is required.
 
-STAGING VERIFICATION
-- Check the Unified Intelligence Centre badge in Light, Dark and Emerald.
-- Check reporting-period selector, Refresh, CSV, PDF and Slides controls.
-- Inspect monthly hire chart axes, legend and hover tooltip in all themes.
-- Inspect asset-status chart tooltip in all themes.
-- Check success, warning and danger labels across the dashboard and reports.
-- Confirm Company Admin and Manager retain reporting access and Staff retain
-  the operational dashboard only.
-- Confirm /reports redirects to /dashboard.
-- Test desktop and mobile widths.
-- Confirm report totals and exports still match the company's records.
-
-SAFETY
-- No D1 migration is included or required.
-- No D1 records are inserted, updated or deleted.
-- Keep the Worker bound to tracehub-staging-db for staging verification.
-- Do not reset, recreate or manually alter staging or production databases.
-- This ZIP does not deploy itself; deployment follows commit and Cloudflare build.
-
-VALIDATION STATUS
-- Worker route file passed Node syntax validation.
-- A full Vite build could not be run in this working environment because the
-  frontend's local node_modules directory does not contain the Vite executable.
-  The Cloudflare staging build is therefore required before acceptance.
-- No live deployment or browser end-to-end test has been performed here.
-
+Validation status
+- JSX/JavaScript syntax validation is performed separately for the updated
+  React files.
+- A full Vite production build could not be completed in this environment
+  because frontend dependencies were not installed (Vite executable absent).
+- No live deployment or browser end-to-end test has been performed.
 ========================================================================
+
