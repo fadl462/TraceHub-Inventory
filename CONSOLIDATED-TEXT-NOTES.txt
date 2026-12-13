@@ -803,3 +803,90 @@ QA CHECKS COMPLETED FOR THIS PATCH
   installed in the working environment. Cloudflare build remains the final
   production build verification.
 - No live database migration or live email delivery was performed in this patch.
+
+================================================================================
+TRACEHUB UPDATE — ASSIGNMENT REGISTER RESPONSIVE LAYOUT + HIRING DASHBOARD
+Date: 13 December 2026
+================================================================================
+
+PURPOSE
+This update improves the Assignments register for growing record volumes and
+introduces live hiring performance indicators on the main dashboard.
+
+UPDATED FILES IN THIS PATCH
+1. frontend/src/pages/assignments/AssignmentsList.jsx
+2. frontend/src/pages/Dashboard.jsx
+3. cloudflare/src/routes/company-api.js
+
+1. ASSIGNMENT REGISTER
+- Replaced the wide, horizontally scrolling desktop register with a fixed-layout
+  table that fits the available content width.
+- Consolidated the hire start and expected return dates into one hire-period
+  column to reduce width without removing important information.
+- Kept asset, assignee, duration, status, payment and action information visible.
+- Added a stacked assignment-card layout for narrow screens instead of forcing
+  mobile users to scroll horizontally.
+- Retained search, status filtering, hire payment status updates, assignment
+  editing and the mark-returned action.
+- Kept the table and card surfaces theme-aware for Light and Dark modes.
+
+2. MAIN DASHBOARD — ASSET HIRING PERFORMANCE
+Added a dedicated Asset Hiring Performance panel below the existing inventory
+summary metrics. It displays:
+- Active hires: hire-fee assignments whose status is active or overdue.
+- Contracted hire charges: total hire charges for non-cancelled hire records.
+- Amount collected: full hire charges on records marked as paid.
+- Outstanding hire fees: full hire charges on records not marked as paid.
+- Upcoming returns: active hires due within the next seven calendar days.
+- Monthly booked hire charges: six-month trend grouped by the assignment start
+  date, excluding cancelled assignments.
+- Payment position: visual comparison of collected and outstanding amounts.
+
+3. DATA AND FINANCIAL DEFINITIONS
+- The dashboard reads a compact aggregate response from the authenticated
+  GET /api/reports/hiring-performance endpoint. It does not download every
+  assignment record to calculate dashboard totals in the browser.
+- Hire charges are currently stored in USD by the paid-hire assignment workflow.
+- The existing payment model records a hire fee as paid or unpaid. It does not
+  currently support partial collections or a payment ledger. Therefore the
+  dashboard does not represent unpaid balances as partial-payment balances.
+- Contracted hire charges are not the same as cash received. The dashboard
+  presents booked charges, collected amounts and outstanding amounts separately.
+- Cancelled hire records are excluded from the financial totals and monthly trend.
+- The new endpoint is read-only and does not require a D1 schema migration.
+
+DEPLOYMENT
+1. Extract this ZIP at the repository root, preserving the folder paths.
+2. Replace only the three listed files in the cloudflare-deployment branch.
+3. Commit and push the changed files through the normal GitHub workflow.
+4. Deploy the updated Pages frontend and Cloudflare Worker.
+5. No database migration is required for this update.
+
+VALIDATION PERFORMED
+- JSX syntax parsing passed for Dashboard.jsx and AssignmentsList.jsx.
+- Node syntax check passed for cloudflare/src/routes/company-api.js.
+- The new SQLite/D1 aggregate query and monthly grouping query were exercised
+  against representative test records, including active, returned, cancelled
+  and other-company records. Company isolation and cancelled-record exclusion
+  behaved as intended.
+- A full Vite production build was not run because frontend dependencies were
+  not installed in the available working environment. Complete deployment
+  validation should therefore include opening the dashboard and register in
+  both Light and Dark modes after the Cloudflare deployment.
+
+POST-DEPLOYMENT TESTS
+A. Add a paid-hire assignment and confirm the dashboard's active hire count,
+   contracted charges, outstanding amount and monthly booked charge update.
+B. Mark the hire fee as paid and confirm the collected amount increases while
+   the outstanding amount decreases by the same amount.
+C. Mark the asset returned and confirm active hires decrease. The booked,
+   collected and outstanding historical financial values should remain recorded.
+D. Create a hire due within seven days and confirm Upcoming Returns increases.
+E. Add enough assignments to confirm the desktop register has no horizontal
+   scrollbar and that all key fields/actions remain accessible.
+F. Check the narrow-screen card layout and verify search, status filter, Edit,
+   Mark Returned and payment status actions.
+G. Repeat the visual checks in Light and Dark themes.
+
+END OF UPDATE
+================================================================================

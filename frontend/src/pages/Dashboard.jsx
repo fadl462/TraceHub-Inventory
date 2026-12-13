@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Boxes, ClipboardList, AlertTriangle, TrendingDown, Plus, ScanLine, Sparkles, Mail, Phone, Calendar, Download, FileText, Presentation, Gauge } from 'lucide-react';
+import { Boxes, ClipboardList, AlertTriangle, TrendingDown, Plus, ScanLine, Sparkles, Mail, Phone, Calendar, Download, FileText, Presentation, Gauge, Wallet, CalendarClock, CircleDollarSign, TrendingUp } from 'lucide-react';
 import client from '../api/client';
 import { Card, Button, Spinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -173,6 +173,8 @@ export default function Dashboard() {
         <Stat icon={TrendingDown} label={t('dashboard.dueForDisposal')} value={overview?.upcomingDisposals ?? 0} tone="warning" to="/assets" />
       </div>
 
+      <HiringPerformancePanel />
+
       <Card className="p-5">
         <h3 className="font-semibold text-ink mb-4">{t('dashboard.assetStatusBreakdown')}</h3>
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
@@ -321,6 +323,71 @@ function IntelligenceKpiSection({ currency }) {
       <FleetInsightsPanel />
       <LearningLoopPanel />
     </>
+  );
+}
+
+function HiringPerformancePanel() {
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    client.get('/reports/hiring-performance')
+      .then(({ data: result }) => { if (active) setData(result); })
+      .catch(() => { if (active) { setData({}); setFailed(true); } });
+    return () => { active = false; };
+  }, []);
+
+  const currency = data?.currency || 'USD';
+  const money = (value) => `${currency} ${formatMoney(value)}`;
+  const months = data?.monthlyBookedHireCharges || [];
+  const maxMonth = Math.max(1, ...months.map((m) => Number(m.amount) || 0));
+  const booked = Number(data?.bookedHireCharges) || 0;
+  const collected = Number(data?.amountCollected) || 0;
+  const outstanding = Number(data?.outstandingHireFees) || 0;
+  const tiles = [
+    { label: 'Active hires', value: data?.activeHires ?? 0, helper: 'Assets currently hired out', icon: CalendarClock, tone: 'text-emerald-600 bg-emerald-50' },
+    { label: 'Contracted hire charges', value: money(booked), helper: 'Total agreed hire value', icon: CircleDollarSign, tone: 'text-blue-700 bg-blue-50' },
+    { label: 'Amount collected', value: money(collected), helper: 'Hire fees marked as paid', icon: Wallet, tone: 'text-violet-700 bg-violet-50' },
+    { label: 'Outstanding hire fees', value: money(outstanding), helper: 'Hire fees awaiting payment', icon: TrendingUp, tone: 'text-amber-700 bg-amber-50' },
+  ];
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-col gap-2 border-b border-primary-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div><div className="flex items-center gap-2"><h3 className="font-semibold text-ink">Asset hiring performance</h3><span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-ink/55">Live from assignments</span></div><p className="mt-1 text-xs text-ink/50">Hire activity and financial performance recorded in TraceHub.</p></div>
+        <Link to="/assignments" className="text-xs font-semibold text-link hover:underline">View assignments →</Link>
+      </div>
+      {data === null ? (
+        <div className="grid grid-cols-2 gap-3 p-5 xl:grid-cols-4">{[0,1,2,3].map((n) => <div key={n} className="h-24 animate-pulse rounded-xl bg-primary-50/60" />)}</div>
+      ) : failed ? (
+        <p className="px-5 py-6 text-sm text-ink/55">Hiring analytics are temporarily unavailable. The rest of the dashboard is unaffected.</p>
+      ) : (
+        <div className="p-5">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {tiles.map(({ label, value, helper, icon: Icon, tone }) => (
+              <div key={label} className="rounded-xl border border-primary-100 p-3 sm:p-4">
+                <div className="flex items-start justify-between gap-2"><p className="text-[11px] font-medium text-ink/55">{label}</p><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon size={16} /></span></div>
+                <p className="mt-2 break-words text-lg font-bold leading-tight text-ink sm:text-xl">{value}</p><p className="mt-1 text-[10px] text-ink/45">{helper}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <section className="rounded-xl bg-primary-50/35 p-4">
+              <div className="flex items-center justify-between gap-2"><div><h4 className="text-sm font-semibold text-ink">Monthly booked hire charges</h4><p className="mt-0.5 text-[10px] text-ink/45">Based on hire start date · last 6 months</p></div><span className="text-[10px] text-ink/45">{currency}</span></div>
+              {data.hasHireRecords ? <div className="mt-4 flex h-28 items-end gap-2 sm:gap-3">{months.map((m) => <div key={m.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"><div className="flex h-[88px] w-full items-end"><div title={`${m.label}: ${money(m.amount)}`} className="w-full rounded-t-md bg-secondary/80 transition-all" style={{ height: `${Number(m.amount) > 0 ? Math.max(5, (Number(m.amount) / maxMonth) * 100) : 2}%` }} /></div><span className="text-[10px] text-ink/50">{m.label}</span></div>)}</div> : <p className="py-8 text-center text-xs text-ink/45">Hire performance will appear here when paid-hire assignments are recorded.</p>}
+            </section>
+            <section className="rounded-xl border border-primary-100 p-4">
+              <h4 className="text-sm font-semibold text-ink">Payment position</h4><p className="mt-0.5 text-[10px] text-ink/45">Recorded hire charges, not asset purchase value.</p>
+              <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-primary-50"><div className="bg-emerald-500 transition-all" style={{ width: `${booked > 0 ? (collected / booked) * 100 : 0}%` }} /><div className="bg-amber-400 transition-all" style={{ width: `${booked > 0 ? (outstanding / booked) * 100 : 0}%` }} /></div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs"><span className="inline-flex items-center gap-1.5 text-ink/65"><i className="h-2 w-2 rounded-full bg-emerald-500" /> Collected: <b className="text-ink">{money(collected)}</b></span><span className="inline-flex items-center gap-1.5 text-ink/65"><i className="h-2 w-2 rounded-full bg-amber-400" /> Outstanding: <b className="text-ink">{money(outstanding)}</b></span></div>
+              <div className="mt-4 rounded-lg bg-primary-50/50 p-3"><p className="text-[10px] text-ink/50">Upcoming returns · next 7 days</p><p className="mt-1 text-xl font-bold text-ink">{data.upcomingReturns ?? 0}</p><p className="text-[10px] text-ink/45">Active hires due back</p></div>
+            </section>
+          </div>
+          <p className="mt-3 text-[10px] leading-4 text-ink/40">Payment tracking currently records hire fees as paid or unpaid. Partial collections are not included until a payment ledger is introduced.</p>
+        </div>
+      )}
+    </Card>
   );
 }
 

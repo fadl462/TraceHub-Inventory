@@ -157,6 +157,46 @@ async function handleReports(request, env, url, user) {
     if (!items.length) items.push({ text: "No urgent fleet patterns were identified from the available asset records." });
     return json({ insights: items });
   }
+  if (path === "hiring-performance") {
+    const monthStart = new Date();
+    monthStart.setUTCDate(1);
+    monthStart.setUTCMonth(monthStart.getUTCMonth() - 5);
+    const firstMonth = monthStart.toISOString().slice(0, 10);
+    const [totals, monthly] = await Promise.all([
+      env.DB.prepare(`SELECT
+        SUM(CASE WHEN status IN ('active','overdue') THEN 1 ELSE 0 END) AS activeHires,
+        SUM(CASE WHEN status != 'cancelled' THEN COALESCE(hireFeeAmount,0) ELSE 0 END) AS bookedHireCharges,
+        SUM(CASE WHEN status != 'cancelled' AND COALESCE(hireFeePaid,0) = 1 THEN COALESCE(hireFeeAmount,0) ELSE 0 END) AS amountCollected,
+        SUM(CASE WHEN status != 'cancelled' AND COALESCE(hireFeePaid,0) = 0 THEN COALESCE(hireFeeAmount,0) ELSE 0 END) AS outstandingHireFees,
+        SUM(CASE WHEN status IN ('active','overdue') AND expectedReturnDate >= ? AND expectedReturnDate <= ? THEN 1 ELSE 0 END) AS upcomingReturns,
+        COUNT(*) AS hireRecordCount
+        FROM assignments WHERE companyId = ? AND COALESCE(hireFeeAmount,0) > 0 AND status != 'cancelled'`).bind(today(), dateInDays(7), user.companyId).first(),
+      env.DB.prepare(`SELECT strftime('%Y-%m', COALESCE(startDate, substr(assignedAt,1,10))) AS month,
+        COALESCE(SUM(hireFeeAmount),0) AS amount
+        FROM assignments
+        WHERE companyId = ? AND COALESCE(hireFeeAmount,0) > 0 AND status != 'cancelled'
+          AND COALESCE(startDate, substr(assignedAt,1,10)) >= ?
+        GROUP BY strftime('%Y-%m', COALESCE(startDate, substr(assignedAt,1,10)))`).bind(user.companyId, firstMonth).all(),
+    ]);
+    const monthlyMap = new Map((monthly.results || []).map(row => [row.month, asNumber(row.amount)]));
+    const monthlyBookedHireCharges = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date();
+      date.setUTCDate(1);
+      date.setUTCMonth(date.getUTCMonth() - (5 - index));
+      const month = date.toISOString().slice(0, 7);
+      return { month, label: date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }), amount: monthlyMap.get(month) || 0 };
+    });
+    return json({
+      activeHires: asNumber(totals?.activeHires),
+      bookedHireCharges: asNumber(totals?.bookedHireCharges),
+      amountCollected: asNumber(totals?.amountCollected),
+      outstandingHireFees: asNumber(totals?.outstandingHireFees),
+      upcomingReturns: asNumber(totals?.upcomingReturns),
+      hasHireRecords: asNumber(totals?.hireRecordCount) > 0,
+      currency: 'USD',
+      monthlyBookedHireCharges,
+    });
+  }
   if (path === "assignment-tracking") {
     const { results = [] } = await env.DB.prepare(`SELECT a.id, a.assignedAt, a.expectedReturnDate, a.status, a.purpose,
       a.externalAssigneeName, a.externalAssigneeEmail, a.externalAssigneePhone,
