@@ -18,7 +18,7 @@ function validDateOnly(value) {
 function calculateHireDays(startDate, returnDate) {
   const start = Date.parse(`${startDate}T00:00:00.000Z`);
   const end = Date.parse(`${returnDate}T00:00:00.000Z`);
-  return Math.max(1, Math.round((end - start) / 86400000));
+  return Math.max(1, Math.round((end - start) / 86400000) + 1);
 }
 
 function formatDate(value) {

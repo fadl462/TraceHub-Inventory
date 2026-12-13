@@ -1,0 +1,21 @@
+TRACEHUB ASSIGNMENT SAVE + INCLUSIVE HIRE-DAY FIX
+
+Copy the replacement/new files into the repository, preserving their folder paths.
+
+ROOT CAUSE FIXED
+The Cloudflare assignment handler inserted an updatedAt value into audit_logs. The deployed audit_logs schema has no updatedAt column (it has createdAt only), so the D1 batch failed and the UI showed the generic database-migration error. The audit-log insert now matches the actual schema.
+
+HIRE DAY CALCULATION
+The frontend, Cloudflare Worker and Express backend now count both the start date and return date. Example: 2026-12-13 through 2026-12-15 = 3 billable days. Hire total = daily rate x billable days.
+
+REQUIRED D1 MIGRATION
+The hire-pricing columns are added by cloudflare/migrations/0027_assignment_hire_pricing.sql. Ensure this migration is applied to the SAME remote D1 database bound to the deployed Worker. It adds startDate, hireFeeUnitPrice and hireFeeDays to assignments. Do not run it twice; SQLite ALTER TABLE ADD COLUMN will fail if the columns already exist.
+
+DEPLOYMENT
+1. Copy these files into the repository, preserving paths.
+2. Check the remote D1 assignments table for startDate, hireFeeUnitPrice and hireFeeDays. If any are missing, apply migration 0027 once to the correct D1 database.
+3. Deploy the Cloudflare Worker and frontend.
+4. Test a hire from 13 Dec 2026 to 15 Dec 2026 at USD 15/day. Expected: 3 days and USD 45.00.
+5. Confirm the assignment appears in the Assignments register and the asset status changes to assigned.
+
+The assignment handler logs any remaining D1 error in Worker logs for diagnosis.

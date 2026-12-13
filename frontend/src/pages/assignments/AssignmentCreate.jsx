@@ -36,7 +36,7 @@ function billableDays(startDate, returnDate) {
   const start = new Date(`${startDate}T00:00:00Z`);
   const end = new Date(`${returnDate}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 0;
-  return Math.max(1, Math.round((end - start) / 86400000));
+  return Math.max(1, Math.round((end - start) / 86400000) + 1);
 }
 
 function Detail({ label, value, mono = false }) {

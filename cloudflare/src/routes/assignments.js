@@ -5,7 +5,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const nowIso = () => new Date().toISOString();
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0,10) === value;
-const daysBetween = (start, end) => Math.max(1, Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000));
+const daysBetween = (start, end) => Math.max(1, Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1);
 const fmtDate = value => value ? new Intl.DateTimeFormat("en-GB", { day:"2-digit", month:"long", year:"numeric", timeZone:"UTC" }).format(new Date(`${String(value).slice(0,10)}T00:00:00Z`)) : "Not specified";
 
 async function getUser(request, env) {
@@ -86,9 +86,14 @@ export async function handleAssignmentsApi(request, env, url) {
       await env.DB.batch([
         env.DB.prepare(`INSERT INTO assignments (id,companyId,assetId,assignedToUserId,externalAssigneeName,externalAssigneeEmail,externalAssigneePhone,assignedByUserId,assignedAt,startDate,expectedReturnDate,status,purpose,notes,returnConfirmationToken,hireFeeUnitPrice,hireFeeDays,hireFeeAmount,hireFeeCurrency,hireFeePaid,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,companyId,assetId,assignedToUserId||null,assignedToUserId?null:borrowerName,assignedToUserId?null:borrowerEmail,assignedToUserId?null:borrowerPhone,user.id,now,startDate||now.slice(0,10),expectedReturnDate||null,"active",purpose||null,notes||null,token,unitPrice,hireDays,total,total!==null?"USD":null,0,now,now),
         env.DB.prepare("UPDATE assets SET status='assigned', updatedAt=? WHERE id=? AND companyId=?").bind(now,assetId,companyId),
-        env.DB.prepare("INSERT INTO audit_logs (id,companyId,userId,action,entityType,entityId,after,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),companyId,user.id,"assignment.create","Assignment",id,JSON.stringify({assetId,borrowerName,startDate,expectedReturnDate,hireFeeUnitPrice:unitPrice,hireFeeDays:hireDays,hireFeeAmount:total}),now,now)
+        env.DB.prepare("INSERT INTO audit_logs (id,companyId,userId,action,entityType,entityId,after,createdAt) VALUES (?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),companyId,user.id,"assignment.create","Assignment",id,JSON.stringify({assetId,borrowerName,startDate,expectedReturnDate,hireFeeUnitPrice:unitPrice,hireFeeDays:hireDays,hireFeeAmount:total}),now)
       ]);
-    } catch (error) { console.error("Assignment creation failed",error?.message); return json({error:"The assignment could not be saved. Please check the database migration and try again."},500); }
+    } catch (error) {
+      const message = String(error?.message || "");
+      const missingHireColumn = /no such column:.*(startDate|hireFeeUnitPrice|hireFeeDays)|has no column named (startDate|hireFeeUnitPrice|hireFeeDays)/i.test(message);
+      console.error("Assignment creation failed", { message, companyId, assetId });
+      return json({ error: missingHireColumn ? "The hire-pricing database migration (0027_assignment_hire_pricing.sql) has not been applied to the connected D1 database." : "The assignment could not be saved. Check the Cloudflare Worker logs for the assignment creation error." }, 500);
+    }
 
     const rows=[["Asset",asset.name],["Asset tag",asset.assetTag],["Assignment reference",id],["Borrower",borrowerName],["Borrower email",borrowerEmail||"Not provided"],["Borrower phone",borrowerPhone||"Not provided"],["Assignment start",fmtDate(startDate||now.slice(0,10))],["Expected return",fmtDate(expectedReturnDate)]];
     if (isHire) rows.push(["Daily hire rate",`USD ${unitPrice.toFixed(2)}`],["Billable days",`${hireDays} ${hireDays===1?"day":"days"}`],["Total hire charge",`USD ${total.toFixed(2)}`],["Payment status","Payment pending"]);
