@@ -2,18 +2,49 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
 });
 const makeTag = () => `TH-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-const assetSelect = `SELECT a.*, c.name AS categoryName, c.description AS categoryDescription,
-  l.name AS locationName, l.address AS locationAddress
-  FROM assets a LEFT JOIN asset_categories c ON c.id = a.categoryId
-  LEFT JOIN locations l ON l.id = a.currentLocationId`;
-function presentAsset(row) {
-  if (!row) return null;
-  const { categoryName, categoryDescription, locationName, locationAddress, ...asset } = row;
-  return {
-    ...asset,
-    AssetCategory: asset.categoryId ? { id: asset.categoryId, name: categoryName, description: categoryDescription } : null,
-    Location: asset.currentLocationId ? { id: asset.currentLocationId, name: locationName, address: locationAddress } : null,
-  };
+// Keep the asset query at the table's native column count. Joining category
+// and location metadata onto assets.* pushes the result beyond D1's result
+// column limit on the 100-column staging schema.
+const assetSelect = "SELECT a.* FROM assets a";
+async function presentAssets(env, rows) {
+  const safeRows = (rows || []).filter(Boolean);
+  if (!safeRows.length) return [];
+  const categoryIds = [...new Set(safeRows.map(row => row.categoryId).filter(Boolean))];
+  const locationIds = [...new Set(safeRows.map(row => row.currentLocationId).filter(Boolean))];
+  const categories = new Map();
+  const locations = new Map();
+
+  // Chunk IDs to stay comfortably below D1's bound-parameter limit.
+  for (let i = 0; i < categoryIds.length; i += 80) {
+    const ids = categoryIds.slice(i, i + 80);
+    const placeholders = ids.map(() => "?").join(",");
+    const { results = [] } = await env.DB.prepare(
+      `SELECT id,name,description FROM asset_categories WHERE id IN (${placeholders})`
+    ).bind(...ids).all();
+    for (const item of results) categories.set(item.id, item);
+  }
+  for (let i = 0; i < locationIds.length; i += 80) {
+    const ids = locationIds.slice(i, i + 80);
+    const placeholders = ids.map(() => "?").join(",");
+    const { results = [] } = await env.DB.prepare(
+      `SELECT id,name,address FROM locations WHERE id IN (${placeholders})`
+    ).bind(...ids).all();
+    for (const item of results) locations.set(item.id, item);
+  }
+
+  return safeRows.map(asset => {
+    const category = categories.get(asset.categoryId);
+    const location = locations.get(asset.currentLocationId);
+    return {
+      ...asset,
+      AssetCategory: asset.categoryId ? {
+        id: asset.categoryId, name: category?.name ?? null, description: category?.description ?? null,
+      } : null,
+      Location: asset.currentLocationId ? {
+        id: asset.currentLocationId, name: location?.name ?? null, address: location?.address ?? null,
+      } : null,
+    };
+  });
 }
 async function listCategories(env, user) {
   const { results = [] } = await env.DB.prepare(`SELECT c.id,c.companyId,c.name,c.description,c.isGlobal,c.parentId,
@@ -202,7 +233,7 @@ async function listAssets(env, url, user) {
     env.DB.prepare(`SELECT COUNT(*) AS total FROM assets a WHERE ${where}`).bind(...values).first(),
   ]);
   const total = Number(count?.total || 0);
-  return json({ assets: (rows.results || []).map(presentAsset), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+  return json({ assets: await presentAssets(env, rows.results || []), total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
 }
 async function createAsset(request, env, user) {
   if (!user.companyId) return json({ error: "Company context required" }, 403);
@@ -299,7 +330,7 @@ async function createAsset(request, env, user) {
       JSON.stringify({ name: fields.name, assetTag: fields.assetTag }), now).run();
   } catch (error) { console.warn("Asset audit log skipped", error?.message || ""); }
   const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? LIMIT 1`).bind(id, user.companyId).first();
-  return json({ asset: presentAsset(row) }, 201);
+  return json({ asset: (await presentAssets(env, [row]))[0] }, 201);
 }
 function toBase64(bytes) {
   let binary = "";
@@ -558,7 +589,7 @@ export async function handleAssetsApi(request, env, url, user) {
   const match = url.pathname.match(/^\/api\/assets\/([^/]+)$/);
   if (match && request.method === "GET") {
     const row = await env.DB.prepare(`${assetSelect} WHERE a.id=? AND a.companyId=? AND COALESCE(a.isArchived,0)=0 LIMIT 1`).bind(match[1], user.companyId).first();
-    return row ? json({ asset: presentAsset(row) }) : json({ error: "Asset not found" }, 404);
+    return row ? json({ asset: (await presentAssets(env, [row]))[0] }) : json({ error: "Asset not found" }, 404);
   }
   return null;
 }

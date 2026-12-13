@@ -582,3 +582,50 @@ Do not apply ALTER TABLE to assets as part of this fix.
 Do not delete or recreate the D1 database or assets table.
 This patch does not alter existing asset records.
 ========================================================================
+
+========================================================================
+CLOUDFLARE D1 ASSET LIST RESULT-SET FIX — 13 DECEMBER 2026
+========================================================================
+
+Observed failure:
+The TraceHub Assets page showed an asset-loading error and a count of zero.
+Cloudflare Worker Observability identified the failing request as GET /api/assets.
+The exact D1 error was:
+
+D1_ERROR: too many columns in result set: SQLITE_ERROR
+
+The stack trace located the failure in listAssets within the Cloudflare Worker.
+This was an application query/result-set problem; it did not establish that the
+existing asset records had been deleted. Do not recreate the database or
+re-register the existing assets as a response to this error.
+
+Correction in cloudflare/src/routes/assets.js:
+- Retrieve the asset rows using SELECT a.* FROM assets a, without joining
+  category and location columns into the same result set.
+- Retrieve category metadata separately from asset_categories, selecting
+  only id, name and description.
+- Retrieve location metadata separately from locations, selecting only
+  id, name and address.
+- Reassemble the category and location metadata onto each asset in the
+  Worker response as AssetCategory and Location objects.
+- Chunk metadata lookups in groups of up to 80 IDs to keep bound parameters
+  within a conservative limit.
+- Keep the asset count query separate from the asset-row query.
+
+Files in the D1 result-set patch:
+- cloudflare/src/routes/assets.js
+- cloudflare/migrations/0026_add_intelligence_last_calculated_at.sql
+
+Deployment note:
+Apply both replacement files from the patch ZIP at their existing repository
+paths on the cloudflare-deployment branch. The README content supplied with
+the patch is incorporated into this consolidated notes file; do not maintain
+or upload it as a separate README. Commit and push the code changes, allow
+Cloudflare to deploy, then retest /assets and confirm that the existing asset
+records and correct count appear. Review Worker Observability if the request
+still fails.
+
+Database safety:
+Do not delete or recreate tracehub-staging-db, the assets table, or existing
+asset records. Do not manually add columns as part of this result-set fix.
+========================================================================
