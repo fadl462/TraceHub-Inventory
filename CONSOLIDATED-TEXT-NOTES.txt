@@ -720,210 +720,31 @@ No migration is included or required for this calculation correction.
 ========================================================================
 
 
-======================================================================
-TRACEHUB INVENTORY — PAID HIRE CALCULATION & CONFIRMATION EMAIL UPDATE
-Date: 13 December 2026
-======================================================================
+========================================================================
+TRACEHUB ASSIGNMENTS REGISTER — HIRE PAYMENT / ACTIONS GAP FIX
+========================================================================
 
-Purpose
--------
-Upgrade the paid-hire section of the premium Assignment Create page from a
-single manually entered hire-fee amount to a daily-rate rental calculator.
-
-Business rules
---------------
-1. Paid hire captures a daily hire rate, hire start date and expected return
-   date. Both dates are mandatory when Paid Hire is enabled.
-2. The billable period is the calendar-date difference between the start and
-   return dates. Example: 18 Dec to 23 Dec = 5 billable days.
-3. Same-day hire is treated as a minimum of one billable day.
-4. The return date cannot be earlier than the start date.
-5. The frontend displays a live estimate, but the API recalculates the number
-   of days and total charge server-side. Client-submitted totals are not trusted.
-6. Total hire charge = daily rate × billable days, rounded to two decimals.
-7. Currency remains USD, consistent with the current TraceHub hire-fee setup.
-8. Legacy assignments using hireFeeAmount remain readable; existing totals are
-   not overwritten.
-
-Data fields
------------
-- assignments.startDate (DATE)
-- assignments.hireFeeUnitPrice (DECIMAL 10,2)
-- assignments.hireFeeDays (INTEGER)
-- assignments.hireFeeAmount continues to store the computed total charge.
-- assignments.hireFeeCurrency continues to store USD.
-
-Email workflow
---------------
-On assignment creation, the API sends a confirmation to the borrower when an
-email address is available and a company copy to active company administrators.
-The email includes asset name and tag, borrower and contact details, start and
-return dates, daily rate, billable days, total hire charge, payment status,
-purpose and additional notes where provided. Payment is initially shown as
-Pending. When an administrator marks the fee as paid, the borrower receives a
-payment confirmation with the rental dates, rate, billable days and total paid.
-Email delivery failure is logged and does not roll back a successfully created
-assignment.
-
-Files changed
--------------
-- frontend/src/pages/assignments/AssignmentCreate.jsx
+File updated:
 - frontend/src/pages/assignments/AssignmentsList.jsx
-- backend/src/controllers/assignmentController.js
-- backend/src/models/assignment.js
-- backend/migrations/20261213_assignment_hire_pricing.postgres.sql
-- backend/migrations/20261213_assignment_hire_pricing.sqlite.sql (local development only)
-- cloudflare/migrations/0027_assignment_hire_pricing.sql
 
-Deployment notes
-----------------
-1. Replace the listed frontend and backend files in the repository.
-2. Apply Cloudflare D1 migration 0027_assignment_hire_pricing.sql to the
-   staging database before testing the new API payload.
-3. Deploy the API/backend and frontend.
-4. Test with a daily rate of USD 50, start date 18 Dec 2026 and return date
-   23 Dec 2026. Expected result: 5 billable days and USD 250 total.
-5. Confirm the borrower email and company administrator email contain the same
-   booking figures, with the appropriate recipient-facing wording.
-6. Mark the hire as paid from the Assignments register and confirm the borrower
-   receives a payment confirmation.
+Correction:
+- Reduced the Hire Payment column from 19% to 11%, removing the excessive
+  unused width after the payment badge.
+- Set the Actions column to 14% and left-aligned its controls so Edit and
+  Return begin immediately after the Hire Payment column rather than being
+  pushed to the far-right edge of a wide cell.
+- Rebalanced Asset, Assigned To and Hire Period widths to preserve readable
+  content while keeping the desktop register within the available width.
+- Changed the Actions heading to left alignment to match its controls.
+- No assignment, hire calculation, payment, API, database or migration logic
+  was changed.
 
-Important
----------
-The frontend preview is informational only. The backend is authoritative for
-validating dates and calculating the persisted hire total. No existing asset
-records or historical hire totals should be deleted or reset.
-
-
-QA CHECKS COMPLETED FOR THIS PATCH
--------------------------------
-- Node syntax check passed for assignmentController.js and assignment.js.
-- TypeScript JSX transpile/parse check passed for AssignmentCreate.jsx and AssignmentsList.jsx.
-- Full Vite production build was not run because frontend dependencies are not
-  installed in the working environment. Cloudflare build remains the final
-  production build verification.
-- No live database migration or live email delivery was performed in this patch.
-
-================================================================================
-TRACEHUB UPDATE — ASSIGNMENT REGISTER RESPONSIVE LAYOUT + HIRING DASHBOARD
-Date: 13 December 2026
-================================================================================
-
-PURPOSE
-This update improves the Assignments register for growing record volumes and
-introduces live hiring performance indicators on the main dashboard.
-
-UPDATED FILES IN THIS PATCH
-1. frontend/src/pages/assignments/AssignmentsList.jsx
-2. frontend/src/pages/Dashboard.jsx
-3. cloudflare/src/routes/company-api.js
-
-1. ASSIGNMENT REGISTER
-- Replaced the wide, horizontally scrolling desktop register with a fixed-layout
-  table that fits the available content width.
-- Consolidated the hire start and expected return dates into one hire-period
-  column to reduce width without removing important information.
-- Kept asset, assignee, duration, status, payment and action information visible.
-- Added a stacked assignment-card layout for narrow screens instead of forcing
-  mobile users to scroll horizontally.
-- Retained search, status filtering, hire payment status updates, assignment
-  editing and the mark-returned action.
-- Kept the table and card surfaces theme-aware for Light and Dark modes.
-
-2. MAIN DASHBOARD — ASSET HIRING PERFORMANCE
-Added a dedicated Asset Hiring Performance panel below the existing inventory
-summary metrics. It displays:
-- Active hires: hire-fee assignments whose status is active or overdue.
-- Contracted hire charges: total hire charges for non-cancelled hire records.
-- Amount collected: full hire charges on records marked as paid.
-- Outstanding hire fees: full hire charges on records not marked as paid.
-- Upcoming returns: active hires due within the next seven calendar days.
-- Monthly booked hire charges: six-month trend grouped by the assignment start
-  date, excluding cancelled assignments.
-- Payment position: visual comparison of collected and outstanding amounts.
-
-3. DATA AND FINANCIAL DEFINITIONS
-- The dashboard reads a compact aggregate response from the authenticated
-  GET /api/reports/hiring-performance endpoint. It does not download every
-  assignment record to calculate dashboard totals in the browser.
-- Hire charges are currently stored in USD by the paid-hire assignment workflow.
-- The existing payment model records a hire fee as paid or unpaid. It does not
-  currently support partial collections or a payment ledger. Therefore the
-  dashboard does not represent unpaid balances as partial-payment balances.
-- Contracted hire charges are not the same as cash received. The dashboard
-  presents booked charges, collected amounts and outstanding amounts separately.
-- Cancelled hire records are excluded from the financial totals and monthly trend.
-- The new endpoint is read-only and does not require a D1 schema migration.
-
-DEPLOYMENT
-1. Extract this ZIP at the repository root, preserving the folder paths.
-2. Replace only the three listed files in the cloudflare-deployment branch.
-3. Commit and push the changed files through the normal GitHub workflow.
-4. Deploy the updated Pages frontend and Cloudflare Worker.
-5. No database migration is required for this update.
-
-VALIDATION PERFORMED
-- JSX syntax parsing passed for Dashboard.jsx and AssignmentsList.jsx.
-- Node syntax check passed for cloudflare/src/routes/company-api.js.
-- The new SQLite/D1 aggregate query and monthly grouping query were exercised
-  against representative test records, including active, returned, cancelled
-  and other-company records. Company isolation and cancelled-record exclusion
-  behaved as intended.
-- A full Vite production build was not run because frontend dependencies were
-  not installed in the available working environment. Complete deployment
-  validation should therefore include opening the dashboard and register in
-  both Light and Dark modes after the Cloudflare deployment.
-
-POST-DEPLOYMENT TESTS
-A. Add a paid-hire assignment and confirm the dashboard's active hire count,
-   contracted charges, outstanding amount and monthly booked charge update.
-B. Mark the hire fee as paid and confirm the collected amount increases while
-   the outstanding amount decreases by the same amount.
-C. Mark the asset returned and confirm active hires decrease. The booked,
-   collected and outstanding historical financial values should remain recorded.
-D. Create a hire due within seven days and confirm Upcoming Returns increases.
-E. Add enough assignments to confirm the desktop register has no horizontal
-   scrollbar and that all key fields/actions remain accessible.
-F. Check the narrow-screen card layout and verify search, status filter, Edit,
-   Mark Returned and payment status actions.
-G. Repeat the visual checks in Light and Dark themes.
-
-END OF UPDATE
-================================================================================
-
-
-
-FOLLOW-UP PATCH — ASSIGNMENT REGISTER ACTION COLUMN
-================================================================================
-
-UPDATED FILES IN THIS PATCH
-1. frontend/src/pages/assignments/AssignmentsList.jsx
-
-CHANGE MADE
-- Reduced the desktop Actions column from 13% to 9% so it no longer reserves
-  excessive unused horizontal space beside the Edit and Return controls.
-- Redistributed the freed width to the Hire Period and Hire Payment columns,
-  improving the balance of the register without removing or hiding information.
-- Kept the table at 100% width and retained its fixed column layout and existing
-  narrow-screen stacked-card layout.
-
-SCOPE AND SAFETY
-- Layout-only adjustment. No assignment workflow, editing, return, payment,
-  date calculation, API, database, or dashboard logic was changed.
-- No database migration is required.
-
-DEPLOYMENT
+Deployment:
 1. Extract this ZIP at the repository root, preserving the folder path.
-2. Replace only frontend/src/pages/assignments/AssignmentsList.jsx.
-3. Commit and push the changed file, then deploy the frontend.
-4. Check the Assignments register in both Light and Dark themes and confirm the
-   Edit and Return controls remain visible at desktop widths.
+2. Replace frontend/src/pages/assignments/AssignmentsList.jsx.
+3. Commit and deploy the cloudflare-deployment branch.
+4. Check the Assignments register at desktop width and confirm the Hire Payment
+   and Actions columns sit close together, with Edit and Return still visible.
 
-VALIDATION
-- Confirmed the original column widths total 100% and the revised widths also
-  total 100%.
-- Confirmed the patch changes only the desktop column-width definitions.
-- A full frontend production build was not run in this environment.
-
-END OF FOLLOW-UP PATCH
-================================================================================
+This package contains only the updated source file and this consolidated
+project notes file.

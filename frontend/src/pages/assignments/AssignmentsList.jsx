@@ -194,13 +194,13 @@ export default function AssignmentsList() {
             <div className="hidden lg:block w-full">
               <table className="w-full table-fixed text-sm">
                 <colgroup>
-                  <col style={{ width: '19%' }} /><col style={{ width: '18%' }} /><col style={{ width: '18%' }} />
-                  <col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '19%' }} /><col style={{ width: '9%' }} />
+                  <col style={{ width: '20%' }} /><col style={{ width: '19%' }} /><col style={{ width: '20%' }} />
+                  <col style={{ width: '8%' }} /><col style={{ width: '8%' }} /><col style={{ width: '11%' }} /><col style={{ width: '14%' }} />
                 </colgroup>
                 <thead>
                   <tr className="bg-primary-50/90 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-ink/50">
                     <th className="px-3 py-3">Asset</th><th className="px-3 py-3">Assigned to</th><th className="px-3 py-3">Hire period</th>
-                    <th className="px-2 py-3">Days</th><th className="px-2 py-3">Status</th><th className="px-2 py-3">Hire payment</th><th className="px-2 py-3 text-right">Actions</th>
+                    <th className="px-2 py-3">Days</th><th className="px-2 py-3">Status</th><th className="px-2 py-3">Hire payment</th><th className="px-2 py-3 text-left">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary-50">
@@ -226,7 +226,7 @@ export default function AssignmentsList() {
                         <td className="px-2 py-4 align-middle">{startsIn != null && startsIn > 0 && isActive ? <span className="text-[10px] font-semibold text-sky-700">In {startsIn}d</span> : isOverdue ? <span className="text-[10px] font-semibold text-red-600">{daysOverdue}d late</span> : <span className="text-xs text-ink/70">{a.hireFeeDays || Math.max(0, daysHeld ?? 0)}d</span>}</td>
                         <td className="px-2 py-4 align-middle"><Badge tone={statusTone(a.status)}>{a.status}</Badge></td>
                         <td className="px-2 py-4 align-middle">{hasHireFee ? <button type="button" onClick={() => togglePaid(a)} title={a.hireFeePaid ? 'Mark hire fee as unpaid' : 'Mark hire fee as paid'} className={`max-w-full rounded-lg px-2 py-1.5 text-left text-[10px] font-bold ring-1 transition ${a.hireFeePaid ? 'bg-emerald-50 text-emerald-700 ring-emerald-100 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 ring-amber-100 hover:bg-amber-100'}`}><span className="block truncate">{a.hireFeeCurrency || 'USD'} {Number(a.hireFeeAmount).toFixed(2)}</span><span className="block">{a.hireFeePaid ? 'Paid' : 'Unpaid'}</span></button> : <span className="text-[10px] text-ink/35">No hire fee</span>}</td>
-                        <td className="px-2 py-4 align-middle"><div className="flex flex-col items-end gap-1.5"><Link to={`/assignments/new?editId=${encodeURIComponent(a.id)}`} className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-[10px] font-semibold text-link hover:bg-primary-50" style={{ borderColor: 'rgb(var(--th-border))' }}><Pencil size={11} /> Edit</Link>{isActive && <button onClick={() => markReturned(a.id)} className="inline-flex items-center gap-1 rounded-md border border-primary-100 px-2 py-1.5 text-[10px] font-semibold text-link hover:bg-primary-50"><RotateCcw size={11} /> Return</button>}</div></td>
+                        <td className="px-2 py-4 align-middle"><div className="flex flex-col items-start gap-1.5"><Link to={`/assignments/new?editId=${encodeURIComponent(a.id)}`} className="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-[10px] font-semibold text-link hover:bg-primary-50" style={{ borderColor: 'rgb(var(--th-border))' }}><Pencil size={11} /> Edit</Link>{isActive && <button onClick={() => markReturned(a.id)} className="inline-flex items-center gap-1 rounded-md border border-primary-100 px-2 py-1.5 text-[10px] font-semibold text-link hover:bg-primary-50"><RotateCcw size={11} /> Return</button>}</div></td>
                       </tr>
                     );
                   })}
