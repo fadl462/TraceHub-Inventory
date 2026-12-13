@@ -719,32 +719,94 @@ Do not add intelligenceLastCalculatedAt or barcode as part of this patch.
 No migration is included or required for this calculation correction.
 ========================================================================
 
+========================================================================
+TRACEHUB TEAM MANAGEMENT — INVITATION API AND PREMIUM TEAM PAGE
+========================================================================
+
+Issue observed:
+- The Team page displayed a "Not found" notification after Send invite was
+  selected.
+- The frontend sent POST /api/users, but the Cloudflare Worker routed only
+  GET /api/users to the assignments handler. POST /api/users therefore
+  returned 404.
+- The existing GET implementation also returned only a limited subset of
+  user fields, while the Team page displays account status, first-login
+  setup state, last login, join date and two-factor status.
+
+Files updated:
+- frontend/src/pages/TeamPage.jsx
+- cloudflare/src/index.js
+- cloudflare/src/routes/users.js (new)
+
+What changed:
+- Added a dedicated Cloudflare Worker users API for GET /api/users,
+  POST /api/users, PATCH /api/users/:id and DELETE /api/users/:id.
+- Routed /api/users requests to the dedicated users handler instead of
+  the assignments handler.
+- Added company-scoped authorization and active-session validation.
+- Added invitation validation, duplicate-email protection and Manager/Staff
+  role validation.
+- New team members receive a random temporary password and are required to
+  change it at first sign-in.
+- When Resend is configured (RESEND_API_KEY, EMAIL_FROM and CLIENT_URL),
+  the Worker emails the invitation and temporary sign-in details.
+- If email delivery is unavailable, the account is still created and the
+  temporary password is returned once to the authenticated administrator.
+  The redesigned Team page displays a one-time notice with a copy action.
+- Enforced the company's subscription userLimit before creating another
+  account. The API returns a clear USER_LIMIT_REACHED response when the
+  plan's seat allowance has been reached.
+- Added account activation/deactivation and session revocation when access
+  is disabled.
+- The Remove action deactivates the member and revokes their sessions rather
+  than deleting the user row. This preserves historical assignment and audit
+  references.
+- Added audit entries for member creation, updates and removal.
+- Redesigned the Team page with a premium workspace-access hero, team
+  statistics, seat usage, responsive invitation form, directory search,
+  role/status filters, member identity cards and account controls.
+- The page follows the existing light, dark and emerald theme tokens.
+
+Database/deployment:
+- No D1 migration is included or required. The implementation uses the
+  existing users, subscriptions, subscription_plans, auth_sessions and
+  audit_logs tables/columns.
+- Do not reset, recreate or alter the staging D1 database.
+- Keep the staging Worker bound to tracehub-staging-db.
+- Keep the frontend API URL pointed at the staging Worker.
+
+Files to upload to the repository root, preserving paths:
+1. frontend/src/pages/TeamPage.jsx
+2. cloudflare/src/index.js
+3. cloudflare/src/routes/users.js
+
+Validation performed:
+- Node syntax checks passed for cloudflare/src/index.js and
+  cloudflare/src/routes/users.js.
+- TypeScript JSX transpilation completed with zero diagnostics for
+  frontend/src/pages/TeamPage.jsx.
+- A live Cloudflare deployment and end-to-end invitation test have not yet
+  been performed.
+
+Important email configuration:
+- For automatic invitation emails, staging Worker variables/secrets must
+  include RESEND_API_KEY and EMAIL_FROM, and CLIENT_URL must point to the
+  staging frontend URL.
+- If these are not configured, the page provides the one-time temporary
+  password for the administrator to share securely.
+
+Test after deployment:
+1. Open the Team page and confirm the directory loads.
+2. Add a new member using a unique email address and choose Staff.
+3. Confirm the new member appears in the directory.
+4. If email is configured, confirm the invitation arrives. Otherwise,
+   copy the one-time temporary password shown by the page.
+5. Sign in as the new member and confirm first-login password change is
+   required.
+6. Disable the member and confirm their existing session is revoked.
+7. Confirm the member's historical assignments remain visible.
+8. Test the plan seat limit; the API must block any user beyond the
+   configured subscription userLimit.
 
 ========================================================================
-TRACEHUB ASSIGNMENTS REGISTER — HIRE PAYMENT / ACTIONS GAP FIX
-========================================================================
 
-File updated:
-- frontend/src/pages/assignments/AssignmentsList.jsx
-
-Correction:
-- Reduced the Hire Payment column from 19% to 11%, removing the excessive
-  unused width after the payment badge.
-- Set the Actions column to 14% and left-aligned its controls so Edit and
-  Return begin immediately after the Hire Payment column rather than being
-  pushed to the far-right edge of a wide cell.
-- Rebalanced Asset, Assigned To and Hire Period widths to preserve readable
-  content while keeping the desktop register within the available width.
-- Changed the Actions heading to left alignment to match its controls.
-- No assignment, hire calculation, payment, API, database or migration logic
-  was changed.
-
-Deployment:
-1. Extract this ZIP at the repository root, preserving the folder path.
-2. Replace frontend/src/pages/assignments/AssignmentsList.jsx.
-3. Commit and deploy the cloudflare-deployment branch.
-4. Check the Assignments register at desktop width and confirm the Hire Payment
-   and Actions columns sit close together, with Edit and Return still visible.
-
-This package contains only the updated source file and this consolidated
-project notes file.

@@ -6,6 +6,7 @@ import { handleSuperAdminDashboard, handleSuperAdminAiInsights } from "./superad
 import { handleSuperAdminCompanies } from "./superadmin-companies.js";
 import { handleCompanyApi } from "./routes/company-api.js";
 import { handleAssignmentsApi } from "./routes/assignments.js";
+import { handleUsersApi } from "./routes/users.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -238,7 +239,14 @@ export default {
     let response;
     if (url.pathname === "/health" || url.pathname === "/api/health") {
       response = json({ status: "ok", service: "tracehub-inventory-api-staging" });
-    } else if (url.pathname === "/api/assignments" || url.pathname.startsWith("/api/assignments/") || url.pathname === "/api/users") {
+    } else if (url.pathname === "/api/users" || url.pathname.startsWith("/api/users/")) {
+      try { response = await handleUsersApi(request, env, url); }
+      catch (error) {
+        const requestId = crypto.randomUUID();
+        console.error("Team API request failed", JSON.stringify({ requestId, path:url.pathname, method:request.method, message:error?.message || "unknown error", stack:error?.stack || null }));
+        response = json({ error:"Unable to process team request. Please retry.", code:"TEAM_API_ERROR", requestId },500);
+      }
+    } else if (url.pathname === "/api/assignments" || url.pathname.startsWith("/api/assignments/")) {
       try { response = await handleAssignmentsApi(request, env, url); }
       catch (error) { console.error("Assignments API request failed", { path:url.pathname, method:request.method, message:error?.message }); response = json({ error:"Unable to process assignment request. Please retry." },500); }
     } else if (url.pathname.startsWith("/api/reports/") || url.pathname.startsWith("/api/notifications") || url.pathname === "/api/faqs" || url.pathname.startsWith("/api/assets") || url.pathname.startsWith("/api/categories") || url.pathname.startsWith("/api/locations")) {
