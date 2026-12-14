@@ -95,3 +95,73 @@ All README-derived information and update instructions are consolidated in this 
 BLANK PAGE HOTFIX — 14 DECEMBER 2026
 Root cause identified: CategoriesPage.jsx rendered the Tags icon in the category metrics but omitted Tags from its lucide-react imports. This caused a runtime ReferenceError when the page rendered, resulting in a blank page. The import has been corrected. No API, database, category records, or migrations were changed.
 Validation note: A production build could not be run in this environment because the frontend dependencies are not installed (the vite executable is unavailable). Run the normal Cloudflare Pages build after committing the patch.
+
+
+MULTI-PAGE PREMIUM EXPERIENCE UPDATE — 14 DECEMBER 2026
+Target branch: cloudflare-deployment
+
+Files updated:
+1. frontend/src/pages/assets/ScanPage.jsx
+2. frontend/src/pages/disposal/DisposalCases.jsx
+3. frontend/src/pages/locations/LocationsPage.jsx
+4. frontend/src/pages/FeatureRequestsPage.jsx
+5. frontend/src/pages/settings/BillingPage.jsx
+
+Design direction:
+- Applied a consistent TraceHub premium visual language across the five operational pages.
+- Added deep navy/blue gradient hero panels, restrained radar-style accents, compact metric cards, clearer page hierarchy, refined spacing, and responsive layouts.
+- Used existing theme-aware Card, Button, Badge, Select and shared UI components wherever practical. Existing global Light, Dark and Emerald theme tokens remain in place.
+- Kept the page content concise and prioritised the primary workflow.
+
+Page-by-page changes:
+
+A. Scan
+- Rebuilt the page into a focused scanning workspace with a premium hero, camera scanning panel, manual token entry, checkpoint selector, quick three-step guide and secure workflow cues.
+- Preserved the existing Html5Qrcode camera scanner, QR token extraction, incoming /scan/:token lookup, POST /locations/scan request, and asset result display.
+- Added disabled/submitting feedback to manual submission.
+- No fake scan result or asset is created. The visual preview is an instructional camera placeholder until a real camera scan starts.
+
+B. Disposal cases
+- Added lifecycle/governance hero, live summary cards and a clearer disposal register.
+- Preserved existing GET /disposal-cases, status filtering, transition endpoint, sale amount submission, rejection flow and asset detail links.
+- When the company has no disposal cases and no status filter is selected, the page displays three clearly labelled illustrative workflow cards.
+- Illustrative cards are read-only, use TH-DEMO tags, and are never submitted to or stored in the database. They disappear when real cases exist or a filter is selected.
+
+C. Locations
+- Added location intelligence hero, live totals for locations/sites/warehouses/mapped checkpoints, a structured register and a labelled live map.
+- Preserved location create/edit/delete APIs, hierarchy, GPS fields, map coordinate picker and real location map pins.
+- When no real locations exist, displays a clearly labelled sample hierarchy and a decorative map placeholder. These are not database records and do not appear as real map pins.
+- Add Location remains the only action that creates a real location.
+
+D. Feature Requests
+- Added community/product evolution hero, live idea metrics, clearer idea board and improved suggestion form.
+- Preserved existing list, submit, vote, status filter and delete workflows.
+- When there are no real ideas and no status filter is selected, displays three read-only illustrative ideas with non-interactive vote counts.
+- Preview ideas are explicitly labelled as illustrative, are not saved and cannot be voted on. They are replaced by real requests as soon as requests exist.
+
+E. Billing
+- Added account/billing hero, subscription and invoice summary cards, refined plan comparison cards, current-plan emphasis and a clearer invoice register.
+- Preserved GET /plans, GET /billing/subscription, GET /billing/invoices and POST /billing/checkout.
+- Improved error handling for incomplete billing loads and missing checkout URLs.
+- No sample plan prices, charges or invoices are invented. The page uses the live billing catalogue and real account records only; when no plans or invoices exist, it shows a deliberate empty state.
+
+Data integrity and safety:
+- No backend files, Worker routes, database models, D1 migrations, authentication rules or company records were changed.
+- No sample records are inserted into the live database.
+- Preview-only examples are clearly labelled and read-only.
+- Billing amounts and plan prices are never fabricated.
+
+Validation:
+- All five modified JSX files passed a TypeScript transpile/parser syntax check.
+- A full Vite production build was not run because frontend dependencies are not installed in this working environment.
+- After committing, verify the five pages in Light, Dark and Emerald themes; test camera permission, manual scan, disposal transitions, location CRUD/map pins, feature request submission/voting, and billing checkout using the existing test workflow.
+
+Deployment:
+1. Extract this ZIP at the repository root.
+2. Replace the five files at the exact paths listed above, and replace CONSOLIDATED-TEXT-NOTES.txt.
+3. Commit to cloudflare-deployment.
+4. Wait for Cloudflare Pages to finish the build and deployment.
+5. Test each page using the existing staging company account.
+
+DOCUMENTATION PACKAGING RULE (RECONFIRMED)
+All README-derived information and update instructions must remain in CONSOLIDATED-TEXT-NOTES.txt. Do not include separate README files in future update ZIPs. Update ZIPs should contain only the changed project files and CONSOLIDATED-TEXT-NOTES.txt.
