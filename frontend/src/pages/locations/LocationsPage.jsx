@@ -124,9 +124,8 @@ export default function LocationsPage() {
   return (
     <div className="space-y-5">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#102b50] via-[#174477] to-[#10233f] p-5 sm:p-7 text-white shadow-lg">
-        <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute right-8 -top-10 h-48 w-48 rounded-full border border-emerald-300/20" />
-        <div className="absolute right-16 top-12 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_18px_5px_rgba(110,231,183,.4)] animate-pulse" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[28%] border-l border-white/[0.07] bg-gradient-to-l from-white/[0.055] via-white/[0.02] to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-1 w-32 bg-gradient-to-l from-emerald-300/45 to-transparent" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[.16em] text-blue-100"><Navigation size={13} /> Asset geography · location intelligence</div>

@@ -205,10 +205,8 @@ export default function ScanPage() {
     <div className="space-y-5 pb-24 sm:space-y-6">
       <section className="relative isolate overflow-hidden rounded-2xl p-5 text-white shadow-lg sm:p-7"
         style={{ background: 'linear-gradient(112deg, #102b50 0%, #174477 54%, #10233f 100%)' }}>
-        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border border-white/10" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-0 -top-14 h-56 w-56 rounded-full border border-white/10" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-12 top-8 h-36 w-36 rounded-full border border-emerald-300/20" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-28 top-16 h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_18px_5px_rgba(110,231,183,.45)] animate-pulse" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[30%] border-l border-white/[0.07] bg-gradient-to-l from-white/[0.055] via-white/[0.02] to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-1 w-36 bg-gradient-to-l from-emerald-300/45 to-transparent" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-blue-100">
