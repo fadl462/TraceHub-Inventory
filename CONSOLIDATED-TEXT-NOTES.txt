@@ -1,23 +1,92 @@
 TRACEHUB — CONSOLIDATED TEXT NOTES
+===================================
 
-Update: Assignments page — New assignment button refinement
+UPDATE: ASSET CATEGORIES PAGE — PREMIUM REDESIGN
+Target branch: cloudflare-deployment
 
-File to replace:
-frontend/src/pages/assignments/AssignmentsList.jsx
+Files included in this patch:
+1. frontend/src/pages/assets/CategoriesPage.jsx
+2. frontend/src/index.css
 
-Changes:
-- Removed the decorative diagonal arrow from the New assignment button.
-- Retained the plus icon as the sole action icon.
-- Centered the plus icon and label with consistent spacing.
-- Applied a stable minimum width so the button looks balanced and does not appear cramped.
-- Preserved the existing /assignments/new destination and all assignment workflows.
+What changed:
+- Reworked the Asset Categories page into a premium, theme-aware category workspace.
+- Added a branded inventory-taxonomy hero area with restrained decorative motion.
+- Added live summary metrics for total categories, parent categories, subcategories and category structure.
+- Added category search and filters for all categories, parent categories and subcategories.
+- Replaced the long flat list with expandable parent-category groups and visually nested subcategories.
+- Added Expand all and Collapse all controls.
+- Improved category row hierarchy, spacing, action affordances, hover states and responsive layouts.
+- Refined the create/edit form and parent-category selector.
+- Added a compact About categories explainer.
+- Preserved existing API endpoints and workflows for listing, creating, editing, adding recommended categories and deactivating categories.
+- Supports nested descendants in the category display and prevents selecting the edited category or its descendants as its own parent.
+- All new styling is scoped to .th-categories and theme variables so unrelated portal pages are not restyled.
+- Respects the user's reduced-motion accessibility setting.
+
+No database schema, D1 migration, Worker route, authentication or API changes are included.
+No changes to the public website are included.
 
 Deployment:
 1. Extract this ZIP at the project root.
-2. Replace the file at the exact path above.
-3. Commit the change to the cloudflare-deployment branch and allow Cloudflare Pages to deploy.
-4. Verify the Assignments page in both Light and Dark themes.
+2. Replace the two files at the exact paths listed above.
+3. Commit the changes to the cloudflare-deployment branch.
+4. Allow Cloudflare Pages to finish deploying.
+5. Verify the Asset Categories page in Light, Dark and Emerald themes.
+6. Test category search, parent/subcategory filters, expand/collapse, create, edit, recommended categories and deactivate actions.
 
-This is a frontend-only visual adjustment. No API, database, migration, or authentication changes are included.
+Important:
+- This is a frontend-only patch. It relies on the existing /api/categories endpoints and the existing category hierarchy fields (parentId, isActive and sortOrder).
+- Do not run a database migration for this patch.
+- Build verification could not be completed in this environment because the package registry dependency download did not complete. The source files were inspected against the existing frontend components and API contracts; run the normal Cloudflare Pages build after committing.
 
-All project notes are consolidated in this file. No separate README files are included.
+PREVIOUS UPDATE CONTEXT — ASSIGNMENTS BUTTON
+Target file: frontend/src/pages/assignments/AssignmentsList.jsx
+
+The New assignment button refinement removed the decorative diagonal arrow, retained the plus icon, centred the icon and label, and preserved the existing /assignments/new destination and assignment workflows. This change is already present in the supplied project ZIP and is not modified by the current Asset Categories patch.
+
+CONSOLIDATED REFERENCE NOTES
+============================
+
+The following notes were copied from the separate README files supplied in the source project. They are retained here so project guidance is consolidated in this file. Some staging/template notes may describe an earlier project state; check the current implementation and deployment configuration before relying on them.
+
+A. TRACEHUB CLOUDFLARE STAGING FOUNDATION
+Source: cloudflare/README-STAGING.md
+
+This folder was described as a staging foundation, not a completed migration of the Express API.
+
+Build the authoritative D1 schema:
+- The repository workflow .github/workflows/d1-schema-build.yml installs backend lockfile dependencies on a GitHub-hosted runner, runs the existing Sequelize schema exporter, and publishes cloudflare/migrations/0001_initial_schema.sql as the tracehub-d1-schema workflow artifact.
+- Run it from GitHub Actions using Run workflow on the cloudflare-deployment branch.
+- Review the artifact before applying it.
+
+Staging configuration items documented in that README:
+1. Create the staging D1 database and replace the placeholder database_id in wrangler.toml with its real ID.
+2. Set Worker secrets JWT_SECRET and RESEND_API_KEY.
+3. Set non-secret Worker vars EMAIL_FROM, CLIENT_URL and ALLOWED_ORIGINS to the actual sender and frontend origin(s).
+4. Review SQL migrations and apply them to the staging D1 database only.
+
+The README stated that the Worker then exposed health checks and /api/auth/* routes, that the D1 schema exporter was the authoritative source for the existing Sequelize business tables, and that 0002_auth_support.sql added Worker-specific session and rate-limit tables. It also stated that other Express API route groups had not yet been ported at that time. This is historical context only and may be superseded by later Worker routes and migrations already present in the current project.
+
+B. FRONTEND TEMPLATE NOTES
+Source: frontend/README.md
+
+The frontend uses React with Vite. The supplied template README described the official Vite React plugin options:
+- @vitejs/plugin-react (Oxc)
+- @vitejs/plugin-react-swc (SWC)
+
+It noted that React Compiler was not enabled in the template because of development/build performance impact, and pointed to the React Compiler installation documentation for enabling it. It also recommended considering TypeScript with type-aware lint rules for production applications. These are original template notes, not required steps for the current Asset Categories patch.
+
+C. HISTORICAL BLOG COMMENT SUBMISSION PATCH NOTE
+Source: frontend/src/pages/README.txt
+
+That note documented a comment submission payload refinement for:
+- Sending the hidden honeypot field as website.
+- Sending the form start timestamp as formStartedAt.
+- Showing an explicit pending-review confirmation in English, French or Spanish.
+- Resetting the honeypot and form timer after successful submission.
+
+It identified frontend/src/pages/BlogPostView.jsx as the target file and stated that the change required no Worker, migration, database or production-file changes. The expected behavior was that a new comment would be stored as pending by the staging Worker, remain hidden from the public comments list until approved by a Super Admin, and show the submitter a review-pending confirmation. This is retained as historical reference and is not part of the current patch.
+
+DOCUMENTATION PACKAGING RULE
+============================
+All README-derived information and update instructions are consolidated in this file. Do not add separate README files to future update ZIPs. Future update ZIPs should contain only the changed project files and this CONSOLIDATED-TEXT-NOTES.txt file.
