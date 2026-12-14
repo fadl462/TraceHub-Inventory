@@ -1756,3 +1756,25 @@ Files changed:
 No API, database, migration, authentication, or environment changes.
 No standalone README file is included; all documentation is consolidated
 in this file.
+
+
+============================================================
+DASHBOARD SCAN ASSET BUTTON CONTRAST FIX — 14 DEC 2026
+============================================================
+
+The “Scan asset” action in the Command Dashboard heading row now uses
+explicit high-contrast colors instead of theme-dependent surface/text
+variables. It has a white background, dark navy text and icon, a visible
+slate border, and clear hover/focus states. This prevents the label and
+scan icon from becoming nearly invisible in either Dark or Light mode.
+
+Only the Scan asset button styling was changed. Its /scan destination,
+position, dimensions, and behavior remain unchanged. The Add asset button,
+welcome/AI insights panel, radar animation, and public website are unchanged.
+
+File changed:
+- frontend/src/pages/Dashboard.jsx
+
+No API, database, migration, authentication, or environment changes.
+All documentation remains in this CONSOLIDATED-TEXT-NOTES.txt file; no
+separate README files are included.
