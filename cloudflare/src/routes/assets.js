@@ -298,6 +298,13 @@ async function createAsset(request, env, user) {
   const id = crypto.randomUUID();
   const price = body.purchasePrice === "" || body.purchasePrice == null ? null : Number(body.purchasePrice);
   if (price !== null && (!Number.isFinite(price) || price < 0)) return json({ error: "Purchase price must be valid" }, 400);
+  const gpsLat = body.gpsLat === "" || body.gpsLat == null ? null : Number(body.gpsLat);
+  const gpsLng = body.gpsLng === "" || body.gpsLng == null ? null : Number(body.gpsLng);
+  if ((gpsLat === null) !== (gpsLng === null)
+    || (gpsLat !== null && (!Number.isFinite(gpsLat) || gpsLat < -90 || gpsLat > 90))
+    || (gpsLng !== null && (!Number.isFinite(gpsLng) || gpsLng < -180 || gpsLng > 180))) {
+    return json({ error: "Choose a valid mapped location so both GPS coordinates can be saved." }, 400);
+  }
   const rawYear = body.manufactureYear === "" || body.manufactureYear == null ? null : Number(body.manufactureYear);
   const manufactureYear = Number.isFinite(rawYear) ? rawYear : null;
   const life = Math.max(0.1, Number(profile?.usefulLifeYears) || 5);
@@ -312,7 +319,8 @@ async function createAsset(request, env, user) {
     brand: body.brand || null, model: body.model || null, color: body.color || null,
     manufactureYear, purchaseDate: body.purchaseDate || null, purchasePrice: price, currency: "USD",
     condition: body.condition || "good", currentLocationId: body.currentLocationId || null,
-    freeTextLocation: body.freeTextLocation || null, supplier: body.supplier || null,
+    freeTextLocation: String(body.freeTextLocation || "").trim() || null,
+    gpsLat, gpsLng, supplier: body.supplier || null,
     warrantyExpiry: body.warrantyExpiry || null, depreciationMethod: body.depreciationMethod || "straight_line",
     unitsProductionCapacity: body.unitsProductionCapacity || null, customDepreciationFormula: body.customDepreciationFormula || null,
     hoursUsed: body.hoursUsed || 0, usageIntensity: body.usageIntensity || "normal", maintenanceCount: body.maintenanceCount || 0,

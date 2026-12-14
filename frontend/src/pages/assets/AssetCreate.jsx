@@ -6,6 +6,7 @@ import { Sparkles, ChevronDown, ChevronUp, ImagePlus, X, LoaderCircle, CheckCirc
 import client from '../../api/client';
 import { Card, Button, Input, Select } from '../../components/ui';
 import { COLOR_NAMES } from '../../utils/colorList';
+import GoogleLocationField from '../../components/GoogleLocationField';
 
 const ASSET_CREATE_DRAFT_KEY = 'tracehub:asset-create:draft:v1';
 
@@ -125,7 +126,7 @@ export default function AssetCreate() {
   const [form, setForm] = useState(() => ({
     name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
     manufactureYear: '', purchaseDate: '', purchasePrice: '', condition: 'good',
-    currentLocationId: '', freeTextLocation: '', description: '', supplier: '',
+    currentLocationId: '', freeTextLocation: '', gpsLat: '', gpsLng: '', description: '', supplier: '',
     // Intelligence Engine inputs - all optional, drive the health/failure/disposal scores
     depreciationMethod: 'straight_line', warrantyExpiry: '', currentMarketValue: '', currentReplacementCost: '',
     unitsProductionCapacity: '', customDepreciationFormula: '',
@@ -387,7 +388,7 @@ export default function AssetCreate() {
       setForm({
         name: '', categoryId: '', brand: '', model: '', color: '', serialNumber: '',
         manufactureYear: '', purchaseDate: '', purchasePrice: '', condition: 'good',
-        currentLocationId: '', freeTextLocation: '', description: '', supplier: '',
+        currentLocationId: '', freeTextLocation: '', gpsLat: '', gpsLng: '', description: '', supplier: '',
         depreciationMethod: 'straight_line', warrantyExpiry: '', currentMarketValue: '', currentReplacementCost: '',
         unitsProductionCapacity: '', customDepreciationFormula: '', hoursUsed: '', maintenanceCount: '',
         repairCount: '', failureCount: '', inspectionScore: '', lastMaintenanceDate: '',
@@ -676,14 +677,33 @@ export default function AssetCreate() {
             </div>
           )}
 
-          <Select label={t('assetCreate.currentLocationLabel')} value={form.currentLocationId} onChange={(e) => setForm({ ...form, currentLocationId: e.target.value })}>
-            <option value="">{t('assetCreate.noFixedCheckpoint')}</option>
-            {locations.map((l) => <option key={l.id} value={l.id}>{getHierarchyLabel(l, locations)}</option>)}
-          </Select>
-
-          {locations.length === 0 && (
-            <Input label={t('assetCreate.freeTextLocationLabel')} value={form.freeTextLocation} onChange={(e) => setForm({ ...form, freeTextLocation: e.target.value })} />
-          )}
+          <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50/30 p-4">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Where is this asset currently located?</h3>
+              <p className="mt-0.5 text-xs text-ink/55">Search for a company, branch, landmark or street address. TraceHub will save the selected place and its GPS coordinates with this asset.</p>
+            </div>
+            <GoogleLocationField
+              value={form.freeTextLocation}
+              latitude={form.gpsLat}
+              longitude={form.gpsLng}
+              onChange={(place) => setForm((current) => ({
+                ...current,
+                freeTextLocation: place.address,
+                gpsLat: place.latitude === '' || place.latitude == null ? '' : String(place.latitude),
+                gpsLng: place.longitude === '' || place.longitude == null ? '' : String(place.longitude),
+              }))}
+            />
+            <details className="pt-1">
+              <summary className="cursor-pointer text-xs font-semibold text-link">Link to a managed checkpoint (optional)</summary>
+              <div className="mt-3">
+                <Select label="Managed checkpoint" value={form.currentLocationId} onChange={(e) => setForm({ ...form, currentLocationId: e.target.value })}>
+                  <option value="">No managed checkpoint</option>
+                  {locations.map((l) => <option key={l.id} value={l.id}>{getHierarchyLabel(l, locations)}</option>)}
+                </Select>
+                <p className="mt-1.5 text-xs text-ink/50">Use this only when the asset belongs to a registered warehouse, branch or operational checkpoint.</p>
+              </div>
+            </details>
+          </div>
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-ink/80">Description</span>

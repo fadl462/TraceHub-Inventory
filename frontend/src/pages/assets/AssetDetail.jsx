@@ -6,6 +6,7 @@ import { Download, Archive, UserPlus, MapPin, Sparkles, Clock, Activity, AlertTr
 import client from '../../api/client';
 import { Card, Button, Badge, statusTone, Spinner } from '../../components/ui';
 import { formatMoney } from '../../utils/formatMoney';
+import GoogleLocationField from '../../components/GoogleLocationField';
 
 const TIMELINE_ICONS = {
   purchased: ShoppingCart,
@@ -151,8 +152,21 @@ export default function AssetDetail() {
             <Detail label="Repair records" value={asset.repairCount ?? 0} />
             <Detail label="Maintenance cost" value={asset.maintenanceCostTotal != null ? `${asset.currency || 'USD'} ${formatMoney(asset.maintenanceCostTotal)}` : '—'} />
             <Detail label="Repair cost" value={asset.repairCostTotal != null ? `${asset.currency || 'USD'} ${formatMoney(asset.repairCostTotal)}` : '—'} />
-            <Detail label="Location" value={asset.Location?.name || asset.freeTextLocation || '—'} />
+            <Detail label="Location" value={asset.freeTextLocation || asset.Location?.name || '—'} />
           </div>
+          {(asset.gpsLat != null && asset.gpsLng != null) && (
+            <div className="space-y-2 border-t border-primary-100 pt-5">
+              <h4 className="text-sm font-semibold text-ink">Mapped asset location</h4>
+              <GoogleLocationField
+                value={asset.freeTextLocation || asset.Location?.address || asset.Location?.name || ''}
+                latitude={asset.gpsLat}
+                longitude={asset.gpsLng}
+                readOnly
+                compact
+              />
+            </div>
+          )}
+
           {asset.description && (
             <div>
               <p className="text-xs uppercase tracking-wide text-ink/40 mb-1">Description</p>
