@@ -1729,3 +1729,30 @@ Changes:
 
 No other dashboard logic or navigation destinations were changed.
 All project notes remain consolidated in this single file.
+
+
+============================================================
+DASHBOARD RADAR CONTAINMENT REFINEMENT — 14 DEC 2026
+============================================================
+
+The compact radar on the dashboard welcome banner is now constrained to
+a 164px square, down from responsive widths of 190px, 220px, and 240px.
+This reduces the displayed outer-ring diameter so all three concentric
+rings and their moving signals remain fully inside the banner stripe,
+with visible clearance above and below.
+
+The public website radar is unchanged: its component sizing, three rings,
+three moving signals per ring, mixed clockwise/anti-clockwise movement,
+sweep animation, glow, and sample labels are preserved. The dashboard
+continues to use the compact radar with labels hidden.
+
+The Scan asset and Add asset buttons remain in the top-right dashboard
+heading row. View priority items remains inside the welcome panel.
+
+Files changed:
+- frontend/src/pages/Dashboard.jsx
+- CONSOLIDATED-TEXT-NOTES.txt
+
+No API, database, migration, authentication, or environment changes.
+No standalone README file is included; all documentation is consolidated
+in this file.

@@ -50,7 +50,7 @@ function WelcomeInsightBanner({ overview }) {
     <section className="th-dashboard-hero relative isolate overflow-hidden rounded-2xl border border-white/10 px-5 py-5 sm:px-7 sm:py-6 text-white">
       <div className="th-dashboard-hero-glow" aria-hidden="true" />
       <div className="th-dashboard-hero-grid" aria-hidden="true" />
-      <div className="pointer-events-none absolute right-[5%] top-1/2 z-0 w-[190px] -translate-y-1/2 opacity-75 sm:w-[220px] lg:w-[240px]" aria-hidden="true">
+      <div className="pointer-events-none absolute right-[5%] top-1/2 z-0 w-[164px] -translate-y-1/2 opacity-75" aria-hidden="true">
         <RadarLocateVisual compact />
       </div>
       <div className="relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
