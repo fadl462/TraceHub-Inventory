@@ -1709,3 +1709,23 @@ only documentation file in the ZIP.
 Deployment: extract at the repository root, preserve folder paths, replace
 the component, commit to cloudflare-deployment, and allow the Pages build
 to complete. Verify the public homepage and compact dashboard radar.
+
+
+============================================================
+DASHBOARD ACTION BUTTON POSITION RESTORATION — 14 DEC 2026
+============================================================
+
+File updated:
+- frontend/src/pages/Dashboard.jsx
+
+Changes:
+- Returned “Scan asset” and “Add asset” to the top-right of the
+  Command Dashboard heading row, matching their original placement.
+- Removed those two actions from the welcome/AI insights panel so
+  they no longer overlap or compete visually with the radar.
+- Kept “View priority items” inside the welcome panel.
+- Preserved the radar visual, its animation, and the existing AI
+  insights content and behavior.
+
+No other dashboard logic or navigation destinations were changed.
+All project notes remain consolidated in this single file.
