@@ -22,11 +22,11 @@ const SWEEP_BASE_ANGLE = -71.8;
 const HALF_BEAM_DEG = 15; // matches the wedge's real half-width (~18.2deg), slightly tighter so the glow reads as precise
 const FADE_SECONDS = 1.3; // how long a label lingers after being scanned
 
-const RING_RADII = [18, 32, 46];
+const RING_RADII = [15, 27, 39];
 const RING_DIRECTIONS = [
-  [8, -6.5, 5.2, -7.5, 6, -4.8],
-  [-6.8, 5.6, -8.2, 6.4, -5.2, 7.1],
-  [5.4, -7.2, 6.6, -5.8, 8.1, -6.2],
+  [8, -6.5, 5.2],
+  [-6.8, 5.6, -8.2],
+  [5.4, -7.2, 6.6],
 ];
 const SAMPLE_LABELS = [
   { label: 'Dell Latitude 5420', sub: 'Accra HQ' },
@@ -36,18 +36,18 @@ const SAMPLE_LABELS = [
   { label: 'Server Rack 05', sub: 'Data Room' },
 ];
 
-// Three radar rings, each carrying six independently moving sample signals.
-// Direction alternates so clockwise and anti-clockwise movement is visible.
+// Three compact radar rings, each carrying exactly three independently moving sample signals.
+// Signals are evenly spaced at 120-degree intervals; each ring mixes both directions.
 const ASSETS = RING_RADII.flatMap((radius, ringIndex) =>
-  Array.from({ length: 6 }, (_, pointIndex) => {
-    const sampleIndex = ringIndex * 6 + pointIndex;
+  Array.from({ length: 3 }, (_, pointIndex) => {
+    const sampleIndex = ringIndex * 3 + pointIndex;
     const sample = SAMPLE_LABELS[sampleIndex] || {};
     return {
       id: `ring-${ringIndex + 1}-asset-${pointIndex + 1}`,
       label: sample.label || '',
       sub: sample.sub || '',
       radius,
-      angle0: pointIndex * 60 + ringIndex * 13,
+      angle0: pointIndex * 120 + ringIndex * 13,
       degPerSec: RING_DIRECTIONS[ringIndex][pointIndex],
     };
   })
@@ -109,18 +109,18 @@ export default function RadarLocateVisual({ compact = false }) {
   const { sweepDeg, assets } = stateRef.current;
 
   return (
-    <div className="relative w-full aspect-square max-w-[460px] mx-auto select-none">
+    <div className="relative w-full aspect-square max-w-[380px] mx-auto select-none">
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_60px_rgba(77,163,255,0.25)]">
-        <circle cx="50" cy="50" r="46" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.16" fill="none" />
-        <circle cx="50" cy="50" r="32" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.19" fill="none" />
-        <circle cx="50" cy="50" r="18" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.23" fill="none" />
+        <circle cx="50" cy="50" r="39" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.16" fill="none" />
+        <circle cx="50" cy="50" r="27" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.19" fill="none" />
+        <circle cx="50" cy="50" r="15" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.23" fill="none" />
 
         <g style={{ transform: `rotate(${sweepDeg}deg)`, transformOrigin: '50px 50px' }}>
-          <path d="M 50 50 L 50 2 A 48 48 0 0 1 78 12 Z" fill="url(#sweepGrad)" />
+          <path d="M 50 50 L 50 9 A 41 41 0 0 1 74 16 Z" fill="url(#sweepGrad)" />
         </g>
 
         <defs>
-          <linearGradient id="sweepGrad" x1="50" y1="50" x2="78" y2="12" gradientUnits="userSpaceOnUse">
+          <linearGradient id="sweepGrad" x1="50" y1="50" x2="74" y2="16" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor="#4792CF" stopOpacity="0.55" />
             <stop offset="1" stopColor="#4792CF" stopOpacity="0" />
           </linearGradient>

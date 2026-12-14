@@ -1672,3 +1672,40 @@ Deployment: extract at the repository root, preserve folder paths, replace
 the component, commit to cloudflare-deployment, and allow the Pages build
 to complete. Verify both the dashboard banner and public homepage after
 deployment, including the three rings and six points per ring.
+
+
+DASHBOARD + PUBLIC RADAR REFINEMENT — v3
+
+The radar remains at exactly three concentric tracking rings, with exactly
+four independently moving sample asset signals on each ring (12 signals
+in total). Each ring includes both clockwise and anti-clockwise movement.
+Signals are evenly distributed around each ring at 90-degree intervals;
+their movement speeds remain varied. The radar sweep and signal illumination
+are retained. The public radar keeps its five named sample labels to avoid
+visual clutter; the compact dashboard radar keeps labels hidden.
+
+Files changed: frontend/src/components/landing/RadarLocateVisual.jsx.
+No API, database, migration, authentication, or environment changes.
+
+
+============================================================
+DASHBOARD + PUBLIC RADAR REFINEMENT — v4
+============================================================
+The radar now has exactly three moving sample signals on each of its three
+concentric rings (nine signals total). Signals are spaced evenly at 120-degree
+intervals, and every ring includes clockwise and anti-clockwise movement.
+
+The ring radii have been reduced from 18/32/46 to 15/27/39 within the SVG
+viewBox, and the visual maximum width has been reduced from 460px to 380px.
+This gives the outer ring more breathing room so all three circles remain
+fully visible instead of appearing oversized or clipped. The sweep, glow,
+and asset-hit illumination remain in place.
+
+Files changed: frontend/src/components/landing/RadarLocateVisual.jsx.
+No API, database, migration, authentication, or environment changes.
+No standalone README is included; this consolidated notes file is the
+only documentation file in the ZIP.
+
+Deployment: extract at the repository root, preserve folder paths, replace
+the component, commit to cloudflare-deployment, and allow the Pages build
+to complete. Verify the public homepage and compact dashboard radar.
