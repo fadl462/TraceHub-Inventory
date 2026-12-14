@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import {
   Plus, ClipboardList, RotateCcw, CheckCircle2, Circle, Mail,
   Search, AlertTriangle,
-  Package, ArrowUpRight, SlidersHorizontal, UserRound, Wallet, Pencil,
+  Package, SlidersHorizontal, UserRound, Wallet, Pencil,
 } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Badge, statusTone, EmptyState, Spinner, Select } from '../../components/ui';
@@ -125,8 +125,9 @@ export default function AssignmentsList() {
             <p className="mt-2 max-w-xl text-sm leading-6 text-ink/60">{t('assignments.subtitle')}</p>
           </div>
           <Link to="/assignments/new" className="shrink-0">
-            <Button className="h-11 rounded-xl px-5 shadow-md shadow-primary/20">
-              <Plus size={17} /> {t('assignments.newAssignment')} <ArrowUpRight size={15} className="ml-0.5 opacity-80" />
+            <Button className="inline-flex h-11 min-w-[196px] items-center justify-center gap-2 rounded-xl px-5 shadow-md shadow-primary/20">
+              <Plus size={17} />
+              <span>{t('assignments.newAssignment')}</span>
             </Button>
           </Link>
         </div>
