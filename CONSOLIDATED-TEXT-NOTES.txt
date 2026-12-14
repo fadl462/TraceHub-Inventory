@@ -90,3 +90,8 @@ It identified frontend/src/pages/BlogPostView.jsx as the target file and stated 
 DOCUMENTATION PACKAGING RULE
 ============================
 All README-derived information and update instructions are consolidated in this file. Do not add separate README files to future update ZIPs. Future update ZIPs should contain only the changed project files and this CONSOLIDATED-TEXT-NOTES.txt file.
+
+
+BLANK PAGE HOTFIX — 14 DECEMBER 2026
+Root cause identified: CategoriesPage.jsx rendered the Tags icon in the category metrics but omitted Tags from its lucide-react imports. This caused a runtime ReferenceError when the page rendered, resulting in a blank page. The import has been corrected. No API, database, category records, or migrations were changed.
+Validation note: A production build could not be run in this environment because the frontend dependencies are not installed (the vite executable is unavailable). Run the normal Cloudflare Pages build after committing the patch.

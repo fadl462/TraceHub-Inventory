@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import {
   Plus, Pencil, Archive, Layers3, RefreshCw, Search, ChevronDown,
   ChevronRight, FolderTree, Package, Boxes, Sparkles, FolderPlus,
-  CircleHelp, X, Check
+  CircleHelp, X, Check, Tags
 } from 'lucide-react';
 import client from '../../api/client';
 import { Card, Button, Input, Spinner } from '../../components/ui';
