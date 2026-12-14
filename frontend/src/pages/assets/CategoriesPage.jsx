@@ -166,11 +166,6 @@ export default function CategoriesPage() {
               <Plus size={16} /> New category
             </Button>
           </div>
-          <div className="th-categories-hero-mark" aria-hidden="true">
-            <div className="th-categories-mark-ring ring-one" />
-            <div className="th-categories-mark-ring ring-two" />
-            <div className="th-categories-mark-core"><Layers3 size={26} /></div>
-          </div>
         </div>
       </section>
 
