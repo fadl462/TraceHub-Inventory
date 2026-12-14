@@ -6,7 +6,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap } from 're
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import client from '../../api/client';
-import { Card, Button, Input, EmptyState, Spinner } from '../../components/ui';
+import { Card, Button, Input, EmptyState, Spinner, Badge } from '../../components/ui';
 
 // Leaflet's default marker icon paths don't resolve correctly through
 // bundlers (Vite/webpack rewrite asset URLs) - point them at a CDN instead

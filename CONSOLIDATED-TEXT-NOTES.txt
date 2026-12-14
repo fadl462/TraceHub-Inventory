@@ -165,3 +165,9 @@ Deployment:
 
 DOCUMENTATION PACKAGING RULE (RECONFIRMED)
 All README-derived information and update instructions must remain in CONSOLIDATED-TEXT-NOTES.txt. Do not include separate README files in future update ZIPs. Update ZIPs should contain only the changed project files and CONSOLIDATED-TEXT-NOTES.txt.
+
+
+LOCATION PAGE BLANK-SCREEN HOTFIX
+- Added the missing Badge import from ../../components/ui.
+- The redesigned empty-state preview rendered <Badge tone="info">Preview</Badge> without importing Badge. When the account had no saved locations, this caused a ReferenceError and blank page.
+- No API, database, migration, or existing location data changes.
