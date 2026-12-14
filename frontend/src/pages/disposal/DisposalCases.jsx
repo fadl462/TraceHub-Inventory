@@ -137,10 +137,8 @@ export default function DisposalCases() {
   return (
     <div className="space-y-5 pb-3">
       <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#102b50] via-[#174477] to-[#10233f] p-5 text-white shadow-[0_14px_35px_rgba(15,39,72,.16)] sm:p-7">
-        <div className="pointer-events-none absolute -right-12 -top-28 h-72 w-72 rounded-full border border-white/[.08]" />
-        <div className="pointer-events-none absolute right-5 -top-16 h-56 w-56 rounded-full border border-emerald-300/[.15]" />
-        <div className="pointer-events-none absolute right-16 top-8 h-36 w-36 rounded-full border border-emerald-300/[.14]" />
-        <div className="pointer-events-none absolute right-[6.8rem] top-[4.4rem] h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_18px_5px_rgba(110,231,183,.45)] animate-pulse" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[36%] bg-gradient-to-l from-white/[.055] via-white/[.02] to-transparent" />
+        <div className="pointer-events-none absolute right-[34%] top-7 bottom-7 w-px bg-gradient-to-b from-transparent via-white/[.10] to-transparent" />
         <div className="relative flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.17em] text-blue-100">
