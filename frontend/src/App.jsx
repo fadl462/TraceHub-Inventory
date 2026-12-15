@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { Component, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -71,6 +71,32 @@ function RouteFallback() {
   return <div className="min-h-screen flex items-center justify-center"><Spinner size={32} /></div>;
 }
 
+// Keep a failed lazy-loaded admin page from blanking the entire portal.
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-900" role="alert">
+          <h2 className="font-semibold">This page could not be displayed</h2>
+          <p className="mt-2 text-sm">The company page encountered a loading or rendering error. The rest of the admin portal should remain available.</p>
+          <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg bg-white/70 p-3 text-xs">{String(this.state.error?.message || this.state.error)}</pre>
+          <button type="button" className="mt-4 rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => window.location.reload()}>Reload page</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 /**
  * React Router doesn't reset scroll position on navigation by default - a
  * link clicked from partway down a page (e.g. "Try TraceHub today" near the
@@ -132,7 +158,7 @@ export default function App() {
           <Route path="/admin" element={<ProtectedRoute roles={['super_admin']}><SuperAdminLayout /></ProtectedRoute>}>
             <Route index element={<AdminOverview />} />
             <Route path="companies" element={<AdminCompanies />} />
-            <Route path="companies/:id" element={<CompanyDetail />} />
+            <Route path="companies/:id" element={<RouteErrorBoundary><CompanyDetail /></RouteErrorBoundary>} />
             <Route path="audit-log" element={<AuditLogPage />} />
             <Route path="content" element={<ContentEditor />} />
             <Route path="testimonials" element={<Testimonials />} />
