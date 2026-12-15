@@ -27,8 +27,9 @@ export default function Plans() {
   const save = async () => {
     setSaving(true);
     try {
-      if (draft.id) await client.patch(`/plans/${draft.id}`, draft);
-      else await client.post('/plans', draft);
+      const usdDraft = { ...draft, currency: 'USD' };
+      if (draft.id) await client.patch(`/plans/${draft.id}`, usdDraft);
+      else await client.post('/plans', usdDraft);
       toast.success('Plan saved');
       setDraft(null);
       load();

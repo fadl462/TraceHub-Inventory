@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 
+import { formatMoney } from '../../utils/formatMoney';
 /**
  * A genuinely working calculator, not a static mockup - uses the exact same
  * straight-line formula as the real Smart Depreciation Engine
@@ -53,11 +54,11 @@ export default function DepreciationCalculator() {
         <div className="bg-white rounded-xl border border-ink/5 p-4 font-mono text-sm flex flex-col justify-center">
           <div className="flex justify-between py-1.5 border-b border-ink/5">
             <span className="text-ink/50">{t('docArticle.calcAnnualDepreciation')}</span>
-            <span className="font-semibold text-ink">${annualDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="font-semibold text-ink">${formatMoney(annualDepreciation)}</span>
           </div>
           <div className="flex justify-between py-1.5 border-b border-ink/5">
             <span className="text-ink/50">{t('docArticle.calcCurrentValue')}</span>
-            <span className="font-bold text-accent-dark text-base">${currentValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="font-bold text-accent-dark text-base">${formatMoney(currentValue)}</span>
           </div>
           <div className="flex justify-between py-1.5">
             <span className="text-ink/50">{t('docArticle.calcPercentDepreciated')}</span>

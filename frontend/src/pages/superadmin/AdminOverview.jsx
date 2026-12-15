@@ -14,8 +14,9 @@ import { Card, Spinner, Button, EmptyState } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { exportToCsv } from '../../utils/exportCsv';
 import { exportToPdf } from '../../utils/exportPdf';
+import { formatMoney } from '../../utils/formatMoney';
 
-const PLAN_COLORS = ['#1A4D8F', '#4DA3FF', '#7ED957', '#8CC2FF', '#5CB93A'];
+const PLAN_COLORS = ['#3865B0', '#4792CF', '#6DC283', '#8CC2FF', '#4DAA70'];
 
 function TrendBadge({ value }) {
   if (value === null || value === undefined) {
@@ -40,7 +41,12 @@ function WelcomeInsightBanner() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    client.get('/super-admin/ai-insights').then(({ data }) => setInsight(data)).finally(() => setLoading(false));
+    let active = true;
+    client.get('/super-admin/ai-insights')
+      .then(({ data }) => { if (active) setInsight(data); })
+      .catch(() => { if (active) setInsight({ insight: 'Platform insights are temporarily unavailable.', configured: false }); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const hour = new Date().getHours();
@@ -96,24 +102,29 @@ function SystemHealthStrip({ health }) {
 export default function AdminOverview() {
   const [stats, setStats] = useState(null);
   const [granularity, setGranularity] = useState('monthly');
-  const [chartLoading, setChartLoading] = useState(false);
+  const [chartLoading, setChartLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const loadStats = (g) => {
     setChartLoading(true);
+    setLoadError('');
     client.get('/super-admin/dashboard', { params: { granularity: g } })
       .then(({ data }) => setStats(data))
+      .catch((error) => setLoadError(error.response?.data?.error || 'Unable to load the platform overview. Please try again.'))
       .finally(() => setChartLoading(false));
   };
 
   useEffect(() => { loadStats(granularity); }, [granularity]);
 
-  if (!stats) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (!stats && chartLoading) return <div className="flex justify-center py-20"><Spinner size={28} /></div>;
+  if (!stats && loadError) return <div className="max-w-2xl rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"><p className="font-semibold">Platform overview could not be loaded</p><p className="mt-1">{loadError}</p><button type="button" onClick={() => loadStats(granularity)} className="mt-3 rounded-lg bg-red-700 px-3 py-2 font-medium text-white">Try again</button></div>;
+  if (!stats) return null;
 
   const cards = [
     { icon: Building2, label: 'Total companies', value: stats.totalCompanies, sub: `${stats.activeCompanies} active · ${stats.trialCompanies} trialing`, to: '/admin/companies', trend: stats.trends.companies },
     { icon: Boxes, label: 'Total assets tracked', value: stats.totalAssets, sub: `${stats.assignedCount} assigned · ${stats.availableCount} available`, to: '/admin/companies', trend: stats.trends.assets },
     { icon: Users, label: 'Total users', value: stats.totalUsers, to: '/admin/companies', trend: stats.trends.users },
-    { icon: DollarSign, label: 'Total revenue', value: `USD ${Number(stats.revenueTotal).toLocaleString()}`, sub: `${stats.activeSubs} active subs · ${stats.pastDueSubs} past due`, to: '/admin/plans', trend: stats.trends.revenue },
+    { icon: DollarSign, label: 'Total revenue', value: `USD ${formatMoney(stats.revenueTotal)}`, sub: `${stats.activeSubs} active subs · ${stats.pastDueSubs} past due`, to: '/admin/plans', trend: stats.trends.revenue },
   ];
 
   const exportAuditLog = () => {
@@ -204,8 +215,8 @@ export default function AdminOverview() {
             <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#2C2C2C99' }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 12, fill: '#2C2C2C99' }} axisLine={false} tickLine={false} allowDecimals={false} />
             <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #EAF1FA', fontSize: 13 }} />
-            <Line type="monotone" dataKey="registered" name="Registered" stroke="#1A4D8F" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={!chartLoading} />
-            <Line type="monotone" dataKey="disposed" name="Disposed" stroke="#7ED957" strokeWidth={2.5} dot={{ r: 3 }} strokeDasharray="4 3" isAnimationActive={!chartLoading} />
+            <Line type="monotone" dataKey="registered" name="Registered" stroke="#3865B0" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={!chartLoading} />
+            <Line type="monotone" dataKey="disposed" name="Disposed" stroke="#6DC283" strokeWidth={2.5} dot={{ r: 3 }} strokeDasharray="4 3" isAnimationActive={!chartLoading} />
           </LineChart>
         </ResponsiveContainer>
         <p className="sr-only">
@@ -225,7 +236,7 @@ export default function AdminOverview() {
                   <Pie data={stats.revenueByPlan} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={2}>
                     {stats.revenueByPlan.map((entry, i) => <Cell key={entry.name} fill={PLAN_COLORS[i % PLAN_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(v) => `$${Number(v).toLocaleString()}`} contentStyle={{ borderRadius: 10, border: '1px solid #EAF1FA', fontSize: 13 }} />
+                  <Tooltip formatter={(v) => `$${formatMoney(v)}`} contentStyle={{ borderRadius: 10, border: '1px solid #EAF1FA', fontSize: 13 }} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2 justify-center">

@@ -12,19 +12,19 @@ export default function ScanIllustration() {
 
       {/* QR tag on the crate */}
       <g transform="translate(65, 216)">
-        <rect width="54" height="54" rx="6" fill="white" stroke="#1A4D8F" strokeWidth="2" />
+        <rect width="54" height="54" rx="6" fill="white" stroke="#3865B0" strokeWidth="2" />
         {[[6,6],[24,6],[42,6],[6,24],[15,15],[33,24],[6,42],[24,42],[42,42],[15,33]].map(([x,y], i) => (
-          <rect key={i} x={x} y={y} width="6" height="6" fill="#1A4D8F" />
+          <rect key={i} x={x} y={y} width="6" height="6" fill="#3865B0" />
         ))}
       </g>
 
       {/* Phone */}
       <g transform="translate(150, 40)">
-        <rect x="0" y="0" width="120" height="220" rx="20" fill="#0A1F3A" />
+        <rect x="0" y="0" width="120" height="220" rx="20" fill="#17345F" />
         <rect x="8" y="12" width="104" height="188" rx="10" fill="#F4F7FA" />
 
         {/* viewfinder brackets */}
-        <g stroke="#4DA3FF" strokeWidth="3" fill="none" strokeLinecap="round">
+        <g stroke="#4792CF" strokeWidth="3" fill="none" strokeLinecap="round">
           <path d="M 24 40 L 24 28 L 36 28" />
           <path d="M 96 40 L 96 28 L 84 28" />
           <path d="M 24 160 L 24 172 L 36 172" />
@@ -32,18 +32,18 @@ export default function ScanIllustration() {
         </g>
 
         {/* scanning beam, animated */}
-        <rect x="24" y="40" width="72" height="4" rx="2" fill="#4DA3FF">
+        <rect x="24" y="40" width="72" height="4" rx="2" fill="#4792CF">
           <animate attributeName="y" values="40;158;40" dur="2.6s" repeatCount="indefinite" />
           <animate attributeName="opacity" values="1;0.4;1" dur="2.6s" repeatCount="indefinite" />
         </rect>
 
-        <circle cx="60" cy="100" r="4" fill="#7ED957">
+        <circle cx="60" cy="100" r="4" fill="#6DC283">
           <animate attributeName="opacity" values="0;0;1;1;0" dur="2.6s" repeatCount="indefinite" />
         </circle>
       </g>
 
       {/* connecting scan line from phone to crate tag */}
-      <path d="M 175 200 Q 140 210 118 236" stroke="#7ED957" strokeWidth="2" strokeDasharray="4 4" fill="none" opacity="0.6" />
+      <path d="M 175 200 Q 140 210 118 236" stroke="#6DC283" strokeWidth="2" strokeDasharray="4 4" fill="none" opacity="0.6" />
     </svg>
   );
 }

@@ -15,11 +15,12 @@ async function updateMyCompany(req, res, next) {
     if (!company) return res.status(404).json({ error: 'Company not found' });
     const before = company.toJSON();
 
-    const { name, industry, logoUrl, currency, timezone, settings } = req.body;
+    const { name, industry, logoUrl, timezone, settings } = req.body;
     if (name !== undefined) company.name = name;
     if (industry !== undefined) company.industry = industry;
     if (logoUrl !== undefined) company.logoUrl = logoUrl;
-    if (currency !== undefined) company.currency = currency;
+    // TraceHub is USD-only. Ignore client-supplied currency values.
+    company.currency = 'USD';
     if (timezone !== undefined) company.timezone = timezone;
     if (settings !== undefined) company.settings = { ...company.settings, ...settings };
 

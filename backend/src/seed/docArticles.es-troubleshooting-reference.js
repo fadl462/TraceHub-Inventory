@@ -76,13 +76,12 @@ const spanishTroubleshootingReference = [
     slug: 'faq-supported-currencies',
     locale: 'es',
     category: 'Solución de problemas y FAQ', categorySortOrder: 10, sortOrder: 4,
-    excerpt: 'USD es el estándar; la conversión GHS está activa; se planean más.',
+    excerpt: 'USD es la única moneda admitida en TraceHub Inventory.',
     bodyHtml: `
-      <p>El precio de compra siempre se almacena en USD en toda la plataforma, para informes y
-      comparaciones consistentes. Si pagó en cedis ghaneses (GHS), use el asistente de conversión de
-      moneda integrado en el formulario de agregar/editar activo para convertir automáticamente su
-      monto local a USD. La conversión de yuan chino, euro, y libra esterlina está planeada pero aún
-      no activa \u2014 se muestra como «próximamente» en el selector de moneda.</p>
+      <p>USD es la única moneda admitida en TraceHub Inventory. Introduzca todos los valores de
+      activos, tarifas de alquiler, ingresos por disposición y registros financieros en dólares
+      estadounidenses. Si un documento de origen utiliza otra moneda, conviértala según el tipo
+      contable aprobado por su organización antes de introducirla; TraceHub no realiza conversiones.</p>
     `,
   },
   {

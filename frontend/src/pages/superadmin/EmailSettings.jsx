@@ -7,12 +7,10 @@ export default function EmailSettings() {
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [testEmail, setTestEmail] = useState('');
-  const [testing, setTesting] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    client.get('/platform-settings/smtp').then(({ data }) => setForm({ ...data, smtpPassword: '' })).finally(() => setLoading(false));
-  }, []);
+  const load = () => { setLoading(true); setLoadError(''); client.get('/platform-settings/smtp').then(({ data }) => setForm({ ...data, smtpPassword: '' })).catch((err) => setLoadError(err.response?.data?.error || 'Could not load SMTP settings.')).finally(() => setLoading(false)); };
+  useEffect(() => { load(); }, []);
 
   const save = async () => {
     setSaving(true);
@@ -26,18 +24,8 @@ export default function EmailSettings() {
     } finally { setSaving(false); }
   };
 
-  const sendTest = async () => {
-    if (!testEmail) return;
-    setTesting(true);
-    try {
-      await client.post('/platform-settings/smtp/test', { toEmail: testEmail });
-      toast.success(`Test email sent to ${testEmail}`);
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Test email failed');
-    } finally { setTesting(false); }
-  };
-
-  if (loading || !form) return <div className="flex justify-center py-16"><Spinner size={28} /></div>;
+  if (loading) return <div className="flex justify-center py-16"><Spinner size={28} /></div>;
+  if (loadError || !form) return <Card className="p-6 space-y-3"><p className="text-sm text-red-600">{loadError || 'No settings were returned by the server.'}</p><Button variant="outline" onClick={load}>Retry loading</Button></Card>;
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -71,13 +59,9 @@ export default function EmailSettings() {
         </div>
       </Card>
 
-      <Card className="p-6 space-y-4">
-        <h2 className="font-semibold text-ink">Send a test email</h2>
-        <div className="flex gap-3">
-          <Input placeholder="you@example.com" value={testEmail} onChange={(e) => setTestEmail(e.target.value)} className="flex-1" />
-          <Button onClick={sendTest} disabled={testing || !testEmail} variant="outline">{testing ? 'Sending...' : 'Send test'}</Button>
-        </div>
-        <p className="text-xs text-ink/45">Uses whatever SMTP settings are currently saved — save your changes above first if you’ve edited them.</p>
+      <Card className="p-5 space-y-1">
+        <h2 className="font-semibold text-ink">Email delivery test</h2>
+        <p className="text-xs text-ink/55">SMTP settings can be saved here. Test-message delivery will be enabled after the SMTP transport is connected to the Cloudflare Worker.</p>
       </Card>
     </div>
   );

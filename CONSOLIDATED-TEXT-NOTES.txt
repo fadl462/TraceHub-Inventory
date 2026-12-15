@@ -1,0 +1,173 @@
+TRACEHUB — CONSOLIDATED TEXT NOTES
+===================================
+
+UPDATE: ASSET CATEGORIES PAGE — PREMIUM REDESIGN
+Target branch: cloudflare-deployment
+
+Files included in this patch:
+1. frontend/src/pages/assets/CategoriesPage.jsx
+2. frontend/src/index.css
+
+What changed:
+- Reworked the Asset Categories page into a premium, theme-aware category workspace.
+- Added a branded inventory-taxonomy hero area with restrained decorative motion.
+- Added live summary metrics for total categories, parent categories, subcategories and category structure.
+- Added category search and filters for all categories, parent categories and subcategories.
+- Replaced the long flat list with expandable parent-category groups and visually nested subcategories.
+- Added Expand all and Collapse all controls.
+- Improved category row hierarchy, spacing, action affordances, hover states and responsive layouts.
+- Refined the create/edit form and parent-category selector.
+- Added a compact About categories explainer.
+- Preserved existing API endpoints and workflows for listing, creating, editing, adding recommended categories and deactivating categories.
+- Supports nested descendants in the category display and prevents selecting the edited category or its descendants as its own parent.
+- All new styling is scoped to .th-categories and theme variables so unrelated portal pages are not restyled.
+- Respects the user's reduced-motion accessibility setting.
+
+No database schema, D1 migration, Worker route, authentication or API changes are included.
+No changes to the public website are included.
+
+Deployment:
+1. Extract this ZIP at the project root.
+2. Replace the two files at the exact paths listed above.
+3. Commit the changes to the cloudflare-deployment branch.
+4. Allow Cloudflare Pages to finish deploying.
+5. Verify the Asset Categories page in Light, Dark and Emerald themes.
+6. Test category search, parent/subcategory filters, expand/collapse, create, edit, recommended categories and deactivate actions.
+
+Important:
+- This is a frontend-only patch. It relies on the existing /api/categories endpoints and the existing category hierarchy fields (parentId, isActive and sortOrder).
+- Do not run a database migration for this patch.
+- Build verification could not be completed in this environment because the package registry dependency download did not complete. The source files were inspected against the existing frontend components and API contracts; run the normal Cloudflare Pages build after committing.
+
+PREVIOUS UPDATE CONTEXT — ASSIGNMENTS BUTTON
+Target file: frontend/src/pages/assignments/AssignmentsList.jsx
+
+The New assignment button refinement removed the decorative diagonal arrow, retained the plus icon, centred the icon and label, and preserved the existing /assignments/new destination and assignment workflows. This change is already present in the supplied project ZIP and is not modified by the current Asset Categories patch.
+
+CONSOLIDATED REFERENCE NOTES
+============================
+
+The following notes were copied from the separate README files supplied in the source project. They are retained here so project guidance is consolidated in this file. Some staging/template notes may describe an earlier project state; check the current implementation and deployment configuration before relying on them.
+
+A. TRACEHUB CLOUDFLARE STAGING FOUNDATION
+Source: cloudflare/README-STAGING.md
+
+This folder was described as a staging foundation, not a completed migration of the Express API.
+
+Build the authoritative D1 schema:
+- The repository workflow .github/workflows/d1-schema-build.yml installs backend lockfile dependencies on a GitHub-hosted runner, runs the existing Sequelize schema exporter, and publishes cloudflare/migrations/0001_initial_schema.sql as the tracehub-d1-schema workflow artifact.
+- Run it from GitHub Actions using Run workflow on the cloudflare-deployment branch.
+- Review the artifact before applying it.
+
+Staging configuration items documented in that README:
+1. Create the staging D1 database and replace the placeholder database_id in wrangler.toml with its real ID.
+2. Set Worker secrets JWT_SECRET and RESEND_API_KEY.
+3. Set non-secret Worker vars EMAIL_FROM, CLIENT_URL and ALLOWED_ORIGINS to the actual sender and frontend origin(s).
+4. Review SQL migrations and apply them to the staging D1 database only.
+
+The README stated that the Worker then exposed health checks and /api/auth/* routes, that the D1 schema exporter was the authoritative source for the existing Sequelize business tables, and that 0002_auth_support.sql added Worker-specific session and rate-limit tables. It also stated that other Express API route groups had not yet been ported at that time. This is historical context only and may be superseded by later Worker routes and migrations already present in the current project.
+
+B. FRONTEND TEMPLATE NOTES
+Source: frontend/README.md
+
+The frontend uses React with Vite. The supplied template README described the official Vite React plugin options:
+- @vitejs/plugin-react (Oxc)
+- @vitejs/plugin-react-swc (SWC)
+
+It noted that React Compiler was not enabled in the template because of development/build performance impact, and pointed to the React Compiler installation documentation for enabling it. It also recommended considering TypeScript with type-aware lint rules for production applications. These are original template notes, not required steps for the current Asset Categories patch.
+
+C. HISTORICAL BLOG COMMENT SUBMISSION PATCH NOTE
+Source: frontend/src/pages/README.txt
+
+That note documented a comment submission payload refinement for:
+- Sending the hidden honeypot field as website.
+- Sending the form start timestamp as formStartedAt.
+- Showing an explicit pending-review confirmation in English, French or Spanish.
+- Resetting the honeypot and form timer after successful submission.
+
+It identified frontend/src/pages/BlogPostView.jsx as the target file and stated that the change required no Worker, migration, database or production-file changes. The expected behavior was that a new comment would be stored as pending by the staging Worker, remain hidden from the public comments list until approved by a Super Admin, and show the submitter a review-pending confirmation. This is retained as historical reference and is not part of the current patch.
+
+DOCUMENTATION PACKAGING RULE
+============================
+All README-derived information and update instructions are consolidated in this file. Do not add separate README files to future update ZIPs. Future update ZIPs should contain only the changed project files and this CONSOLIDATED-TEXT-NOTES.txt file.
+
+
+BLANK PAGE HOTFIX — 14 DECEMBER 2026
+Root cause identified: CategoriesPage.jsx rendered the Tags icon in the category metrics but omitted Tags from its lucide-react imports. This caused a runtime ReferenceError when the page rendered, resulting in a blank page. The import has been corrected. No API, database, category records, or migrations were changed.
+Validation note: A production build could not be run in this environment because the frontend dependencies are not installed (the vite executable is unavailable). Run the normal Cloudflare Pages build after committing the patch.
+
+
+MULTI-PAGE PREMIUM EXPERIENCE UPDATE — 14 DECEMBER 2026
+Target branch: cloudflare-deployment
+
+Files updated:
+1. frontend/src/pages/assets/ScanPage.jsx
+2. frontend/src/pages/disposal/DisposalCases.jsx
+3. frontend/src/pages/locations/LocationsPage.jsx
+4. frontend/src/pages/FeatureRequestsPage.jsx
+5. frontend/src/pages/settings/BillingPage.jsx
+
+Design direction:
+- Applied a consistent TraceHub premium visual language across the five operational pages.
+- Added deep navy/blue gradient hero panels, restrained radar-style accents, compact metric cards, clearer page hierarchy, refined spacing, and responsive layouts.
+- Used existing theme-aware Card, Button, Badge, Select and shared UI components wherever practical. Existing global Light, Dark and Emerald theme tokens remain in place.
+- Kept the page content concise and prioritised the primary workflow.
+
+Page-by-page changes:
+
+A. Scan
+- Rebuilt the page into a focused scanning workspace with a premium hero, camera scanning panel, manual token entry, checkpoint selector, quick three-step guide and secure workflow cues.
+- Preserved the existing Html5Qrcode camera scanner, QR token extraction, incoming /scan/:token lookup, POST /locations/scan request, and asset result display.
+- Added disabled/submitting feedback to manual submission.
+- No fake scan result or asset is created. The visual preview is an instructional camera placeholder until a real camera scan starts.
+
+B. Disposal cases
+- Added lifecycle/governance hero, live summary cards and a clearer disposal register.
+- Preserved existing GET /disposal-cases, status filtering, transition endpoint, sale amount submission, rejection flow and asset detail links.
+- When the company has no disposal cases and no status filter is selected, the page displays three clearly labelled illustrative workflow cards.
+- Illustrative cards are read-only, use TH-DEMO tags, and are never submitted to or stored in the database. They disappear when real cases exist or a filter is selected.
+
+C. Locations
+- Added location intelligence hero, live totals for locations/sites/warehouses/mapped checkpoints, a structured register and a labelled live map.
+- Preserved location create/edit/delete APIs, hierarchy, GPS fields, map coordinate picker and real location map pins.
+- When no real locations exist, displays a clearly labelled sample hierarchy and a decorative map placeholder. These are not database records and do not appear as real map pins.
+- Add Location remains the only action that creates a real location.
+
+D. Feature Requests
+- Added community/product evolution hero, live idea metrics, clearer idea board and improved suggestion form.
+- Preserved existing list, submit, vote, status filter and delete workflows.
+- When there are no real ideas and no status filter is selected, displays three read-only illustrative ideas with non-interactive vote counts.
+- Preview ideas are explicitly labelled as illustrative, are not saved and cannot be voted on. They are replaced by real requests as soon as requests exist.
+
+E. Billing
+- Added account/billing hero, subscription and invoice summary cards, refined plan comparison cards, current-plan emphasis and a clearer invoice register.
+- Preserved GET /plans, GET /billing/subscription, GET /billing/invoices and POST /billing/checkout.
+- Improved error handling for incomplete billing loads and missing checkout URLs.
+- No sample plan prices, charges or invoices are invented. The page uses the live billing catalogue and real account records only; when no plans or invoices exist, it shows a deliberate empty state.
+
+Data integrity and safety:
+- No backend files, Worker routes, database models, D1 migrations, authentication rules or company records were changed.
+- No sample records are inserted into the live database.
+- Preview-only examples are clearly labelled and read-only.
+- Billing amounts and plan prices are never fabricated.
+
+Validation:
+- All five modified JSX files passed a TypeScript transpile/parser syntax check.
+- A full Vite production build was not run because frontend dependencies are not installed in this working environment.
+- After committing, verify the five pages in Light, Dark and Emerald themes; test camera permission, manual scan, disposal transitions, location CRUD/map pins, feature request submission/voting, and billing checkout using the existing test workflow.
+
+Deployment:
+1. Extract this ZIP at the repository root.
+2. Replace the five files at the exact paths listed above, and replace CONSOLIDATED-TEXT-NOTES.txt.
+3. Commit to cloudflare-deployment.
+4. Wait for Cloudflare Pages to finish the build and deployment.
+5. Test each page using the existing staging company account.
+
+DOCUMENTATION PACKAGING RULE (RECONFIRMED)
+All README-derived information and update instructions must remain in CONSOLIDATED-TEXT-NOTES.txt. Do not include separate README files in future update ZIPs. Update ZIPs should contain only the changed project files and CONSOLIDATED-TEXT-NOTES.txt.
+
+
+LOCATION PAGE BLANK-SCREEN HOTFIX
+- Added the missing Badge import from ../../components/ui.
+- The redesigned empty-state preview rendered <Badge tone="info">Preview</Badge> without importing Badge. When the account had no saved locations, this caused a ReferenceError and blank page.
+- No API, database, migration, or existing location data changes.

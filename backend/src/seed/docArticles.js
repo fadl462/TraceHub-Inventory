@@ -193,10 +193,9 @@ const managingAssets = [
       </ul>
 
       <h3>Purchase price and currency</h3>
-      <p>Purchase price is always stored in USD. If you paid in a different currency, use the
-      currency conversion helper directly below the price field: pick the currency, enter the local
-      amount, either fetch a live exchange rate or type one in yourself, and it computes the USD
-      equivalent for you.</p>
+      <p>All purchase prices are entered and stored in USD. If your source documents use another
+      currency, determine the USD equivalent using your organization’s approved accounting rate
+      before entering the amount. TraceHub does not convert or store other currencies.</p>
 
       <h3>Asset Intelligence Engine data (optional, but valuable)</h3>
       <p>Click to expand this collapsible section for fields that directly feed the Health Score,
@@ -647,7 +646,7 @@ const assignments = [
 
       <h3>Hire fees</h3>
       <p>If you're renting equipment out for a fee (common for machinery, generators, vehicles), set
-      a hire fee amount and currency on the assignment. It shows up in the Assignments list with a
+      a hire fee amount in USD on the assignment. It shows up in the Assignments list with a
       Paid/Unpaid toggle a Manager or Company Admin can click to mark payment received.</p>
     `,
   },
@@ -1267,13 +1266,12 @@ const troubleshooting = [
     title: 'What currencies are supported for Purchase Price?',
     slug: 'faq-supported-currencies',
     category: 'Troubleshooting & FAQs', categorySortOrder: 10, sortOrder: 4,
-    excerpt: 'USD is the standard; GHS conversion is live; more are planned.',
+    excerpt: 'USD is the only supported currency throughout TraceHub Inventory.',
     bodyHtml: `
-      <p>Purchase price is always stored in USD across the platform, for consistent reporting and
-      comparison. If you paid in Ghanaian Cedis (GHS), use the built-in currency conversion helper
-      on the Add/Edit Asset form to convert your local amount to USD automatically. Chinese Yuan,
-      Euro, and British Pound conversion are planned but not yet live \u2014 shown as "coming soon" in
-      the currency selector.</p>
+      <p>USD is the only currency supported throughout TraceHub Inventory. Enter all asset values,
+      hire fees, disposal proceeds and financial records in US dollars. If a source document uses
+      another currency, convert it using your organization’s approved accounting rate before entry;
+      TraceHub does not provide foreign-exchange conversion.</p>
     `,
   },
   {

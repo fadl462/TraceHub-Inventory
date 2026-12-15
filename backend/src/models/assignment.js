@@ -15,6 +15,7 @@ module.exports = (sequelize, DataTypes) => {
     assignedByUserId: { type: DataTypes.UUID, allowNull: false },
 
     assignedAt: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
+    startDate: { type: DataTypes.DATEONLY, allowNull: true },
     expectedReturnDate: { type: DataTypes.DATEONLY, allowNull: true },
     returnedAt: { type: DataTypes.DATE, allowNull: true },
 
@@ -41,6 +42,8 @@ module.exports = (sequelize, DataTypes) => {
     // Hire/rental fee tracking - for assets given out on hire (typically to
     // external contacts), so admins can see at a glance whether the hire has
     // actually been paid for, not just whether it's been returned.
+    hireFeeUnitPrice: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
+    hireFeeDays: { type: DataTypes.INTEGER, allowNull: true },
     hireFeeAmount: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
     hireFeeCurrency: { type: DataTypes.STRING, allowNull: true },
     hireFeePaid: { type: DataTypes.BOOLEAN, defaultValue: false },

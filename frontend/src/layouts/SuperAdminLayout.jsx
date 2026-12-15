@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Link, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, LogOut, FileText, MessageSquareQuote, HelpCircle,
-  Link2, Files, CreditCard, Tag, Palette, ShieldCheck, Mail, Wallet, Newspaper, Menu, X,
+  Link2, Files, MessageSquare, CreditCard, Tag, Palette, ShieldCheck, Mail, Wallet, Newspaper, Menu, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import TraceHubMark from '../components/TraceHubMark';
@@ -30,6 +30,7 @@ const NAV_GROUPS = [
       { to: '/admin/footer-links', icon: Link2, label: 'Footer links' },
       { to: '/admin/pages', icon: Files, label: 'Custom pages' },
       { to: '/admin/blog', icon: Newspaper, label: 'Blog / updates' },
+      { to: '/admin/blog-comments', icon: MessageSquare, label: 'Comment moderation' },
     ],
   },
   {
@@ -56,10 +57,10 @@ export default function SuperAdminLayout() {
   const mainRef = useScrollToTop();
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
-    <div className="th-app-shell h-screen flex" data-theme={theme}>
-      <aside className={`fixed lg:static z-30 inset-y-0 left-0 w-64 bg-primary-900 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+    <div className="th-app-shell th-portal-shell flex" data-theme={theme}>
+      <aside className={`th-portal-sidebar fixed z-30 inset-y-0 left-0 w-64 bg-primary-900 text-white flex flex-col transition-transform ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="h-16 flex items-center px-5 border-b border-white/10 shrink-0">
-          <Link to="/" title="Back to homepage">
+          <Link to="/admin" title="Platform overview">
             <TraceHubMark size={36} withWordmark tone="white" />
           </Link>
           <button className="ml-auto lg:hidden text-white/70" onClick={() => setMobileOpen(false)}><X size={20} /></button>
@@ -96,19 +97,32 @@ export default function SuperAdminLayout() {
 
       {mobileOpen && <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
-      <main ref={mainRef} className="flex-1 flex flex-col overflow-y-auto min-w-0">
+      <main ref={mainRef} className="th-portal-main flex-1 flex flex-col overflow-y-auto min-w-0 min-h-0">
         <div
-          className="sticky top-0 z-30 backdrop-blur border-b px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-4"
+          className="th-portal-header sticky top-0 z-30 backdrop-blur border-b px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-4 shrink-0"
           style={{ background: 'rgb(var(--th-page-bg) / 0.9)', borderColor: 'rgb(var(--th-border) / 0.5)' }}
         >
           <button className="lg:hidden text-ink/70 shrink-0" onClick={() => setMobileOpen(true)}><Menu size={22} /></button>
           <GlobalSearchBar />
-          <div className="ml-auto flex items-center gap-2"><LanguageSwitcher /><ThemeSwitcher /></div>
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center px-4 py-1 rounded-full bg-primary-700 text-white border border-primary-700 hover:bg-primary-800 hover:border-primary-800 transition-colors whitespace-nowrap shadow-sm"
+              title="Open the public TraceHub website in a new tab"
+            >
+              <span className="hidden sm:inline text-xs font-semibold">Visit Public Website</span>
+              <span className="sm:hidden text-xs font-semibold">Website</span>
+            </a>
+          </div>
           <button onClick={logout} title="Log out" aria-label="Log out" className="text-ink/60 hover:text-red-600 p-2 rounded-full hover:bg-red-50 transition-colors">
             <LogOut size={19} />
           </button>
         </div>
-        <div className="flex-1 p-4 sm:p-6 max-w-[1400px] mx-auto w-full">
+        <div className="th-portal-content flex-1 min-h-0 p-3 sm:p-5 lg:p-6 max-w-[1400px] mx-auto w-full">
           <Outlet />
         </div>
       </main>

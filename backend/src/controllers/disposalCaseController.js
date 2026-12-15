@@ -82,7 +82,7 @@ async function getCase(req, res, next) {
  */
 async function transitionCase(req, res, next) {
   try {
-    const { toStatus, notes, disposalMethod, finalSaleAmount, finalSaleCurrency, rejectionReason } = req.body;
+    const { toStatus, notes, disposalMethod, finalSaleAmount, rejectionReason } = req.body;
     const disposalCase = await DisposalCase.findByPk(req.params.id, { include: [Asset] });
     if (!disposalCase || disposalCase.companyId !== req.companyId) return res.status(404).json({ error: 'Disposal case not found' });
 
@@ -121,7 +121,7 @@ async function transitionCase(req, res, next) {
     } else if (toStatus === 'disposed') {
       disposalCase.disposedAt = new Date();
       if (finalSaleAmount !== undefined) disposalCase.finalSaleAmount = finalSaleAmount;
-      if (finalSaleCurrency) disposalCase.finalSaleCurrency = finalSaleCurrency;
+      if (finalSaleAmount !== undefined) disposalCase.finalSaleCurrency = 'USD';
 
       // Financial Update step - the asset itself now reflects disposal
       const asset = disposalCase.Asset;

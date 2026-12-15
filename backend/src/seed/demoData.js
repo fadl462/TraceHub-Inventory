@@ -262,7 +262,6 @@ async function seedOneCompany(spec) {
     asset.confidenceDetail = intelligence.confidence;
     asset.nextServiceDate = intelligence.maintenanceSchedule.nextServiceDate;
     asset.nextServiceReason = intelligence.maintenanceSchedule.reason;
-    asset.intelligenceLastCalculatedAt = new Date();
     await asset.save();
 
     await AssetLocationEvent.create({

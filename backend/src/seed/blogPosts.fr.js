@@ -472,7 +472,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/ai-shift-cover.svg',
+    coverImageUrl: '/blog/tracehub-ai-shift-recording-to-decision-making.webp',
     bodyHtml: `
       <p>Pendant la majeure partie de l'histoire des logiciels de gestion des actifs, un « système
       d'enregistrement » est exactement ce que le nom suggère : quelque chose qui enregistre ce qui
@@ -560,7 +560,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-15T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/audit-guide-cover.svg',
+    coverImageUrl: '/blog/tracehub-running-a-physical-asset-audit.webp',
     bodyHtml: `
       <p>Chaque responsable des opérations finit par recevoir la même demande de la part de
       quelqu'un au-dessus de lui : « quand avons-nous réellement vérifié pour la dernière fois que
@@ -631,7 +631,37 @@ const frenchPosts = [
       avec une liste imprimée et un stylo. La mécanique ci-dessus fonctionne que vous vérifiiez dix
       actifs ou dix mille \u2014 le parcours devient plus long, mais il ne devient jamais plus
       compliqué.</p>
-    `,
+    
+
+<h3>Préparer l'audit sans interrompre le travail des équipes</h3>
+<p>Un audit réussi commence par une courte préparation, et non par l'envoi d'un grand nombre de personnes dans les locaux avec une liste. Confirmez le périmètre, les sites concernés, les catégories d'actifs à vérifier et les preuves à recueillir pour chaque bien. Déterminez à l'avance comment traiter les équipements en cours d'utilisation, stockés dans des zones à accès restreint, attribués à des collaborateurs à distance ou temporairement confiés à un prestataire de réparation. Sans cette préparation, l'équipe risque soit de perturber inutilement les opérations, soit de déclarer manquant un actif simplement inaccessible au moment du contrôle.</p>
+<p>Attribuez des responsabilités précises. Une personne coordonne le calendrier et répond aux questions concernant le registre ; les auditeurs effectuent les contrôles physiques ; un superviseur examine les exceptions et approuve les modifications importantes. Dans une petite organisation, une même personne peut assumer plusieurs rôles, mais les responsabilités doivent rester explicites. Communiquez un itinéraire simple aux responsables de service afin que les équipements puissent être présentés sans interrompre le travail normal.</p>
+
+<h3>Appliquer une norme de preuve cohérente</h3>
+<p>Pour chaque actif, recueillez suffisamment d'informations pour établir que l'objet physique correspond bien à l'enregistrement. Le minimum utile comprend l'identifiant de l'actif ou son code QR, la confirmation de son emplacement, son état observé et le nom ou la fonction de la personne qui en est responsable. Lorsque les règles internes l'exigent, relevez le numéro de série ou prenez une photographie. Évitez de recueillir des données personnelles qui ne sont pas nécessaires à l'audit.</p>
+<p>Les descriptions de l'état doivent être normalisées. Les termes « bon », « moyen » et « mauvais » sont peu utiles si chaque auditeur les interprète différemment. Définissez des critères pratiques : par exemple, « bon » peut désigner un équipement pleinement opérationnel sans défaut visible ; « moyen », un équipement utilisable mais nécessitant une réparation planifiée ; et « mauvais », un équipement inutilisable, dangereux ou en attente d'une décision officielle de sortie. Les définitions exactes doivent correspondre aux équipements et aux exigences de sécurité de l'organisation.</p>
+
+<h3>Classer les écarts au lieu de chercher une réponse immédiate</h3>
+<p>Toute différence ne signifie pas la même chose. Un actif retrouvé dans un autre service peut révéler un transfert non enregistré. Une étiquette endommagée peut nécessiter un nouvel identifiant avant toute correspondance fiable. Un dossier sans numéro de série peut demander une vérification à partir des documents d'achat. Classez ces situations dans des catégories distinctes afin que le suivi soit adapté à chaque cas.</p>
+<p>Utilisez un statut contrôlé tel que « en cours de vérification » lorsqu'un actif ne peut pas être confirmé immédiatement. Cela vaut mieux que de le déclarer prématurément perdu ou de supprimer son dossier. La piste d'audit doit indiquer qui a examiné l'exception, quelles preuves ont été consultées, quelle décision a été prise et à quelle date le registre a été corrigé. Pour un actif de grande valeur ou essentiel à la sécurité, prévoyez une deuxième validation avant de modifier son statut.</p>
+
+<h3>Transformer les résultats en contrôle régulier</h3>
+<p>À la fin de l'exercice, ne vous limitez pas au nombre d'actifs scannés. Présentez la proportion des actifs du périmètre effectivement vérifiés, les écarts d'emplacement, les changements d'état, les transferts non enregistrés, les exceptions non résolues et les dossiers corrigés. Ventilez les résultats par site ou service : un total global peut masquer un emplacement où les données sont régulièrement peu fiables.</p>
+<p>Servez-vous des constats pour corriger les processus à l'origine des écarts. Si les équipements sont souvent déplacés sans enregistrement, mettez en place une étape simple de sortie et de réception lors des transferts. Si les étiquettes sont fréquemment abîmées, revoyez leur emplacement et leur matériau. Si un service présente de nombreuses exceptions non résolues, désignez un responsable local et fixez une date de suivi. Un audit est réellement utile lorsqu'il améliore les pratiques quotidiennes, et pas seulement lorsqu'il produit un rapport.</p>
+
+<h3>Liste de contrôle pour clôturer l'audit</h3>
+<ul>
+<li>Confirmer le périmètre et les emplacements couverts.</li>
+<li>Vérifier chaque actif à partir de son identifiant et de sa présence physique.</li>
+<li>Enregistrer de manière cohérente l'emplacement, l'état et le responsable.</li>
+<li>Distinguer les biens manquants, déplacés, inaccessibles ou non identifiés.</li>
+<li>Faire approuver les modifications importantes et conserver une piste d'audit.</li>
+<li>Attribuer un responsable et une échéance à chaque exception non résolue.</li>
+<li>Comparer les résultats au précédent audit pour repérer les faiblesses récurrentes.</li>
+</ul>
+<p>Avec cette méthode, l'audit devient une routine opérationnelle maîtrisée plutôt qu'un événement annuel perturbateur. L'objectif n'est pas de produire une documentation parfaite, mais de disposer d'une vision fiable des biens détenus par l'organisation, de leur emplacement, de leurs responsables et des mesures à prendre.</p>
+
+`,
   },
   {
     title: 'Opérations multi-sites : ce qui change quand votre équipement vit dans cinq endroits différents',
@@ -641,7 +671,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/multi-location-cover.svg',
+    coverImageUrl: '/blog/tracehub-multi-location-operations.webp',
     bodyHtml: `
       <p>Quelque chose se casse la première fois qu'une entreprise ouvre un second emplacement : pas
       l'équipement lui-même, mais la compréhension partagée de l'endroit où se trouve chaque chose.
@@ -707,7 +737,40 @@ const frenchPosts = [
       que vous suivez actuellement l'équipement d'une manière qui suppose discrètement qu'il n'y en
       aura jamais qu'un seul, cette hypothèse mérite d'être révisée avant l'ouverture, pas six mois
       après.</p>
-    `,
+    
+
+<h3>Concevoir une structure d'emplacements réellement utilisable</h3>
+<p>Avant d'ajouter chaque pièce et chaque étagère dans le système, convenez d'une nomenclature. Une hiérarchie pratique peut comprendre l'organisation, le site, le bâtiment, l'étage, le service, puis la pièce ou la zone de stockage. Toutes les entreprises n'ont pas besoin de tous ces niveaux. L'essentiel est d'utiliser une structure cohérente et d'éviter les appellations informelles que seul un employé comprend. « Dépôt Nord » doit désigner le même endroit dans le registre et sur un formulaire de transfert.</p>
+<p>Attribuez un identifiant stable à chaque site et définissez les personnes autorisées à créer ou modifier les emplacements. Si chacun peut créer librement des entrées presque identiques, les rapports contiendront rapidement des variantes telles que « Entrepôt principal », « entrepôt principal » et « Entrepôt - principal ». Une liste contrôlée, associée à une procédure claire de création de nouveaux emplacements, préserve l'utilité de la structure à mesure que l'organisation se développe.</p>
+
+<h3>Rendre les transferts visibles au départ et à l'arrivée</h3>
+<p>Un transfert n'est pas terminé simplement parce qu'une personne a déplacé l'équipement. Le site expéditeur doit confirmer le départ de l'actif et le site destinataire doit confirmer sa réception. Cet enregistrement à deux étapes permet d'identifier les biens en transit, retardés ou livrés au mauvais endroit. Pour les équipements coûteux ou essentiels à la sécurité, demandez au responsable destinataire de confirmer la remise au lieu de vous fier uniquement à la personne qui a lancé le transfert.</p>
+<p>Enregistrez la date, l'origine, la destination, l'identifiant de l'actif, la personne qui le remet et celle qui le reçoit. Le cas échéant, indiquez le motif et la date de retour prévue pour les prêts temporaires. Si l'actif n'est pas reçu à la date prévue, le système ou la procédure locale doit créer une tâche de suivi. Les arrangements temporaires ne deviennent ainsi pas des lacunes permanentes dans le registre.</p>
+
+<h3>Distinguer les normes communes de la responsabilité locale</h3>
+<p>Les opérations multisites nécessitent des règles communes pour les identifiants, les catégories, les évaluations d'état, les dossiers de maintenance et le traitement financier. Sans ces normes, les rapports centraux deviennent peu fiables, car chaque site décrit différemment le même type d'équipement. En parallèle, les responsables locaux doivent disposer d'une autorité suffisante pour tenir à jour les dossiers de leur site. L'administrateur central doit gouverner la structure et examiner les exceptions, sans devenir un obstacle à chaque mise à jour courante.</p>
+<p>Les droits d'accès doivent correspondre aux responsabilités réelles. Les responsables de site peuvent devoir consulter et mettre à jour les actifs de leur emplacement ; les techniciens peuvent enregistrer la maintenance sur les sites autorisés ; les équipes financières peuvent avoir besoin des évaluations et amortissements à l'échelle de l'entreprise ; et la direction peut nécessiter une vue consolidée. Réexaminez régulièrement les accès, notamment lors des changements de fonction ou des départs.</p>
+
+<h3>Utiliser les rapports par site pour repérer les différences opérationnelles</h3>
+<p>Comparez les sites à l'aide d'indicateurs définis de la même manière partout : nombre d'actifs, taux d'utilisation, dépenses de maintenance, immobilisation, inspections en retard, transferts non résolus et écarts d'audit. Un site dont les dépenses de maintenance sont plus élevées n'est pas nécessairement moins performant ; il peut exploiter des équipements plus anciens ou effectuer des travaux plus intensifs. Tenez compte de l'âge des actifs, de la charge de travail et de l'environnement avant de tirer des conclusions.</p>
+<p>Recherchez des tendances plutôt que des chiffres isolés. Si un site connaît des retours tardifs répétés, la procédure de transfert peut être insuffisante. Si un autre compte de nombreux équipements en attente de réparation, la capacité de maintenance ou la planification des pièces peut nécessiter une attention particulière. Si un site présente davantage d'écarts d'audit, les responsabilités locales sont peut-être mal définies. Les rapports doivent déclencher une analyse, et non inciter les responsables à dissimuler les problèmes pour protéger un indicateur.</p>
+
+<h3>Prévoir la croissance, les fermetures et les sites temporaires</h3>
+<p>La structure des emplacements doit pouvoir évoluer. Les nouvelles agences, les sites de projet, les locaux des clients et les zones de stockage temporaires doivent être ajoutés selon une procédure contrôlée. Lorsqu'un site ferme, ne le supprimez pas simplement : identifiez d'abord chaque actif qui lui est affecté, enregistrez sa destination ou sa sortie et clôturez les transferts en attente. Conserver l'historique de l'emplacement permet de comprendre où se trouvait un actif à une date antérieure.</p>
+<p>Pour les projets temporaires, définissez un responsable, une date d'ouverture, une date de clôture prévue et un plan de transfert. C'est particulièrement important dans la construction, les services sur le terrain et l'événementiel, où les équipements changent souvent de site. Un enregistrement d'emplacement doit clarifier les responsabilités, et non créer une charge administrative supplémentaire.</p>
+
+<h3>Une norme opérationnelle courte pour chaque site</h3>
+<ul>
+<li>Utiliser la hiérarchie et la nomenclature d'emplacements approuvées.</li>
+<li>Enregistrer chaque transfert permanent ou temporaire au départ et à la réception.</li>
+<li>Désigner un détenteur ou un rôle responsable sur chaque site.</li>
+<li>Appliquer des catégories, des états et des règles de maintenance communs.</li>
+<li>Examiner régulièrement les exceptions et les transferts en retard par site.</li>
+<li>Rapprocher tous les actifs avant l'ouverture ou la fermeture d'un site.</li>
+</ul>
+<p>Le contrôle multisite fonctionne lorsque l'organisation centrale fixe des normes cohérentes et que chaque site assume la fiabilité de ses dossiers. L'objectif est d'obtenir une vue fiable de l'ensemble des équipements, avec suffisamment de détails locaux pour agir rapidement et une structure commune pour rendre les comparaisons pertinentes.</p>
+
+`,
   },
   {
     title: 'La hausse des tarifs douaniers change discrètement les calculs entre réparer et remplacer',
@@ -717,7 +780,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tariffs-cover.svg',
+    coverImageUrl: '/blog/tracehub-tariffs-and-replacement-cost-2026.webp',
     bodyHtml: `
       <p>Quelque part dans les registres d'actifs de nombreuses entreprises se trouve en ce moment
       un champ « coût de remplacement » qui était exact il y a un an et qui, discrètement, ne l'est
@@ -789,7 +852,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-22T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/qr-vs-rfid-cover.svg',
+    coverImageUrl: '/blog/tracehub-qr-vs-barcode-vs-rfid.webp',
     bodyHtml: `
       <p>Chaque conversation sur le suivi d'équipement physique finit par tomber sur la même
       question : codes QR, codes-barres, ou RFID ? Les fournisseurs de matériel ont une réponse
@@ -860,7 +923,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fleet-grade-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-your-fleet-grade.webp',
     bodyHtml: `
       <p>Si vous avez jeté un œil à votre tableau de bord et vu une note de flotte à C, ou pire,
       l'instinct est généralement de la traiter comme une réprimande vague et de passer à autre
@@ -925,7 +988,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/onboarding-cover.svg',
+    coverImageUrl: '/blog/tracehub-onboarding-new-hires.webp',
     bodyHtml: `
       <p>La première semaine d'un nouvel employé avec n'importe quel système a tendance à se
       dérouler de l'une de deux façons : soit il reçoit une véritable présentation de cinq minutes et
@@ -987,7 +1050,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-29T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/esg-cover.svg',
+    coverImageUrl: '/blog/tracehub-esg-carbon-reporting-asset-records.webp',
     bodyHtml: `
       <p>Une statistique qui mérite qu'on s'y attarde : des enquêtes sectorielles récentes auprès des
       exploitants de flottes ont révélé que 68 % ne peuvent pas suivre avec précision leurs propres
@@ -1058,7 +1121,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-08-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/walked-off-cover.svg',
+    coverImageUrl: '/blog/tracehub-true-cost-of-a-walked-off-tool.webp',
     bodyHtml: `
       <p>Demandez à la plupart des responsables des opérations quelle est leur plus grande source de
       perte d'équipement non planifiée, et vous entendrez rarement parler d'un vol spectaculaire.
@@ -1131,7 +1194,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/warranty-cover.svg',
+    coverImageUrl: '/blog/tracehub-warranty-tracking-guide.webp',
     bodyHtml: `
       <p>Le suivi de garantie a une réputation particulière : c'est la fonctionnalité à laquelle
       personne ne pense, jusqu'au moment exact où on en a désespérément besoin \u2014 debout à un
@@ -1193,7 +1256,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/weekly-habit-cover.svg',
+    coverImageUrl: '/blog/tracehub-five-minute-weekly-habit.webp',
     bodyHtml: `
       <p>Tout ensemble de registres d'actifs commence précis et devient moins précis avec le
       temps \u2014 ce n'est pas une critique d'une entreprise en particulier, c'est simplement ce qui
@@ -1255,7 +1318,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/generator-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-generator-shortage-2026.webp',
     bodyHtml: `
       <p>Si vous possédez un générateur et qu'il fonctionne bien depuis des années, il y a de
       réelles chances que vous n'ayez pas récemment estimé le prix d'un remplacement \u2014 et si vous
@@ -1319,7 +1382,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/it-still-runs-cover.svg',
+    coverImageUrl: '/blog/tracehub-it-still-runs-expensive-sentence.webp',
     bodyHtml: `
       <p>« Ça fonctionne encore » est la phrase la plus coûteuse de toute la gestion des actifs, et
       elle ne semble pas coûteuse quand quelqu'un la prononce \u2014 elle semble être du bon sens.
@@ -1377,7 +1440,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/location-setup-cover.svg',
+    coverImageUrl: '/blog/tracehub-setting-up-location-structure.webp',
     bodyHtml: `
       <p>Configurer les emplacements est l'une de ces tâches qui prend quinze minutes bien faite et
       cause des mois de confusion discrète faite négligemment \u2014 et parce que c'est généralement
@@ -1440,7 +1503,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/insurance-cover.svg',
+    coverImageUrl: '/blog/tracehub-talking-to-insurance-adjuster.webp',
     bodyHtml: `
       <p>Personne ne veut déposer une réclamation d'assurance pour un équipement endommagé ou perdu,
       et au moment où vous le faites, la dernière chose que vous voulez est aussi de reconstruire des
@@ -1502,7 +1565,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/used-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-used-equipment-market-documentation-value.webp',
     bodyHtml: `
       <p>Le marché de l'équipement d'occasion était autrefois l'endroit où l'on faisait ses achats
       quand on ne pouvait pas se permettre du neuf. Ce cadrage est véritablement dépassé. Le marché
@@ -1564,7 +1627,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/custom-fields-cover.svg',
+    coverImageUrl: '/blog/tracehub-custom-fields-adoption.webp',
     bodyHtml: `
       <p>Les champs personnalisés sont l'une de ces fonctionnalités qui semblent mineures dans une
       visite du produit et qui s'avèrent discrètement déterminer si un système est réellement adopté
@@ -1627,7 +1690,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/reserved-available-cover.svg',
+    coverImageUrl: '/blog/tracehub-reserved-vs-available-status.webp',
     bodyHtml: `
       <p>Parmi les six statuts d'actifs, Réservé et Disponible causent le plus de confusion, et la
       confusion est compréhensible \u2014 ils sont véritablement similaires d'une manière importante
@@ -1686,7 +1749,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/recalibrate-cover.svg',
+    coverImageUrl: '/blog/tracehub-recalibrate-depreciation-assumptions.webp',
     bodyHtml: `
       <p>Chaque catégorie d'actifs porte une hypothèse par défaut de durée de vie utile et de valeur
       résiduelle, définie une fois et, pour la plupart des entreprises, jamais révisée à nouveau. Ce
@@ -1748,7 +1811,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/tech-shortage-cover.svg',
+    coverImageUrl: '/blog/tracehub-technician-shortage-institutional-knowledge.webp',
     bodyHtml: `
       <p>Un chiffre qui mérite qu'on s'y attarde : les données du Bureau of Labor Statistics
       américain indiquent un déficit projeté de 2,6 millions de travailleurs dans les métiers
@@ -1811,7 +1874,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/admin-vs-manager-cover.svg',
+    coverImageUrl: '/blog/tracehub-company-admin-vs-manager.webp',
     bodyHtml: `
       <p>L'écart entre ce qu'un Responsable peut faire et ce qu'un Administrateur d'entreprise peut
       faire est fixé une fois, généralement la première semaine, et rarement révisé \u2014 c'est
@@ -1873,7 +1936,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-09-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/photos-cover.svg',
+    coverImageUrl: '/blog/tracehub-photos-cheapest-insurance-policy.webp',
     bodyHtml: `
       <p>Une photo attachée à un registre d'actif coûte environ dix secondes à prendre et est
       systématiquement la pièce de preuve la plus utile exactement dans les moments qui comptent le
@@ -1927,7 +1990,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-03T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/archiving-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-happens-when-you-archive-an-asset.webp',
     bodyHtml: `
       <p>Une question raisonnable qui se pose la première fois que quelqu'un clique réellement sur
       « archiver » sur un actif : l'historique disparaît-il avec lui ? La réponse honnête et utile
@@ -1984,7 +2047,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/excel-roi-cover.svg',
+    coverImageUrl: '/blog/tracehub-roi-of-switching-from-excel.webp',
     bodyHtml: `
       <p>« On va gagner du temps » est la raison la plus vague possible pour abandonner un tableur,
       et c'est généralement la seule raison que quiconque donne avant de réellement faire le
@@ -2043,7 +2106,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/bulk-filtering-cover.svg',
+    coverImageUrl: '/blog/tracehub-bulk-filtering-manageable-fleet.webp',
     bodyHtml: `
       <p>Quelque part entre dix actifs et quelques centaines, un véritable changement se produit
       dans la façon dont il est ressenti de gérer une flotte \u2014 faire défiler une liste complète
@@ -2097,7 +2160,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-10T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/failure-probability-cover.svg',
+    coverImageUrl: '/blog/tracehub-understanding-failure-probability.webp',
     bodyHtml: `
       <p>Une « probabilité de panne de 35 % dans les 90 jours » est l'un de ces chiffres qui semble
       précis et qui est constamment mal lu \u2014 comme un compte à rebours, comme une quasi-certitude,
@@ -2156,7 +2219,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/small-tools-cover.svg',
+    coverImageUrl: '/blog/tracehub-tracking-small-tools.webp',
     bodyHtml: `
       <p>Les véhicules et les générateurs sont suivis presque universellement \u2014 ils sont assez
       coûteux pour que personne ne remette en question si cela vaut l'effort. Les outils à main, les
@@ -2214,7 +2277,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/fix-later-cover.svg',
+    coverImageUrl: '/blog/tracehub-hidden-cost-of-fix-later.webp',
     bodyHtml: `
       <p>« On corrigera les données plus tard » est l'une de ces phrases qui semble un compromis
       temporaire raisonnable et qui devient discrètement permanente \u2014 pas parce que quelqu'un
@@ -2274,7 +2337,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-17T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/two-factor-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-two-factor-authentication-worth-it.webp',
     bodyHtml: `
       <p>L'authentification à deux facteurs a un problème d'image : elle semble être un inconvénient
       que vous choisissez d'accepter pour la sécurité, dix secondes de friction ajoutées à chaque
@@ -2327,7 +2390,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/naming-convention-cover.svg',
+    coverImageUrl: '/blog/tracehub-naming-convention-case.webp',
     bodyHtml: `
       <p>Une convention de nommage est le genre de décision qui semble trop petite pour mériter une
       conversation délibérée, jusqu'au moment où son absence a discrètement créé un désordre couvrant
@@ -2380,7 +2443,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/rejected-disposal-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-a-rejected-disposal-case-teaches-you.webp',
     bodyHtml: `
       <p>Un dossier de mise au rebut rejeté a tendance à être traité comme une affaire close \u2014
       quelqu'un a décidé de garder l'actif au lieu de suivre la recommandation, le dossier est marqué
@@ -2438,7 +2501,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-24T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/available-idle-cover.svg',
+    coverImageUrl: '/blog/tracehub-available-vs-idle-status.webp',
     bodyHtml: `
       <p>« Disponible » et « inactif » semblent devoir signifier à peu près la même chose \u2014 un
       équipement qui n'est pas actuellement utilisé. Ce n'est pas du tout la même chose, et les
@@ -2500,7 +2563,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/first-month-cover.svg',
+    coverImageUrl: '/blog/tracehub-first-month-imperfect-data.webp',
     bodyHtml: `
       <p>Quelque part vers la troisième semaine d'utilisation d'un nouveau système d'actifs, un
       moment de doute familier apparaît : les données ne semblent pas aussi propres que prévu.
@@ -2564,7 +2627,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/seasonal-cover.svg',
+    coverImageUrl: '/blog/tracehub-seasonal-equipment-tracking.webp',
     bodyHtml: `
       <p>L'équipement qui ne fonctionne qu'une partie de l'année a un problème de rapport
       discret que l'équipement fonctionnant constamment n'a jamais : chaque chiffre qui suppose un
@@ -2627,7 +2690,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-10-31T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/data-ownership-cover.svg',
+    coverImageUrl: '/blog/tracehub-case-for-data-ownership.webp',
     bodyHtml: `
       <p>Demandez à la plupart des entreprises qui est responsable de l'exactitude de leurs données
       d'actifs, et la réponse honnête est généralement « tout le monde », ce qui en pratique signifie
@@ -2691,7 +2754,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/epr-cover.svg',
+    coverImageUrl: '/blog/tracehub-e-waste-epr-disposal-rules-2026.webp',
     bodyHtml: `
       <p>Vingt-cinq États américains ont maintenant des lois sur la responsabilité élargie des
       producteurs couvrant l'électronique, et le fardeau pratique de conformité s'est déplacé vers
@@ -2753,7 +2816,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-04T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/confidence-score-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-confidence-score-protects-against.webp',
     bodyHtml: `
       <p>Un score de confiance est le chiffre le moins glamour sur la page d'un actif, et il fait
       sans doute le travail le plus important de tous : vous dire, honnêtement, à quel point faire
@@ -2816,7 +2879,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/executive-reporting-cover.svg',
+    coverImageUrl: '/blog/tracehub-presenting-fleet-data-to-executives.webp',
     bodyHtml: `
       <p>Un dirigeant jetant un œil à un rapport de flotte pendant trente secondes et quelqu'un qui
       vit dans le système d'actifs chaque jour veulent des choses fondamentalement différentes des
@@ -2874,7 +2937,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/downtime-cost-cover.svg',
+    coverImageUrl: '/blog/tracehub-real-cost-of-downtime.webp',
     bodyHtml: `
       <p>Demandez ce qu'une panne d'équipement a coûté, et la plupart des entreprises peuvent
       répondre la facture de réparation sans hésitation et peinent sérieusement avec tout le
@@ -2937,7 +3000,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-11T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/currency-devaluation-cover.svg',
+    coverImageUrl: '/blog/tracehub-currency-devaluation-equipment-records.webp',
     bodyHtml: `
       <p>Quand l'Égypte a laissé flotter sa monnaie en mars 2024, la livre est passée d'environ 31
       à plus de 50 pour un dollar en l'espace de quelques semaines. Quiconque détenait des registres
@@ -3001,7 +3064,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/identical-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-identical-equipment-different-grades.webp',
     bodyHtml: `
       <p>Deux entreprises achètent exactement le même modèle de chariot élévateur, même année, même
       prix. Dix-huit mois plus tard, l'un apparaît sain sur son tableau de bord et l'autre apparaît
@@ -3060,7 +3123,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/category-profile-change-cover.svg',
+    coverImageUrl: '/blog/tracehub-changing-category-depreciation-profile.webp',
     bodyHtml: `
       <p>Changer le profil de dépréciation d'une catégorie \u2014 ajuster l'hypothèse de durée de vie
       utile ou de valeur résiduelle que chaque actif de cette catégorie hérite par défaut \u2014
@@ -3124,7 +3187,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-18T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/criticality-cover.svg',
+    coverImageUrl: '/blog/tracehub-criticality-factor-disposal-scoring.webp',
     bodyHtml: `
       <p>Enfouie parmi les sept entrées derrière une recommandation de mise au rebut se trouve
       une qui ne mesure rien sur l'actif lui-même : la criticité. Chaque autre facteur \u2014 âge,
@@ -3189,7 +3252,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/sensor-costs-cover.svg',
+    coverImageUrl: '/blog/tracehub-sensor-costs-predictive-maintenance-2026.webp',
     bodyHtml: `
       <p>Un capteur de vibration qui coûtait environ 600 $ par point de surveillance en 2019 coûte
       moins de 50 $ en 2026 \u2014 un effondrement de prix de 85 % qui a franchi un véritable seuil :
@@ -3255,7 +3318,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/old-equipment-cover.svg',
+    coverImageUrl: '/blog/tracehub-ai-limits-old-equipment.webp',
     bodyHtml: `
       <p>Quelque part dans la plupart des flottes se trouve un équipement plus vieux que certaines
       des personnes qui l'entretiennent \u2014 entièrement déprécié depuis des décennies, fonctionnant
@@ -3315,7 +3378,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-25T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/everything-fine-cover.svg',
+    coverImageUrl: '/blog/tracehub-everything-looks-fine-danger.webp',
     bodyHtml: `
       <p>Un tableau de bord montrant chaque métrique en vert est soit véritablement rassurant, soit
       discrètement dangereux, et la différence entre les deux n'a rien à voir avec le tableau de
@@ -3376,7 +3439,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/boring-reports-cover.svg',
+    coverImageUrl: '/blog/tracehub-value-of-boring-reports.webp',
     bodyHtml: `
       <p>Personne ne lit le rapport d'activité de localisation du mois dernier pour le plaisir, et
       la plupart des entreprises cessent discrètement de générer des rapports de routine que
@@ -3435,7 +3498,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-11-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/eaas-cover.svg',
+    coverImageUrl: '/blog/tracehub-equipment-as-a-service-2026.webp',
     bodyHtml: `
       <p>Le marché de l'équipement en tant que service devrait passer d'environ 5,6 milliards de
       dollars en 2026 à près de 55 milliards de dollars d'ici 2033 \u2014 un changement véritablement
@@ -3483,7 +3546,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-02T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/report-decision-cover.svg',
+    coverImageUrl: '/blog/tracehub-report-vs-decision.webp',
     bodyHtml: `
       <p>Un rapport et une décision se ressemblent \u2014 tous deux impliquent des chiffres, tous
       deux sont examinés, tous deux donnent l'impression d'un progrès \u2014 et les traiter comme la
@@ -3526,7 +3589,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-05T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/grade-before-budget-cover.svg',
+    coverImageUrl: '/blog/tracehub-fleet-grade-before-budget-season.webp',
     bodyHtml: `
       <p>La saison budgétaire a un rythme prévisible : quelqu'un demande des données sur l'état de
       la flotte juste au moment où les chiffres sont dus, et ce que la
@@ -3566,7 +3629,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-07T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/photos-age-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-asset-photos-age-poorly.webp',
     bodyHtml: `
       <p>Une photo prise le jour où un actif a été enregistré est véritablement utile \u2014
       pendant environ un an. Après cela, elle devient discrètement une image de ce à quoi
@@ -3607,7 +3670,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-09T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/permissions-review-cover.svg',
+    coverImageUrl: '/blog/tracehub-quarterly-permissions-review.webp',
     bodyHtml: `
       <p>La plupart des entreprises définissent soigneusement les permissions d'accès une fois \u2014
       à l'embauche, peut-être à nouveau lors d'une promotion ou d'un départ \u2014 et ne les
@@ -3649,7 +3712,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-12T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/data-portability-cover.svg',
+    coverImageUrl: '/blog/tracehub-data-portability-and-ownership.webp',
     bodyHtml: `
       <p>C'est une question légitime à poser à toute plateforme détenant vos données
       opérationnelles, et une question honnête qui vaut la peine d'être répondue directement plutôt
@@ -3689,7 +3752,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-14T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/review-approve-cover.svg',
+    coverImageUrl: '/blog/tracehub-reviewing-vs-approving.webp',
     bodyHtml: `
       <p>« Je l'ai examiné » et « je l'ai approuvé » sont utilisés presque de manière
       interchangeable dans la conversation courante, et l'écart entre les deux est exactement là où
@@ -3728,7 +3791,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-16T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/timestamps-cover.svg',
+    coverImageUrl: '/blog/tracehub-why-timestamps-matter.webp',
     bodyHtml: `
       <p>Un horodatage semble être la donnée la plus ennuyeuse possible \u2014 juste une date et une
       heure, générée automatiquement, personne n'y pense. C'est aussi l'une des rares choses dans un
@@ -3771,7 +3834,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-19T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/new-location-checklist-cover.svg',
+    coverImageUrl: '/blog/tracehub-new-location-checklist.webp',
     bodyHtml: `
       <p>Les entreprises construisent systématiquement une véritable liste de contrôle d'intégration
       pour les nouveaux employés et en construisent rarement une équivalente pour un nouvel
@@ -3812,7 +3875,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-21T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/unlimited-users-cover.svg',
+    coverImageUrl: '/blog/tracehub-what-unlimited-users-changes.webp',
     bodyHtml: `
       <p>« Utilisateurs illimités » se lit comme une spécification technique sur une page de
       tarification, et il est facile de survoler sans enregistrer ce que cela change réellement
@@ -3856,7 +3919,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-23T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/backup-approver-cover.svg',
+    coverImageUrl: '/blog/tracehub-case-for-backup-approver.webp',
     bodyHtml: `
       <p>Un seul approbateur pour les décisions de mise au rebut fonctionne parfaitement jusqu'au
       moment où cette personne est en congé, injoignable, ou simplement occupée exactement la
@@ -3898,7 +3961,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-26T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/always-done-it-cover.svg',
+    coverImageUrl: '/blog/tracehub-always-done-it-this-way.webp',
     bodyHtml: `
       <p>« Nous avons toujours fait comme ça » a rarement tort sur le passé \u2014 c'est
       généralement une description précise de la façon dont les choses ont véritablement été gérées
@@ -3940,7 +4003,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-28T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/first-week-cover.svg',
+    coverImageUrl: '/blog/tracehub-first-week-on-a-real-system.webp',
     bodyHtml: `
       <p>La première semaine réelle d'une entreprise sur un véritable système de suivi d'actifs ne
       ressemble en rien au tableau de bord soigné d'une démonstration de produit, et cela vaut la
@@ -3982,7 +4045,7 @@ const frenchPosts = [
     authorName: 'Équipe TraceHub',
     publishedAt: new Date('2026-12-30T09:00:00Z'),
     isPublished: false,
-    coverImageUrl: '/blog/year-end-review-cover.svg',
+    coverImageUrl: '/blog/tracehub-year-end-asset-review-checklist.webp',
     bodyHtml: `
       <p>Clôturer une année est un moment véritablement utile et sous-utilisé pour la gestion des
       actifs \u2014 un point de contrôle naturel qui existe au calendrier que vous l'utilisiez

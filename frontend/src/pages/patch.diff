@@ -1,0 +1,21 @@
+--- a/frontend/src/pages/BlogPostView.jsx
++++ b/frontend/src/pages/BlogPostView.jsx
+@@
+-      await client.post(`/blog-posts/slug/${slug}/comments`, { ...commentForm, locale: i18n.language });
+-      toast.success(t('blogPage.thanksForContributing'));
++      await client.post(`/blog-posts/slug/${slug}/comments`, {
++        ...commentForm,
++        locale: i18n.language,
++        website: honeypot,
++        formStartedAt: formStartedAt.current,
++      });
++      const pendingMessage = (i18n.language || 'en').startsWith('fr')
++        ? 'Merci. Votre commentaire a été envoyé pour vérification avant publication.'
++        : (i18n.language || 'en').startsWith('es')
++          ? 'Gracias. Tu comentario se ha enviado para revisión antes de publicarse.'
++          : 'Thank you. Your comment has been submitted for review before publication.';
++      toast.success(pendingMessage);
+       setCommentForm({ authorName: '', authorEmail: '', body: '' });
++      setHoneypot('');
++      formStartedAt.current = Date.now();
+       loadComments();

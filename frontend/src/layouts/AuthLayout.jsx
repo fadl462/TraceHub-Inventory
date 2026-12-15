@@ -24,7 +24,7 @@ export default function AuthLayout({ children, title, subtitle }) {
 
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2 bg-surface">
-      <div className="hidden lg:flex flex-col justify-between bg-primary-800 p-12 text-white relative overflow-hidden">
+      <div className="hidden lg:flex flex-col justify-between bg-[#3865B0] p-12 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{
           backgroundImage: 'radial-gradient(circle at 20% 20%, white 1px, transparent 1px)',
           backgroundSize: '28px 28px',

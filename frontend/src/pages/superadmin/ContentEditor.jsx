@@ -14,10 +14,11 @@ export default function ContentEditor() {
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const load = (loc) => {
-    setLoading(true);
-    client.get('/site-content', { params: { locale: loc } }).then(({ data }) => setForm(data.content)).finally(() => setLoading(false));
+    setLoading(true); setLoadError('');
+    client.get('/site-content', { params: { locale: loc } }).then(({ data }) => setForm(data.content)).catch((err) => setLoadError(err.response?.data?.error || 'Could not load homepage content. Check the API connection and try again.')).finally(() => setLoading(false));
   };
 
   useEffect(() => { load(locale); }, [locale]);
@@ -50,8 +51,12 @@ export default function ContentEditor() {
         </Select>
       </div>
 
-      {loading || !form ? (
+      {loading ? (
         <div className="flex justify-center py-16"><Spinner size={28} /></div>
+      ) : loadError ? (
+        <Card className="p-6 space-y-3"><p className="text-sm text-red-600">{loadError}</p><Button variant="outline" onClick={() => load(locale)}>Retry loading</Button></Card>
+      ) : !form ? (
+        <Card className="p-6"><p className="text-sm text-ink/60">No homepage content is available yet.</p><Button variant="outline" onClick={() => load(locale)} className="mt-3">Retry</Button></Card>
       ) : (
         <>
           <Card className="p-6 space-y-4">

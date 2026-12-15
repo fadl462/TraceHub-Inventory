@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import client from '../../api/client';
 import TraceHubMark from '../TraceHubMark';
@@ -68,6 +69,7 @@ function NewsletterForm() {
 // label, falling back to whatever the database actually stores for
 // anything a Super Admin has customized or added that isn't in this list.
 const LINK_TRANSLATION_KEYS = {
+  '/features': 'linkFeatures', '/pricing': 'linkPricing', '/how-it-works': 'linkHowItWorks',
   '/#features': 'linkFeatures', '/#pricing': 'linkPricing', '/#how-it-works': 'linkHowItWorks',
   '/docs': 'linkDocumentation', '/blog': 'linkBlog',
   '/pages/privacy-policy': 'linkPrivacyPolicy', '/pages/terms-of-service': 'linkTermsOfService', '/pages/cookie-policy': 'linkCookiePolicy',
@@ -83,6 +85,7 @@ export default function SiteFooter() {
     client.get('/footer-links').then(({ data }) => setLinks(data.links || [])).catch(() => {});
   }, [i18n.language]);
 
+  const normalizedUrl = (url) => ({ '/#how-it-works': '/how-it-works', '/#features': '/features', '/#pricing': '/pricing' }[url] || url);
   const linkLabel = (l) => (LINK_TRANSLATION_KEYS[l.url] ? t(`footer.${LINK_TRANSLATION_KEYS[l.url]}`) : l.label);
   const nav = links.filter((l) => l.group === 'nav');
   const legal = links.filter((l) => l.group === 'legal');
@@ -92,7 +95,7 @@ export default function SiteFooter() {
     <footer className="bg-primary-800">
       <div className="max-w-6xl mx-auto px-6 py-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
         <div className="lg:col-span-1">
-          <TraceHubMark size={24} withWordmark tone="white" animate={false} />
+          <Link to="/" aria-label="TraceHub homepage"><TraceHubMark size={24} withWordmark tone="white" /></Link>
           {content.footerDescription && <p className="mt-3 text-sm text-primary-100/60 leading-relaxed">{content.footerDescription}</p>}
           {social.length > 0 && (
             <div className="mt-5 flex items-center gap-2">
@@ -117,7 +120,7 @@ export default function SiteFooter() {
             <p className="text-xs font-semibold uppercase tracking-wide text-primary-200/50 mb-3">{t('footer.product')}</p>
             <ul className="space-y-2">
               {nav.map((l) => (
-                <li key={l.id}><a href={l.url} className="text-sm text-primary-100/70 hover:text-white transition-colors">{linkLabel(l)}</a></li>
+                <li key={l.id}>{normalizedUrl(l.url)?.startsWith('/') ? <Link to={normalizedUrl(l.url)} className="text-sm text-primary-100/70 hover:text-white transition-colors">{linkLabel(l)}</Link> : <a href={l.url} className="text-sm text-primary-100/70 hover:text-white transition-colors">{linkLabel(l)}</a>}</li>
               ))}
             </ul>
           </div>
@@ -128,7 +131,7 @@ export default function SiteFooter() {
             <p className="text-xs font-semibold uppercase tracking-wide text-primary-200/50 mb-3">{t('footer.legal')}</p>
             <ul className="space-y-2">
               {legal.map((l) => (
-                <li key={l.id}><a href={l.url} className="text-sm text-primary-100/70 hover:text-white transition-colors">{linkLabel(l)}</a></li>
+                <li key={l.id}>{normalizedUrl(l.url)?.startsWith('/') ? <Link to={normalizedUrl(l.url)} className="text-sm text-primary-100/70 hover:text-white transition-colors">{linkLabel(l)}</Link> : <a href={l.url} className="text-sm text-primary-100/70 hover:text-white transition-colors">{linkLabel(l)}</a>}</li>
               ))}
             </ul>
           </div>

@@ -1,0 +1,71 @@
+-- TraceHub weekly blog reschedule. Apply to staging D1 only.
+-- Preserve the first four launch articles (including the 10 August 2026 anchor).
+-- Reschedule all later article groups weekly from 14 December 2026 at 06:00 UTC.
+-- Existing content is preserved; only publication status and publishedAt change.
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2026-12-14T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'ai-shift-recording-to-decision-making';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2026-12-21T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'running-a-physical-asset-audit';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2026-12-28T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'multi-location-operations';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-01-04T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'tariffs-and-replacement-cost-2026';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-01-11T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'qr-vs-barcode-vs-rfid';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-01-18T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'understanding-your-fleet-grade';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-01-25T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'onboarding-new-hires';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-02-01T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'esg-carbon-reporting-asset-records';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-02-08T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'true-cost-of-a-walked-off-tool';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-02-15T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'warranty-tracking-guide';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-02-22T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'five-minute-weekly-habit';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-03-01T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'generator-shortage-2026';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-03-08T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'it-still-runs-expensive-sentence';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-03-15T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'setting-up-location-structure';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-03-22T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'talking-to-insurance-adjuster';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-03-29T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'used-equipment-market-documentation-value';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-04-05T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'custom-fields-adoption';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-04-12T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'reserved-vs-available-status';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-04-19T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'recalibrate-depreciation-assumptions';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-04-26T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'technician-shortage-institutional-knowledge';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-05-03T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'company-admin-vs-manager';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-05-10T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'photos-cheapest-insurance-policy';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-05-17T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-happens-when-you-archive-an-asset';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-05-24T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'roi-of-switching-from-excel';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-05-31T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'bulk-filtering-manageable-fleet';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-06-07T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'understanding-failure-probability';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-06-14T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'tracking-small-tools';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-06-21T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'hidden-cost-of-fix-later';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-06-28T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'why-two-factor-authentication-worth-it';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-07-05T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'naming-convention-case';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-07-12T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-a-rejected-disposal-case-teaches-you';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-07-19T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'available-vs-idle-status';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-07-26T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'first-month-imperfect-data';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-08-02T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'seasonal-equipment-tracking';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-08-09T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'case-for-data-ownership';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-08-16T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'e-waste-epr-disposal-rules-2026';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-08-23T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-confidence-score-protects-against';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-08-30T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'presenting-fleet-data-to-executives';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-09-06T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'real-cost-of-downtime';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-09-13T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'currency-devaluation-equipment-records';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-09-20T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'identical-equipment-different-grades';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-09-27T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'changing-category-depreciation-profile';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-10-04T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'criticality-factor-disposal-scoring';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-10-11T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'sensor-costs-predictive-maintenance-2026';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-10-18T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'ai-limits-old-equipment';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-10-25T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'everything-looks-fine-danger';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-11-01T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'value-of-boring-reports';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-11-08T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'equipment-as-a-service-2026';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-11-15T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'report-vs-decision';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-11-22T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'fleet-grade-before-budget-season';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-11-29T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'why-asset-photos-age-poorly';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-12-06T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'quarterly-permissions-review';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-12-13T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'data-portability-and-ownership';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-12-20T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'reviewing-vs-approving';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2027-12-27T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'why-timestamps-matter';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2028-01-03T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'new-location-checklist';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2028-01-10T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'what-unlimited-users-changes';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2028-01-17T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'case-for-backup-approver';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2028-01-24T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'always-done-it-this-way';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2028-01-31T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'first-week-on-a-real-system';
+UPDATE blog_posts SET isPublished = 0, publishedAt = '2028-02-07T06:00:00.000Z', updatedAt = CURRENT_TIMESTAMP WHERE slug = 'year-end-asset-review-checklist';
+
+-- Explicitly retain the first four articles as published.
+UPDATE blog_posts SET isPublished = 1 WHERE slug = 'welcome-to-tracehub-inventory';
+UPDATE blog_posts SET isPublished = 1 WHERE slug = 'repair-or-replace-decision-framework';
+UPDATE blog_posts SET isPublished = 1 WHERE slug = 'understanding-asset-depreciation';
+UPDATE blog_posts SET isPublished = 1 WHERE slug = 'right-to-repair-wave-2026';
